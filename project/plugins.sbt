@@ -1,6 +1,6 @@
-val sbtDevOopsVersion = "2.24.0"
+val sbtDevOopsVersion = "3.0.0"
 addSbtPlugin("io.kevinlee" % "sbt-devoops-starter" % sbtDevOopsVersion)
 
-addSbtPlugin("io.github.davidgregory084" % "sbt-tpolecat" % "0.4.2")
+addSbtPlugin("org.typelevel" % "sbt-tpolecat" % "0.5.0")
 
-addSbtPlugin("io.kevinlee" % "sbt-docusaur" % "0.13.0")
+addSbtPlugin("io.kevinlee" % "sbt-docusaur" % "0.15.0")
