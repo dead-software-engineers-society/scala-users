@@ -20,7 +20,6 @@ object PlacesView {
     li(
       Ui.leader(
         Route.CountryOf(place.country.code),
-        isCurrent = false,
         List(Ui.flag(place.country.code), span(cls := "name")(text(place.country.name.value))),
         place.count,
       )
@@ -29,7 +28,6 @@ object PlacesView {
   private def heading(level: HeadingLevel, place: ContinentCount): Html[Msg] = {
     val link = Ui.leader(
       Route.ContinentOf(place.continent),
-      isCurrent = false,
       List(span(cls := "name")(text(Continent.name(place.continent)))),
       place.count,
     )

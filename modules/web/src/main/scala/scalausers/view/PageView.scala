@@ -1,7 +1,7 @@
 package scalausers.view
 
 import cats.syntax.all.*
-import scalausers.app.{DataState, Model, Msg, Page}
+import scalausers.app.{DataState, LoadError, Model, Msg, Page}
 import scalausers.directory.{ContinentCount, Directory, Query}
 import scalausers.model.*
 import scalausers.router.Route
@@ -204,7 +204,7 @@ object PageView {
 
   def content(model: Model): List[Html[Msg]] = model.data match {
     case DataState.Loading => loading
-    case DataState.Failed(reason) => failed(reason)
+    case DataState.Failed(error) => failed(LoadError.message(error))
     case DataState.Ready(catalog) => ready(catalog, model.page, model.query)
   }
 }

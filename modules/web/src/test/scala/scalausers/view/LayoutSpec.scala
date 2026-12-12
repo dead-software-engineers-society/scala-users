@@ -1,9 +1,10 @@
 package scalausers.view
 
+import cats.syntax.all.*
 import hedgehog.*
 import hedgehog.runner.*
 import scalausers.WebGens
-import scalausers.app.{Arrival, DataState, Model, Msg, Page}
+import scalausers.app.{Arrival, DataState, LoadError, Model, Msg, Page}
 import scalausers.directory.Query
 import scalausers.model.Continent
 import scalausers.router.Route
@@ -49,7 +50,7 @@ object LayoutSpec extends Properties {
       model <- WebGens.genModel.log("model")
     } yield {
       val navs  = Rendered.named(model, "nav").filter(Rendered.hasClass(_, "views"))
-      val links = navs.flatMap(Rendered.elements).filter(_.name == "a")
+      val links = navs.flatMap(Rendered.elements).filter(_.name === "a")
       val brand = Rendered.named(model, "a").filter(Rendered.hasClass(_, "brand"))
       Result.all(
         List(
@@ -68,7 +69,7 @@ object LayoutSpec extends Properties {
         .named(WebGens.sampleModel(Route.All).copy(page = page), "nav")
         .filter(Rendered.hasClass(_, "views"))
         .flatMap(Rendered.elements)
-        .filter(_.name == "a")
+        .filter(_.name === "a")
         .map(Rendered.attribute(_, "aria-current"))
     Result.all(
       List(
@@ -174,7 +175,7 @@ object LayoutSpec extends Properties {
       model <- WebGens.genModel.log("model")
     } yield {
       val text  = Rendered.named(model, "footer").map(Rendered.textOf).mkString
-      val links = Rendered.named(model, "footer").flatMap(Rendered.elements).filter(_.name == "a")
+      val links = Rendered.named(model, "footer").flatMap(Rendered.elements).filter(_.name === "a")
       Result.all(
         List(
           Result.assert(text.contains("Active: the evidence is from 2022 or later.")).log(text),
@@ -200,7 +201,7 @@ object LayoutSpec extends Properties {
     val model  = Model(
       Page.Known(Route.All),
       Arrival.FirstPage,
-      DataState.Failed("HTTP 404 for data/companies.json"),
+      DataState.Failed(LoadError.HttpStatus(404)),
       Query.empty,
       Theme.Light
     )
@@ -212,7 +213,7 @@ object LayoutSpec extends Properties {
         Rendered.named(model, "h1").map(Rendered.textOf) ==== List("The companies did not load"),
         Result
           .assert(
-            alerts.flatMap(Rendered.elements).filter(_.name == "a").map(Rendered.attribute(_, "href")) == List(
+            alerts.flatMap(Rendered.elements).filter(_.name === "a").map(Rendered.attribute(_, "href")) === List(
               Some(Site.DataFileUrl)
             )
           )

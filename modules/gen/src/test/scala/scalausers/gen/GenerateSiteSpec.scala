@@ -104,10 +104,11 @@ object GenerateSiteSpec extends Properties {
       val (_, paths) = siteWith(codes.drop(1))
       GenerateSite.generate(catalog.asJson.spaces2, paths) match {
         case Left(error) =>
+          val message = GenError.message(error)
           Result.all(
             List(
-              Result.assert(codes.headOption.forall(code => error.contains(code.value))).log(error),
-              Result.assert(error.contains("npm install")).log(error),
+              Result.assert(codes.headOption.forall(code => message.contains(code.value))).log(message),
+              Result.assert(message.contains("npm install")).log(message),
             )
           )
         case Right(_) => Result.failure.log("The missing flag was not found")

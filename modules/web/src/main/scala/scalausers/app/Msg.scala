@@ -12,7 +12,7 @@ enum Msg {
   /** A click on a link to another site that has no `target`. */
   case FollowExternal(href: String)
 
-  case DataLoaded(result: Either[String, Catalog])
+  case DataLoaded(result: Either[LoadError, Catalog])
 
   case SearchChanged(text: String)
 

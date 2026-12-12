@@ -1,5 +1,6 @@
 package scalausers.gen
 
+import cats.syntax.all.*
 import hedgehog.*
 import hedgehog.runner.*
 import scalausers.Gens
@@ -24,7 +25,7 @@ object IndexHtmlSpec extends Properties {
     example("the theme script reads the stored theme and then the setting of the system", themeScript),
   )
 
-  private def count(text: String, part: String): Int = text.sliding(part.length).count(_ == part)
+  private def count(text: String, part: String): Int = text.sliding(part.length).count(_ === part)
 
   private def noscriptOf(html: String): String = {
     val start = html.lastIndexOf("<noscript>")

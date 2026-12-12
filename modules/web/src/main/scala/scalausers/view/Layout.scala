@@ -1,5 +1,7 @@
 package scalausers.view
 
+import cats.Eq
+import cats.derived.*
 import cats.syntax.all.*
 import scalausers.app.{Model, Msg, Page}
 import scalausers.model.Status
@@ -12,13 +14,11 @@ import tyrian.Html.*
 object Layout {
 
   /** The 3 views in the header, and the pages that belong to each one. */
-  private enum View {
+  private enum View derives Eq {
     case AllCompanies
     case Continents
     case Countries
   }
-
-  private given viewEq: cats.Eq[View] = cats.Eq.fromUniversalEquals
 
   private def viewOf(page: Page): Option[View] = page match {
     case Page.Known(Route.All) => View.AllCompanies.some

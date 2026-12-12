@@ -16,13 +16,11 @@ object Flags {
     * so that the site has the flags of the countries of the data and no others. It copies nothing when a
     * flag is missing. The result is the number of flags.
     */
-  def copy(codes: List[CountryCode], source: Path, target: Path): Either[String, Int] = {
+  def copy(codes: List[CountryCode], source: Path, target: Path): Either[GenError, Int] = {
     val wanted  = codes.distinct
     val missing = wanted.filterNot(code => Files.isRegularFile(source.resolve(fileName(code))))
     if (missing.nonEmpty) {
-      (s"No flag file in ${source.toString} for: ${missing.map(_.value).mkString(", ")}. " +
-        "Run `npm install` first, which installs the package `flag-icons`. " +
-        "If the package has no flag for a country code, the code is not valid.").asLeft[Int]
+      GenError.MissingFlags(source, missing).asLeft[Int]
     } else {
       Either
         .catchNonFatal {
@@ -41,7 +39,7 @@ object Flags {
           }
           wanted.length
         }
-        .leftMap(error => s"Cannot copy the flags to ${target.toString}: ${error.toString}")
+        .leftMap(error => GenError.FlagCopyFailed(target, error.toString))
     }
   }
 }

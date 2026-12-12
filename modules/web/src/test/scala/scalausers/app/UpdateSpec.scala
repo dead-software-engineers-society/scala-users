@@ -1,10 +1,11 @@
 package scalausers.app
 
+import cats.syntax.all.*
 import hedgehog.*
 import hedgehog.runner.*
 import scalausers.{Gens, WebGens}
 import scalausers.directory.Query
-import scalausers.model.{Continent, CountryCode, Status}
+import scalausers.model.{Catalog, Continent, CountryCode, EvidenceType, Status}
 import scalausers.router.Route
 import scalausers.site.Theme
 
@@ -46,7 +47,7 @@ object UpdateSpec extends Properties {
   def firstAddress: Property =
     for {
       model <- WebGens.genModel.map(_.copy(arrival = Arrival.FirstPage)).log("model")
-      other <- WebGens.genPage.filter(_ != model.page).log("other")
+      other <- WebGens.genPage.filter(_ =!= model.page).log("other")
     } yield {
       val (same, sameEffects)   = Update.next(model, Msg.RouteChanged(model.page))
       val (moved, movedEffects) = Update.next(model, Msg.RouteChanged(other))
@@ -66,7 +67,7 @@ object UpdateSpec extends Properties {
       catalog <- Gens.genCatalog.log("catalog")
     } yield {
       val data = DataState.Ready(catalog)
-      Update.next(model, Msg.DataLoaded(Right(catalog))) ==== (
+      Update.next(model, Msg.DataLoaded(catalog.asRight[LoadError])) ==== (
         (model.copy(data = data), List(Effect.SetTitle(Update.title(model.page, data))))
       )
     }
@@ -74,8 +75,9 @@ object UpdateSpec extends Properties {
   def dataFailed: Property =
     for {
       model  <- WebGens.genModel.log("model")
-      reason <- Gen.string(Gen.alphaNum, Range.linear(1, 30)).log("reason")
-    } yield Update.next(model, Msg.DataLoaded(Left(reason))) ==== ((model.copy(data = DataState.Failed(reason)), Nil))
+      reason <- Gen.string(Gen.alphaNum, Range.linear(1, 30)).map(LoadError.RequestFailed.apply).log("reason")
+    } yield Update
+      .next(model, Msg.DataLoaded(reason.asLeft[Catalog])) ==== ((model.copy(data = DataState.Failed(reason)), Nil))
 
   def queryChanges: Property =
     for {
@@ -137,7 +139,10 @@ object UpdateSpec extends Properties {
         Update.title(Page.Known(Route.CountryOf(WebGens.au)), ready) ==== "Australia - Scala Users",
         // The name of the country is not known before the data loads, and for a country that is not in the data.
         Update.title(Page.Known(Route.CountryOf(WebGens.au)), DataState.Loading) ==== "AU - Scala Users",
-        Update.title(Page.Known(Route.CountryOf(WebGens.au)), DataState.Failed("x")) ==== "AU - Scala Users",
+        Update.title(
+          Page.Known(Route.CountryOf(WebGens.au)),
+          DataState.Failed(LoadError.RequestFailed("x"))
+        ) ==== "AU - Scala Users",
         Update.title(Page.Known(Route.CountryOf(CountryCode.unsafeFrom("zz"))), ready) ==== "ZZ - Scala Users",
         Update.title(Page.NotFound("#/x"), ready) ==== "Page not found - Scala Users",
       )
@@ -165,7 +170,9 @@ object UpdateSpec extends Properties {
         Model.initial(page, Theme.Dark) ==== Model(page, Arrival.FirstPage, DataState.Loading, Query.empty, Theme.Dark),
         Update.catalogOf(Model.initial(page, Theme.Dark)) ==== None,
         Update.catalogOf(WebGens.sampleModel(Route.All)) ==== Some(WebGens.sampleCatalog),
-        Update.catalogOf(WebGens.sampleModel(Route.All).copy(query = Query("a", Some(Status.Active), None))) ==== Some(
+        Update.catalogOf(
+          WebGens.sampleModel(Route.All).copy(query = Query("a", Status.Active.some, none[EvidenceType]))
+        ) ==== Some(
           WebGens.sampleCatalog
         ),
       )

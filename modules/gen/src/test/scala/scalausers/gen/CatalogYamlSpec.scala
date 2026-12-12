@@ -46,7 +46,9 @@ object CatalogYamlSpec extends Properties {
 
   private def failsWith(raw: String, part: String): Result =
     CatalogYaml.decode(raw) match {
-      case Left(error) => Result.assert(error.contains(part)).log(s"The error [$error] has no [$part]")
+      case Left(error) =>
+        val message = GenError.message(error)
+        Result.assert(message.contains(part)).log(s"The error [$message] has no [$part]")
       case Right(_) => Result.failure.log(s"It decoded, but an error with [$part] was expected")
     }
 

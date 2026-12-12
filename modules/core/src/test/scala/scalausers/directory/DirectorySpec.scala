@@ -65,7 +65,7 @@ object DirectorySpec extends Properties {
           Result.all(
             places.map(p => p.countries.map(_.country.name.value) ==== p.countries.map(_.country.name.value).sorted)
           ),
-          Result.all(places.map(p => Result.assert(p.countries.forall(_.country.continent == p.continent)))),
+          Result.all(places.map(p => Result.assert(p.countries.forall(_.country.continent === p.continent)))),
           places.map(_.continent).distinct.length ==== places.length,
         )
       )
@@ -137,7 +137,7 @@ object DirectorySpec extends Properties {
       Result.all(
         List(
           check(Route.Countries, catalog.countries),
-          check(Route.ContinentOf(continent), catalog.countries.filter(_.continent == continent)),
+          check(Route.ContinentOf(continent), catalog.countries.filter(_.continent === continent)),
         )
       )
     }
@@ -179,7 +179,7 @@ object DirectorySpec extends Properties {
         val listing  = Directory.listing(catalog, route, query)
         val expected = Directory
           .inScope(catalog, route)
-          .filter(c => status.forall(_ == c.status) && kind.forall(_ == c.evidence.kind))
+          .filter(c => status.forall(_ === c.status) && kind.forall(_ === c.evidence.kind))
           .map(key)
           .sorted
         val noEmpty  = listing match {
@@ -195,7 +195,7 @@ object DirectorySpec extends Properties {
       catalog <- Gens.genCatalog.log("catalog")
       status  <- Gens.genStatus.option.log("status")
     } yield Result.all(routesOf(catalog).map { route =>
-      val listing = Directory.listing(catalog, route, Query("", status, None))
+      val listing = Directory.listing(catalog, route, Query("", status, none[EvidenceType]))
       Directory.size(listing) ==== companiesOf(listing).length
     })
 
@@ -208,7 +208,7 @@ object DirectorySpec extends Properties {
       val counts   = Directory.matchCounts(catalog, Query("", status, kind))
       val expected = catalog
         .companies
-        .filter(c => status.forall(_ == c.status) && kind.forall(_ == c.evidence.kind))
+        .filter(c => status.forall(_ === c.status) && kind.forall(_ === c.evidence.kind))
         .groupBy(_.country.value)
         .map { case (code, companies) => code -> companies.length }
       Result.all(
@@ -253,14 +253,20 @@ object DirectorySpec extends Properties {
       case Right(catalog) =>
         Result.all(
           List(Route.All, Route.Continents, Route.Countries).map { route =>
-            companiesOf(Directory.listing(catalog, route, Query("gam", None, None))).map(_.name.value) ==== List(
+            companiesOf(Directory.listing(catalog, route, Query("gam", none[Status], none[EvidenceType])))
+              .map(_.name.value) ==== List(
               "Gamma"
             )
           } ++ List(
             companiesOf(
-              Directory.listing(catalog, Route.CountryOf(CountryCode.unsafeFrom("au")), Query("gam", None, None))
+              Directory.listing(
+                catalog,
+                Route.CountryOf(CountryCode.unsafeFrom("au")),
+                Query("gam", none[Status], none[EvidenceType])
+              )
             ) ==== Nil,
-            companiesOf(Directory.listing(catalog, Route.All, Query("japan", None, None))).map(_.name.value) ==== List(
+            companiesOf(Directory.listing(catalog, Route.All, Query("japan", none[Status], none[EvidenceType])))
+              .map(_.name.value) ==== List(
               "Gamma"
             ),
           )

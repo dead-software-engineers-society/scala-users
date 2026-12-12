@@ -1,7 +1,7 @@
 package scalausers
 
 import hedgehog.*
-import scalausers.app.{Arrival, DataState, Model, Page}
+import scalausers.app.{Arrival, DataState, LoadError, Model, Page}
 import scalausers.directory.Query
 import scalausers.model.*
 import scalausers.router.Route
@@ -40,7 +40,13 @@ object WebGens {
     Gen.frequency1(
       6 -> Gens.genCatalog.map(DataState.Ready.apply),
       1 -> Gen.constant(DataState.Loading),
-      1 -> Gen.string(Gen.alpha, Range.linear(1, 20)).map(DataState.Failed.apply),
+      1 -> Gen
+        .choice1(
+          Gen.int(Range.linear(400, 599)).map(LoadError.HttpStatus.apply),
+          Gen.string(Gen.alpha, Range.linear(1, 20)).map(LoadError.InvalidData.apply),
+          Gen.string(Gen.alpha, Range.linear(1, 20)).map(LoadError.RequestFailed.apply),
+        )
+        .map(DataState.Failed.apply),
     )
 
   val genModel: Gen[Model] =

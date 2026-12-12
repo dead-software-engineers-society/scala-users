@@ -1,15 +1,14 @@
 package scalausers.directory
 
 import cats.Eq
+import cats.derived.*
 import cats.syntax.all.*
 import scalausers.model.{Company, Country, EvidenceType, Status}
 
 /** What the visitor typed in the search box and chose in the filters. `None` is "all". */
-final case class Query(text: String, status: Option[Status], evidence: Option[EvidenceType])
+final case class Query(text: String, status: Option[Status], evidence: Option[EvidenceType]) derives Eq
 
 object Query {
-
-  given queryEq: Eq[Query] = Eq.fromUniversalEquals
 
   val empty: Query = Query("", none[Status], none[EvidenceType])
 

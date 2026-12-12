@@ -1,27 +1,25 @@
 package scalausers.directory
 
 import cats.Eq
+import cats.derived.*
 import cats.syntax.all.*
 import scalausers.model.*
 import scalausers.router.Route
 
 /** A country with the number of its companies. */
-final case class CountryCount(country: Country, count: Int)
+final case class CountryCount(country: Country, count: Int) derives Eq
 
 /** A continent with the number of its companies, and its countries in the order of their names. */
-final case class ContinentCount(continent: Continent, count: Int, countries: List[CountryCount])
+final case class ContinentCount(continent: Continent, count: Int, countries: List[CountryCount]) derives Eq
 
 /** A group of companies with a heading: a continent or a country. `route` is the page of the group. */
 final case class CompanyGroup(title: String, route: Route, country: Option[Country], companies: List[Company])
+    derives Eq
 
 /** The companies of a page: one list, or groups with headings. */
-enum Listing {
+enum Listing derives Eq {
   case Flat(companies: List[Company])
   case Grouped(groups: List[CompanyGroup])
-}
-
-object Listing {
-  given listingEq: Eq[Listing] = Eq.fromUniversalEquals
 }
 
 /** The pure logic of the pages: which companies a page shows, in which groups, and the counts. */

@@ -1,11 +1,12 @@
 package scalausers.router
 
 import cats.Eq
+import cats.derived.*
 import cats.syntax.all.*
 import scalausers.model.{Continent, CountryCode}
 
 /** The pages of the site. Each one has its own hash, so that a link opens it directly. */
-enum Route {
+enum Route derives Eq {
 
   /** All companies on one page, at `#/`. */
   case All
@@ -24,8 +25,6 @@ enum Route {
 }
 
 object Route {
-
-  given routeEq: Eq[Route] = Eq.fromUniversalEquals
 
   def render(route: Route): String = route match {
     case Route.All => "#/"

@@ -26,7 +26,7 @@ object Ui {
   def flag(code: CountryCode): Html[Nothing] =
     img(
       cls := "flag",
-      src := Site.flagPath(code.value),
+      src := Site.flagPath(code),
       alt := "",
       attribute("width", "20"),
       attribute("height", "15"),
@@ -38,8 +38,8 @@ object Ui {
     if (isCurrent) List(attribute("aria-current", "page")) else Nil
 
   /** A line of an index: a name, a dotted line and a count, as in the index of an atlas. */
-  def leader(route: Route, isCurrent: Boolean, label: List[Elem[Msg]], count: Int): Html[Msg] =
-    a(List(cls := "leader", href := Route.render(route)) ++ current(isCurrent))(
+  def leader(route: Route, label: List[Elem[Msg]], count: Int): Html[Msg] =
+    a(cls := "leader", href := Route.render(route))(
       label ++ List(
         span(cls := "dots", attribute("aria-hidden", "true"))(),
         span(cls := "num")(text(count.toString)),

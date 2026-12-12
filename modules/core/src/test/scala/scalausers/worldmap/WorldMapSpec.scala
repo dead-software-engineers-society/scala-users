@@ -1,5 +1,6 @@
 package scalausers.worldmap
 
+import cats.syntax.all.*
 import hedgehog.*
 import hedgehog.runner.*
 import scalausers.Gens
@@ -23,8 +24,8 @@ object WorldMapSpec extends Properties {
     Result.all(
       List(
         Result.assert(WorldLand.rows.nonEmpty),
-        Result.assert(WorldLand.rows.forall(_.length == WorldLand.Columns)).log("row length"),
-        Result.assert(WorldLand.rows.forall(_.forall(c => c == '#' || c == '.'))).log("characters"),
+        Result.assert(WorldLand.rows.forall(_.length === WorldLand.Columns)).log("row length"),
+        Result.assert(WorldLand.rows.forall(_.forall(c => c === '#' || c === '.'))).log("characters"),
         (WorldLand.North - (WorldLand.rows.length - 1) * WorldLand.Step) ==== WorldLand.South,
         (WorldLand.West + (WorldLand.Columns - 1) * WorldLand.Step) ==== WorldLand.East,
       )
@@ -49,11 +50,11 @@ object WorldMapSpec extends Properties {
     )
 
   def landPath: Result = {
-    val dots = WorldLand.rows.map(_.count(_ == '#')).sum
+    val dots = WorldLand.rows.map(_.count(_ === '#')).sum
     Result.all(
       List(
         Result.assert(dots > 1000).log(s"${dots.toString} dots"),
-        WorldMap.landPath.sliding(1).count(_ == "M") ==== dots,
+        WorldMap.landPath.sliding(1).count(_ === "M") ==== dots,
         Result.assert(WorldMap.landPath.matches("(M-?[0-9.]+ -?[0-9.]+h0)+")).log("path shape"),
       )
     )
@@ -77,7 +78,7 @@ object WorldMapSpec extends Properties {
   def directions: Property =
     for {
       a <- Gen.double(Range.linearFrac(-50.0, 70.0)).log("a")
-      b <- Gen.double(Range.linearFrac(-50.0, 70.0)).filter(_ != a).log("b")
+      b <- Gen.double(Range.linearFrac(-50.0, 70.0)).filter(_ =!= a).log("b")
     } yield Result.all(
       List(
         (WorldMap.y(a) < WorldMap.y(b)) ==== (a > b),

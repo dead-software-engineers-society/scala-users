@@ -1,10 +1,11 @@
 package scalausers.model
 
 import cats.Eq
+import cats.derived.*
 import cats.syntax.all.*
 
 /** How new the evidence of a company is. */
-enum Status {
+enum Status derives Eq {
 
   /** The evidence is from [[Status.FirstActiveYear]] or later. */
   case Active
@@ -19,8 +20,6 @@ object Status {
 
   /** Evidence from this year or later gives the status [[Status.Active]]. */
   val FirstActiveYear: Int = 2022
-
-  given statusEq: Eq[Status] = Eq.fromUniversalEquals
 
   /** The status that an evidence date gives. The status of each company in the data file must agree with it. */
   def ofDate(date: EvidenceDate): Status =

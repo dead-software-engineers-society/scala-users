@@ -1,9 +1,10 @@
 package scalausers.model
 
 import cats.Eq
+import cats.derived.*
 import cats.syntax.all.*
 
-enum Continent {
+enum Continent derives Eq {
   case Europe
   case Asia
   case NorthAmerica
@@ -23,8 +24,6 @@ object Continent {
       Continent.Oceania,
       Continent.Africa
     )
-
-  given continentEq: Eq[Continent] = Eq.fromUniversalEquals
 
   def name(continent: Continent): String = continent match {
     case Continent.Europe => "Europe"

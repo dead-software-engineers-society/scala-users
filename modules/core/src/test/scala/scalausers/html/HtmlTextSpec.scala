@@ -1,5 +1,6 @@
 package scalausers.html
 
+import cats.syntax.all.*
 import hedgehog.*
 import hedgehog.runner.*
 
@@ -43,8 +44,8 @@ object HtmlTextSpec extends Properties {
       val escaped = HtmlText.escape(text)
       Result.all(
         List(
-          Result.assert(!escaped.exists(c => c == '<' || c == '>' || c == '"' || c == '\'')).log(escaped),
-          Result.assert(escaped.replaceAll("&(amp|lt|gt|quot|#39);", "").indexOf('&') == -1).log(escaped),
+          Result.assert(!escaped.exists(c => c === '<' || c === '>' || c === '"' || c === '\'')).log(escaped),
+          Result.assert(escaped.replaceAll("&(amp|lt|gt|quot|#39);", "").indexOf('&') === -1).log(escaped),
         )
       )
     }

@@ -1,5 +1,6 @@
 package scalausers.model
 
+import cats.syntax.all.*
 import hedgehog.*
 import hedgehog.runner.*
 
@@ -23,7 +24,7 @@ object TypesSpec extends Properties {
 
   def countryCodeLength: Property =
     for {
-      code <- Gen.string(Gen.lower, Range.linear(0, 6)).filter(_.length != 2).log("code")
+      code <- Gen.string(Gen.lower, Range.linear(0, 6)).filter(_.length =!= 2).log("code")
     } yield Result.assert(CountryCode.from(code).isLeft)
 
   def countryCodeInvalid: Result =

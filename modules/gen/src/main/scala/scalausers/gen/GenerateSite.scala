@@ -44,16 +44,16 @@ object GenerateSite {
   /** The entry of the web app. The Vite plugin for Scala.js gives the address `scalajs:main.js`. */
   val MainJsContent: String = "import \"scalajs:main.js\";\n"
 
-  private def write(path: Path, content: String): Either[String, Unit] =
+  private def write(path: Path, content: String): Either[GenError, Unit] =
     Either
       .catchNonFatal {
         Option(path.getParent).foreach(Files.createDirectories(_))
         val _ = Files.write(path, content.getBytes(StandardCharsets.UTF_8))
       }
-      .leftMap(error => s"Cannot write ${path.toString}: ${error.toString}")
+      .leftMap(error => GenError.WriteFailed(path, error.toString))
 
   /** Writes all files, or nothing when the data is not valid or a flag is missing. */
-  def generate(yaml: String, paths: SitePaths): Either[String, Catalog] =
+  def generate(yaml: String, paths: SitePaths): Either[GenError, Catalog] =
     for {
       catalog <- CatalogYaml.decode(yaml)
       _       <- Flags.copy(catalog.countries.map(_.code), paths.flagSource, paths.flagTarget)
@@ -64,8 +64,8 @@ object GenerateSite {
 
   def main(args: Array[String]): Unit =
     CatalogYaml.readResource.flatMap(generate(_, SitePaths.under(Paths.get("")))) match {
-      case Left(message) =>
-        Console.err.println(message)
+      case Left(error) =>
+        Console.err.println(GenError.message(error))
         sys.exit(1)
       case Right(catalog) =>
         println(

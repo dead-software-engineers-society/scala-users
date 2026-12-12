@@ -25,10 +25,10 @@ object CompaniesDataSpec extends Properties {
     example("the countries and the companies are in the order of the file rules", order),
   )
 
-  private lazy val loaded: Either[String, Catalog] = CatalogYaml.fromResource
+  private lazy val loaded: Either[GenError, Catalog] = CatalogYaml.fromResource
 
   private def withCatalog(check: Catalog => Result): Result =
-    loaded.fold(error => Result.failure.log(error), check)
+    loaded.fold(error => Result.failure.log(GenError.message(error)), check)
 
   private def named(company: Company): String = s"${company.name.value} (${company.country.value})"
 

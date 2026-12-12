@@ -52,7 +52,6 @@ object CardsView {
       h3(cls := "group-title")(
         Ui.leader(
           group.route,
-          isCurrent = false,
           group.country.map(country => Ui.flag(country.code)).toList ++ List(span(cls := "name")(text(group.title))),
           group.companies.length,
         )

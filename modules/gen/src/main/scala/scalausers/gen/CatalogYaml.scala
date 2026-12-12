@@ -15,23 +15,23 @@ object CatalogYaml {
   val ResourcePath: String = "/data/companies.yaml"
 
   /** Parses the YAML and checks all rules of the data. The error says which rule the data does not follow. */
-  def decode(yaml: String): Either[String, Catalog] =
+  def decode(yaml: String): Either[GenError, Catalog] =
     io.circe
       .yaml
       .v12
       .parser
       .parse(yaml)
-      .leftMap(failure => s"The data file is not valid YAML: ${failure.getMessage}")
-      .flatMap(_.as[Catalog].leftMap(failure => s"The data file is not valid: ${failure.show}"))
+      .leftMap(failure => GenError.InvalidYaml(failure.getMessage))
+      .flatMap(_.as[Catalog].leftMap(failure => GenError.InvalidData(failure.show)))
 
-  def readResource: Either[String, String] =
+  def readResource: Either[GenError, String] =
     Option(getClass.getResourceAsStream(ResourcePath))
-      .toRight(s"The data file $ResourcePath is not on the class path.")
+      .toRight(GenError.MissingResource(ResourcePath))
       .flatMap { stream =>
         Using(Source.fromInputStream(stream, StandardCharsets.UTF_8.name))(_.mkString)
           .toEither
-          .leftMap(error => s"Cannot read $ResourcePath: ${error.getMessage}")
+          .leftMap(error => GenError.UnreadableResource(ResourcePath, error.getMessage))
       }
 
-  def fromResource: Either[String, Catalog] = readResource.flatMap(decode)
+  def fromResource: Either[GenError, Catalog] = readResource.flatMap(decode)
 }

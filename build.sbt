@@ -5,6 +5,10 @@ ThisBuild / version := "0.1.0-SNAPSHOT"
 ThisBuild / organization := "dses"
 ThisBuild / organizationName := "Dead Software Engineers Society"
 ThisBuild / scalacOptions ++= List("-deprecation", "-feature", "-unchecked", "-Wunused:all", "-Wvalue-discard")
+/* The `derives Eq` of Kittens expands inline code that has a `@nowarn`. With `-Wunused:all`, Scala 3.10 reports that
+ * `@nowarn` as unused, with no position in the source, once for each `derives` clause. This option hides only that message.
+ */
+ThisBuild / scalacOptions += "-Wconf:msg=@nowarn annotation does not suppress any warnings:s"
 
 lazy val hedgehogSettings = List(
   libraryDependencies ++= libs.tests.hedgehogLibs,
@@ -21,6 +25,7 @@ lazy val core = crossProject(JSPlatform, JVMPlatform)
     name := "core",
     libraryDependencies ++= List(
       libs.catsCore,
+      libs.kittens,
       libs.circeCore,
       libs.circeParser,
       libs.refined4sCore,

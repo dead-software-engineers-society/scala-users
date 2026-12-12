@@ -1,7 +1,9 @@
 package scalausers.site
 
+import cats.syntax.all.*
 import hedgehog.*
 import hedgehog.runner.*
+import scalausers.model.CountryCode
 
 object ThemeSpec extends Properties {
 
@@ -35,7 +37,7 @@ object ThemeSpec extends Properties {
       theme <- genTheme.log("theme")
     } yield Result.all(
       List(
-        Result.assert(Theme.other(theme) != theme),
+        Result.assert(Theme.other(theme) =!= theme),
         Theme.other(Theme.other(theme)) ==== theme,
       )
     )
@@ -52,5 +54,5 @@ object ThemeSpec extends Properties {
       )
     )
 
-  def flagPath: Result = Site.flagPath("au") ==== "flags/au.svg"
+  def flagPath: Result = Site.flagPath(CountryCode.unsafeFrom("au")) ==== "flags/au.svg"
 }

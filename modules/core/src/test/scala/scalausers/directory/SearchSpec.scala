@@ -1,5 +1,6 @@
 package scalausers.directory
 
+import cats.syntax.all.*
 import hedgehog.*
 import hedgehog.runner.*
 import scalausers.Gens
@@ -39,7 +40,7 @@ object SearchSpec extends Properties {
     Status.Active,
   )
 
-  private def text(value: String): Query = Query(value, None, None)
+  private def text(value: String): Query = Query(value, none[Status], none[EvidenceType])
 
   def foldExamples: Result =
     Result.all(
@@ -97,22 +98,22 @@ object SearchSpec extends Properties {
     for {
       company <- Gens.genCompany("Some Company", poland.code).log("company")
       status  <- Gens.genStatus.log("status")
-    } yield Query.matches(Query("", Some(status), None), company, poland) ==== (company.status == status)
+    } yield Query.matches(Query("", status.some, none[EvidenceType]), company, poland) ==== (company.status === status)
 
   def evidenceFilter: Property =
     for {
       company <- Gens.genCompany("Some Company", poland.code).log("company")
       kind    <- Gens.genEvidenceType.log("kind")
-    } yield Query.matches(Query("", None, Some(kind)), company, poland) ==== (company.evidence.kind == kind)
+    } yield Query.matches(Query("", none[Status], kind.some), company, poland) ==== (company.evidence.kind === kind)
 
   def hasText: Result =
     Result.all(
       List(
         Query.hasText(Query.empty) ==== false,
         Query.hasText(text("   ")) ==== false,
-        Query.hasText(Query("", Some(Status.Active), Some(EvidenceType.Talk))) ==== false,
+        Query.hasText(Query("", Status.Active.some, EvidenceType.Talk.some)) ==== false,
         Query.hasText(text("a")) ==== true,
-        Query.hasText(Query(" zio ", Some(Status.Active), None)) ==== true,
+        Query.hasText(Query(" zio ", Status.Active.some, none[EvidenceType])) ==== true,
       )
     )
 
@@ -122,8 +123,8 @@ object SearchSpec extends Properties {
         Query.isEmpty(Query.empty) ==== true,
         Query.isEmpty(text("   ")) ==== true,
         Query.isEmpty(text("a")) ==== false,
-        Query.isEmpty(Query("", Some(Status.Active), None)) ==== false,
-        Query.isEmpty(Query("", None, Some(EvidenceType.Talk))) ==== false,
+        Query.isEmpty(Query("", Status.Active.some, none[EvidenceType])) ==== false,
+        Query.isEmpty(Query("", none[Status], EvidenceType.Talk.some)) ==== false,
       )
     )
 }

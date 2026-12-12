@@ -1,10 +1,11 @@
 package scalausers.model
 
 import cats.Eq
+import cats.derived.*
 import cats.syntax.all.*
 
 /** The kinds of first-party evidence that the site accepts. */
-enum EvidenceType {
+enum EvidenceType derives Eq {
 
   /** A post on the engineering blog of the company. */
   case EngineeringBlog
@@ -39,8 +40,6 @@ object EvidenceType {
     EvidenceType.CaseStudy,
     EvidenceType.AdopterList,
   )
-
-  given evidenceTypeEq: Eq[EvidenceType] = Eq.fromUniversalEquals
 
   def label(kind: EvidenceType): String = kind match {
     case EvidenceType.EngineeringBlog => "Engineering blog"

@@ -68,8 +68,8 @@ object Update {
       val data = DataState.Ready(catalog)
       (model.copy(data = data), List(Effect.SetTitle(title(model.page, data))))
 
-    case Msg.DataLoaded(Left(message)) =>
-      (model.copy(data = DataState.Failed(message)), Nil)
+    case Msg.DataLoaded(Left(error)) =>
+      (model.copy(data = DataState.Failed(error)), Nil)
 
     case Msg.SearchChanged(text) =>
       (model.copy(query = model.query.copy(text = text)), Nil)

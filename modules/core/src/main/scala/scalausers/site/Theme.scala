@@ -1,10 +1,11 @@
 package scalausers.site
 
 import cats.Eq
+import cats.derived.*
 import cats.syntax.all.*
 
 /** The colors of the site. The value is in the attribute [[Site.ThemeAttribute]] of `<html>` and in `localStorage`. */
-enum Theme {
+enum Theme derives Eq {
   case Light
   case Dark
 }
@@ -12,8 +13,6 @@ enum Theme {
 object Theme {
 
   val all: List[Theme] = List(Theme.Light, Theme.Dark)
-
-  given themeEq: Eq[Theme] = Eq.fromUniversalEquals
 
   def slug(theme: Theme): String = theme match {
     case Theme.Light => "light"

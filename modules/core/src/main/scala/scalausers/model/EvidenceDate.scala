@@ -1,10 +1,11 @@
 package scalausers.model
 
 import cats.Eq
+import cats.derived.*
 import cats.syntax.all.*
 
 /** The date of the evidence: a year, or a year with a month. */
-enum EvidenceDate {
+enum EvidenceDate derives Eq {
   case OfYear(year: Int)
   case OfMonth(year: Int, month: Int)
 }
@@ -14,8 +15,6 @@ object EvidenceDate {
   /** The year of the first public release of Scala. No evidence is older. */
   val FirstYear: Int = 2003
   val LastYear: Int  = 2100
-
-  given evidenceDateEq: Eq[EvidenceDate] = Eq.fromUniversalEquals
 
   private val MonthNames: Vector[String] =
     Vector("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")

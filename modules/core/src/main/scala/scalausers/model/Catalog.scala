@@ -2,16 +2,15 @@ package scalausers.model
 
 import cats.Eq
 import cats.data.{EitherNel, NonEmptyList}
+import cats.derived.*
 import cats.syntax.all.*
 
 /** All countries and companies of the site. [[Catalog.from]] is the only way to make one, so each catalog
   * follows the rules of [[CatalogError]].
   */
-final case class Catalog private (countries: List[Country], companies: List[Company])
+final case class Catalog private (countries: List[Country], companies: List[Company]) derives Eq
 
 object Catalog {
-
-  given catalogEq: Eq[Catalog] = Eq.fromUniversalEquals
 
   /** The name of a company for the duplicate check: lower case, with each run of white space as one space. */
   private def nameKey(name: CompanyName): String = name.value.toLowerCase.split("\\s+").mkString(" ")
@@ -54,7 +53,7 @@ object Catalog {
 }
 
 /** A rule of the data file that the data does not follow. */
-enum CatalogError {
+enum CatalogError derives Eq {
 
   /** The same country code is in the list of countries more than one time. */
   case DuplicateCountry(country: CountryCode)
@@ -73,8 +72,6 @@ enum CatalogError {
 }
 
 object CatalogError {
-
-  given catalogErrorEq: Eq[CatalogError] = Eq.fromUniversalEquals
 
   def message(error: CatalogError): String = error match {
     case CatalogError.DuplicateCountry(country) =>

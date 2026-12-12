@@ -1,5 +1,6 @@
 package scalausers.view
 
+import cats.syntax.all.*
 import hedgehog.*
 import hedgehog.runner.*
 import scalausers.{Gens, WebGens}
@@ -74,7 +75,7 @@ object PageViewSpec extends Properties {
     Rendered.all(model).filter(Rendered.hasClass(_, "group-title")).map(Rendered.textOf)
 
   private def hrefs(tags: List[Tag[Msg]]): List[String] =
-    tags.flatMap(Rendered.elements).filter(_.name == "a").flatMap(Rendered.attribute(_, "href"))
+    tags.flatMap(Rendered.elements).filter(_.name === "a").flatMap(Rendered.attribute(_, "href"))
 
   private val all: Model = WebGens.sampleModel(Route.All)
 
@@ -107,7 +108,7 @@ object PageViewSpec extends Properties {
 
   def card: Result = {
     val found = cards(all).filter(card => Rendered.textOf(card).contains("Beta"))
-    val links = found.flatMap(Rendered.elements).filter(_.name == "a")
+    val links = found.flatMap(Rendered.elements).filter(_.name === "a")
     val text  = found.map(Rendered.textOf).mkString
     Result.all(
       List(
@@ -119,7 +120,7 @@ object PageViewSpec extends Properties {
         Result.assert(text.contains("(evidence for Beta, opens in a new tab)")).log(text),
         links
           .map(Rendered.attribute(_, "href")) ==== List(Some("#/country/au"), Some("https://github.com/beta/search")),
-        found.flatMap(Rendered.elements).filter(_.name == "img").map(Rendered.attribute(_, "src")) ==== List(
+        found.flatMap(Rendered.elements).filter(_.name === "img").map(Rendered.attribute(_, "src")) ==== List(
           Some("flags/au.svg")
         ),
         found
@@ -137,7 +138,7 @@ object PageViewSpec extends Properties {
       .named(all, "svg")
       .filter(svg => Rendered.attribute(svg, "role").contains("group"))
       .flatMap(Rendered.elements)
-      .filter(_.name == "a")
+      .filter(_.name === "a")
     Result.all(
       List(
         markers.map(Rendered.attribute(_, "href")) ==== List(
@@ -150,17 +151,17 @@ object PageViewSpec extends Properties {
           Some("Poland, 1 company"),
           Some("Japan, 1 company"),
         ),
-        markers.flatMap(Rendered.elements).filter(_.name == "title").map(Rendered.textOf) ==== List(
+        markers.flatMap(Rendered.elements).filter(_.name === "title").map(Rendered.textOf) ==== List(
           "Australia, 2 companies",
           "Poland, 1 company",
           "Japan, 1 company",
         ),
-        markers.flatMap(Rendered.elements).filter(_.name == "circle").map(Rendered.attribute(_, "class")) ==== List(
+        markers.flatMap(Rendered.elements).filter(_.name === "circle").map(Rendered.attribute(_, "class")) ==== List(
           Some("mark"),
           Some("mark"),
           Some("mark"),
         ),
-        markers.flatMap(Rendered.elements).filter(_.name == "circle").map(Rendered.attribute(_, "cx")) ==== List(
+        markers.flatMap(Rendered.elements).filter(_.name === "circle").map(Rendered.attribute(_, "cx")) ==== List(
           Some("134"),
           Some("19.5"),
           Some("138"),
@@ -171,7 +172,7 @@ object PageViewSpec extends Properties {
 
   def mapShape: Result = {
     val maps  = Rendered.named(all, "svg").filter(svg => Rendered.attribute(svg, "role").contains("group"))
-    val paths = maps.flatMap(Rendered.elements).filter(_.name == "path")
+    val paths = maps.flatMap(Rendered.elements).filter(_.name === "path")
     Result.all(
       List(
         maps.map(Rendered.attribute(_, "aria-label")) ==== List(Some(MapView.Label)),
@@ -232,7 +233,7 @@ object PageViewSpec extends Properties {
   def continentPage: Result = {
     val model   = WebGens.sampleModel(Route.ContinentOf(Continent.Oceania))
     val circles = Rendered.named(model, "circle").map(circle => Rendered.attribute(circle, "class"))
-    val caption = Rendered.named(model, "figcaption").flatMap(Rendered.elements).filter(_.name == "a")
+    val caption = Rendered.named(model, "figcaption").flatMap(Rendered.elements).filter(_.name === "a")
     Result.all(
       List(
         h1(model) ==== List("Oceania"),
@@ -250,7 +251,7 @@ object PageViewSpec extends Properties {
         hrefs(Rendered.named(model, "nav").filter(Rendered.hasClass(_, "crumbs"))) ==== List("#/continents"),
         Result
           .assert(
-            Rendered.all(model).filter(Rendered.hasClass(_, "lede")).map(Rendered.textOf) == List(
+            Rendered.all(model).filter(Rendered.hasClass(_, "lede")).map(Rendered.textOf) === List(
               "2 companies in 1 country"
             )
           )
@@ -303,7 +304,7 @@ object PageViewSpec extends Properties {
     Result.all(
       List(
         title.map(Rendered.textOf) ==== List("Australia"),
-        title.flatMap(Rendered.elements).filter(_.name == "img").map(Rendered.attribute(_, "src")) ==== List(
+        title.flatMap(Rendered.elements).filter(_.name === "img").map(Rendered.attribute(_, "src")) ==== List(
           Some("flags/au.svg")
         ),
         Rendered.all(model).filter(Rendered.hasClass(_, "lede")).map(Rendered.textOf) ==== List(
@@ -348,10 +349,10 @@ object PageViewSpec extends Properties {
   }
 
   private def statusGroup(model: Model): List[Tag[Msg]] =
-    Rendered.all(model).filter(Rendered.hasClass(_, "seg")).flatMap(Rendered.elements).filter(_.name == "button")
+    Rendered.all(model).filter(Rendered.hasClass(_, "seg")).flatMap(Rendered.elements).filter(_.name === "button")
 
   def statusButtons: Result = {
-    val old = all.copy(query = Query("", Some(Status.OldEvidence), None))
+    val old = all.copy(query = Query("", Status.OldEvidence.some, none[EvidenceType]))
     Result.all(
       List(
         statusGroup(all).map(Rendered.textOf) ==== List("All", "Active", "Old evidence"),
@@ -372,7 +373,7 @@ object PageViewSpec extends Properties {
   }
 
   def evidenceSelect: Result = {
-    val talk                                  = all.copy(query = Query("", None, Some(EvidenceType.Talk)))
+    val talk                                  = all.copy(query = Query("", none[Status], EvidenceType.Talk.some))
     def options(model: Model): List[Tag[Msg]] = Rendered.named(model, "option")
     Result.all(
       List(
@@ -394,10 +395,10 @@ object PageViewSpec extends Properties {
   }
 
   def filtered: Result = {
-    val old    = all.copy(query = Query("", Some(Status.OldEvidence), None))
-    val text   = all.copy(query = Query("kraków", None, None))
+    val old    = all.copy(query = Query("", Status.OldEvidence.some, none[EvidenceType]))
+    val text   = all.copy(query = Query("kraków", none[Status], none[EvidenceType]))
     val both   =
-      WebGens.sampleModel(Route.Countries).copy(query = Query("a", Some(Status.Active), Some(EvidenceType.Talk)))
+      WebGens.sampleModel(Route.Countries).copy(query = Query("a", Status.Active.some, EvidenceType.Talk.some))
     val inputs = Rendered.named(text, "input")
     Result.all(
       List(
@@ -416,7 +417,7 @@ object PageViewSpec extends Properties {
   }
 
   def noMatch: Result = {
-    val model = all.copy(query = Query("no such company", None, None))
+    val model = all.copy(query = Query("no such company", none[Status], none[EvidenceType]))
     val empty = Rendered.all(model).filter(Rendered.hasClass(_, "empty"))
     Result.all(
       List(
@@ -425,7 +426,7 @@ object PageViewSpec extends Properties {
         empty.map(Rendered.textOf) ==== List(
           "No company matches the search and the filtersRemove the search and the filters"
         ),
-        empty.flatMap(Rendered.elements).filter(_.name == "button").map(Rendered.click) ==== List(
+        empty.flatMap(Rendered.elements).filter(_.name === "button").map(Rendered.click) ==== List(
           Some(Msg.FiltersCleared)
         ),
       )
@@ -457,7 +458,7 @@ object PageViewSpec extends Properties {
 
   def searchInput: Property =
     for {
-      route <- WebGens.genRoute.filter(route => route != Route.ContinentOf(Continent.Africa)).log("route")
+      route <- WebGens.genRoute.filter(route => route =!= Route.ContinentOf(Continent.Africa)).log("route")
       text  <- Gen.string(Gen.alphaNum, Range.linear(0, 12)).log("text")
     } yield {
       val model  = WebGens.sampleModel(route)
@@ -465,7 +466,7 @@ object PageViewSpec extends Properties {
       // A page with no companies, for example a continent with no data, has no search box.
       val known  = route match {
         case Route.CountryOf(code) => WebGens.sampleCatalog.country(code).nonEmpty
-        case Route.ContinentOf(continent) => WebGens.sampleCatalog.countries.exists(_.continent == continent)
+        case Route.ContinentOf(continent) => WebGens.sampleCatalog.countries.exists(_.continent === continent)
         case Route.All | Route.Continents | Route.Countries => true
       }
       inputs.map(Rendered.valueEvent(_, "input", text)) ==== (if (known) List(Some(Msg.SearchChanged(text))) else Nil)
@@ -501,13 +502,13 @@ object PageViewSpec extends Properties {
       .named(model, "svg")
       .filter(svg => Rendered.attribute(svg, "role").contains("group"))
       .flatMap(Rendered.elements)
-      .filter(_.name == "a")
+      .filter(_.name === "a")
       .map(Rendered.attribute(_, "aria-label"))
 
   def resultsMode: Result = {
-    val model    = all.copy(query = Query(" kraków ", None, None))
-    val none     = all.copy(query = Query("no such company", None, None))
-    val filtered = all.copy(query = Query("australia", Some(Status.OldEvidence), None))
+    val model    = all.copy(query = Query(" kraków ", none[Status], none[EvidenceType]))
+    val noMatch  = all.copy(query = Query("no such company", none[Status], none[EvidenceType]))
+    val filtered = all.copy(query = Query("australia", Status.OldEvidence.some, none[EvidenceType]))
     Result.all(
       List(
         heroClasses(model) ==== List(Some("hero searching")),
@@ -522,7 +523,7 @@ object PageViewSpec extends Properties {
         Rendered.all(model).filter(Rendered.hasClass(_, "search-count")).map(Rendered.attribute(_, "role")) ==== List(
           None
         ),
-        searchCount(none) ==== List("0 of 4 companies"),
+        searchCount(noMatch) ==== List("0 of 4 companies"),
         // With a filter too, the count at the search box is the count of the filter bar.
         searchCount(filtered) ==== List("1 of 4 companies"),
         searchCount(filtered) ==== Rendered.all(filtered).filter(Rendered.hasClass(_, "count")).map(Rendered.textOf),
@@ -531,7 +532,7 @@ object PageViewSpec extends Properties {
   }
 
   def noResultsMode: Result = {
-    val filter = all.copy(query = Query("  ", Some(Status.OldEvidence), Some(EvidenceType.OpenSource)))
+    val filter = all.copy(query = Query("  ", Status.OldEvidence.some, EvidenceType.OpenSource.some))
     Result.all(
       List(all, filter).flatMap { model =>
         List(
@@ -545,10 +546,10 @@ object PageViewSpec extends Properties {
   }
 
   def mapFollowsQuery: Result = {
-    val text   = all.copy(query = Query("kraków", None, None))
-    val old    = all.copy(query = Query("", Some(Status.OldEvidence), None))
-    val inAsia = WebGens.sampleModel(Route.Continents).copy(query = Query("a", None, Some(EvidenceType.Talk)))
-    val both   = all.copy(query = Query("australia", None, None))
+    val text   = all.copy(query = Query("kraków", none[Status], none[EvidenceType]))
+    val old    = all.copy(query = Query("", Status.OldEvidence.some, none[EvidenceType]))
+    val inAsia = WebGens.sampleModel(Route.Continents).copy(query = Query("a", none[Status], EvidenceType.Talk.some))
+    val both   = all.copy(query = Query("australia", none[Status], none[EvidenceType]))
     Result.all(
       List(
         // With no search and no filter, each marker is red and has the count of the country.
@@ -595,7 +596,7 @@ object PageViewSpec extends Properties {
   def mapOnContinentWithQuery: Result = {
     val oceania = WebGens.sampleModel(Route.ContinentOf(Continent.Oceania))
     val europe  = WebGens.sampleModel(Route.ContinentOf(Continent.Europe))
-    val alpha   = Query("alpha", None, None)
+    val alpha   = Query("alpha", none[Status], none[EvidenceType])
     Result.all(
       List(
         markerClasses(oceania.copy(query = alpha)) ==== List(Some("mark dim"), Some("mark dim"), Some("mark")),

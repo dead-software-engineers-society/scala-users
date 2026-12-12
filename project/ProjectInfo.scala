@@ -16,6 +16,8 @@ object ProjectInfo {
 
     val CatsEffectVersion = "3.7.1"
 
+    val KittensVersion = "3.5.0"
+
     val CirceVersion = "0.14.17"
 
     /* 0.16.1 is the newest release (June 2025). Maven Central also has 1.15.0, which is older (November 2023). */
@@ -36,6 +38,9 @@ object ProjectInfo {
 
     lazy val catsCore   = "org.typelevel" %% "cats-core"   % props.CatsVersion
     lazy val catsEffect = "org.typelevel" %% "cats-effect" % props.CatsEffectVersion
+
+    /* Derives the type class instances of Cats, for example `derives Eq`. */
+    lazy val kittens = "org.typelevel" %% "kittens" % props.KittensVersion
 
     lazy val circeCore   = "io.circe" %% "circe-core"   % props.CirceVersion
     lazy val circeParser = "io.circe" %% "circe-parser" % props.CirceVersion
