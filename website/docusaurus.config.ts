@@ -1,16 +1,18 @@
-// @ts-check
-// Note: type annotations allow type checking and IDEs autocompletion
+import {themes as prismThemes} from 'prism-react-renderer';
+import type {Config} from '@docusaurus/types';
+import type * as Preset from '@docusaurus/preset-classic';
 
+// This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
+
+const algoliaConfig = require('./algolia.config.json');
 const googleAnalyticsConfig = require(require.resolve('./google-analytics.config.json'));
 
-const lightCodeTheme = require('prism-react-renderer/themes/nightOwlLight');
-const darkCodeTheme = require('prism-react-renderer/themes/nightOwl');
+const lightCodeTheme = prismThemes.nightOwlLight;
+const darkCodeTheme = prismThemes.nightOwl;
 
-const isEmptyObject = obj => {
-  for (field in obj) return false;
-  return true;
-};
+const isEmptyObject = (obj: object) => Object.keys(obj).length === 0;
 
+const isSearchable = !isEmptyObject(algoliaConfig);
 const hasGoogleAnalytics = !isEmptyObject(googleAnalyticsConfig);
 
 const presetConfig = {
@@ -26,11 +28,12 @@ const presetConfig = {
   // googleAnalytics,
 }
 if (hasGoogleAnalytics) {
+  // @ts-ignore
   presetConfig['googleAnalytics'] = googleAnalyticsConfig;
 }
 
 /** @type {import('@docusaurus/types').Config} */
-const config = {
+const config: Config = {
   title: 'Scala Users',
   tagline: 'List of companies using Scala',
   favicon: 'img/favicon.png',
@@ -47,7 +50,6 @@ const config = {
   projectName: 'docusaurus', // Usually your repo name.
 
   onBrokenLinks: 'throw',
-  onBrokenMarkdownLinks: 'warn',
 
   // Even if you don't use internalization, you can use this field to set useful
   // metadata like html lang. For example, if your site is Chinese, you may want
@@ -57,17 +59,21 @@ const config = {
     locales: ['en'],
   },
 
+  markdown: {
+    hooks: {
+      onBrokenMarkdownLinks: 'warn',
+    }
+  },
+
   presets: [
     [
       'classic',
       /** @type {import('@docusaurus/preset-classic').Options} */
-      (presetConfig),
+      (presetConfig satisfies Preset.Options),
     ],
   ],
 
-  themeConfig:
-    /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
-    ({
+  themeConfig: {
       // Replace with your project's social card
       image: 'img/scala-users-social-card.jpg',
       navbar: {
@@ -130,8 +136,18 @@ const config = {
       prism: {
         theme: lightCodeTheme,
         darkTheme: darkCodeTheme,
+        additionalLanguages: [
+          'bash',
+          'diff',
+          'json',
+          'java',
+          'scala',
+        ],
       },
-    }),
+    } satisfies Preset.ThemeConfig,
 };
 
-module.exports = config;
+if (isSearchable) {
+  config['themeConfig']['algolia'] = algoliaConfig;
+}
+export default config;
