@@ -1,6 +1,7 @@
 name: "Add a company"
 description: "Ask to add a company that uses Scala to the site"
 title: "Add a company: "
+labels: ["add scala user"]
 body:
   - type: markdown
     attributes:

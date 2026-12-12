@@ -17,6 +17,7 @@ object IssueFormSpec extends Properties {
     example("the form that the site links exists and is valid YAML with a name and a description", form),
     example("the form asks for each fact of a company, and only the notes are optional", fields),
     example("the list of evidence types of the form has the same kinds as the data", evidenceTypes),
+    example("the form adds the label add scala user to the new issue", labels),
   )
 
   /** The root folder of the repository: the first folder, from the working folder up, that has `.github`. */
@@ -97,5 +98,10 @@ object IssueFormSpec extends Properties {
         .filter(item => text(item, "id").contains("evidence-type"))
         .flatMap(_.hcursor.downField("attributes").downField("options").as[List[String]].getOrElse(Nil))
       options ==== EvidenceType.all.map(EvidenceType.label)
+    }
+
+  def labels: Result =
+    withForm { json =>
+      json.hcursor.downField("labels").as[List[String]].toOption ==== Some(List("add scala user"))
     }
 }
