@@ -30,7 +30,7 @@ object CompaniesDataSpec extends Properties {
   private def withCatalog(check: Catalog => Result): Result =
     loaded.fold(error => Result.failure.log(GenError.message(error)), check)
 
-  private def named(company: Company): String = s"${company.name.value} (${company.country.value})"
+  private def named(company: Company): String = s"${company.name.value.value} (${company.country.value})"
 
   def decodes: Result =
     withCatalog { catalog =>
@@ -49,7 +49,9 @@ object CompaniesDataSpec extends Properties {
         (catalog.countries.map(_.code) ++ catalog.companies.map(_.country))
           .distinct
           .map(code =>
-            Result.assert(iso.contains(code.value)).log(s"[${code.value}] is not an ISO 3166-1 alpha-2 code")
+            Result
+              .assert(iso.contains(code.value))
+              .log(s"[${code.value}] is not an ISO 3166-1 alpha-2 code")
           )
       )
     }
@@ -58,7 +60,7 @@ object CompaniesDataSpec extends Properties {
     withCatalog { catalog =>
       Result.all(
         catalog.companies.map { company =>
-          val url = company.evidence.url.value
+          val url = company.evidence.url.value.value
           Result
             .assert(url.startsWith("https://") && java.net.URI.create(url).getHost.nonEmpty)
             .log(s"${named(company)}: $url")
@@ -83,7 +85,7 @@ object CompaniesDataSpec extends Properties {
     withCatalog { catalog =>
       val repeated = catalog
         .companies
-        .groupBy(company => (Search.fold(company.name.value), company.country.value))
+        .groupBy(company => (Search.fold(company.name.value.value), company.country.value))
         .collect { case (key, companies) if companies.length > 1 => key }
         .toList
       repeated ==== Nil
@@ -123,20 +125,20 @@ object CompaniesDataSpec extends Properties {
     withCatalog { catalog =>
       Result.all(
         catalog.companies.flatMap { company =>
-          val use = company.use.value
+          val use = company.use.value.value
           List(
             Result
               .assert(use.length <= 100)
               .log(s"${named(company)}: the use text has ${use.length.toString} characters"),
             Result.assert(!use.endsWith(".")).log(s"${named(company)}: the use text ends with a full stop"),
             Result
-              .assert(!use.contains("`") && !company.name.value.contains("`"))
+              .assert(!use.contains("`") && !company.name.value.value.contains("`"))
               .log(s"${named(company)}: code marks"),
             Result
               .assert(use.headOption.exists(c => c.isUpper || c.isDigit))
               .log(s"${named(company)}: the use text must start with a capital letter"),
-            Result.assert(company.name.value.length <= 40).log(s"${named(company)}: the name is long"),
-            Result.assert(company.city.value.length <= 40).log(s"${named(company)}: the city is long"),
+            Result.assert(company.name.value.value.length <= 40).log(s"${named(company)}: the name is long"),
+            Result.assert(company.city.value.value.length <= 40).log(s"${named(company)}: the city is long"),
           )
         }
       )
@@ -155,7 +157,7 @@ object CompaniesDataSpec extends Properties {
         catalog.countries.map { country =>
           Result
             .assert(nearLand(country.position.latitude.value, country.position.longitude.value))
-            .log(s"${country.name.value}: the point is in the sea")
+            .log(s"${country.name.value.value}: the point is in the sea")
         }
       )
     }
@@ -163,9 +165,11 @@ object CompaniesDataSpec extends Properties {
   def order: Result =
     withCatalog { catalog =>
       val countryCodes = catalog.countries.map(_.code.value)
-      val nameOf       = catalog.countries.map(country => country.code.value -> country.name.value).toMap
+      val nameOf       = catalog.countries.map(country => country.code.value -> country.name.value.value).toMap
       val keys         =
-        catalog.companies.map(company => (nameOf.getOrElse(company.country.value, ""), company.name.value.toLowerCase))
+        catalog
+          .companies
+          .map(company => (nameOf.getOrElse(company.country.value, ""), company.name.value.value.toLowerCase))
       Result.all(
         List(
           (countryCodes ==== countryCodes.sorted).log("The countries must be in the order of their codes"),

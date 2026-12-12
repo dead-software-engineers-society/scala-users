@@ -1,5 +1,6 @@
 package scalausers
 
+import refined4s.types.all.*
 import hedgehog.*
 import scalausers.app.{Arrival, DataState, LoadError, Model, Page}
 import scalausers.directory.Query
@@ -61,7 +62,7 @@ object WebGens {
   private def country(code: String, name: String, continent: Continent, latitude: Double, longitude: Double): Country =
     Country(
       CountryCode.unsafeFrom(code),
-      CountryName.unsafeFrom(name),
+      CountryName.unsafeFrom(NonBlankString.unsafeFrom(name)),
       continent,
       GeoPoint(Latitude.unsafeFrom(latitude), Longitude.unsafeFrom(longitude)),
     )
@@ -76,11 +77,11 @@ object WebGens {
     date: EvidenceDate,
   ): Company =
     Company(
-      CompanyName.unsafeFrom(name),
+      CompanyName.unsafeFrom(NonBlankString.unsafeFrom(name)),
       CountryCode.unsafeFrom(code),
-      City.unsafeFrom(city),
-      ScalaUse.unsafeFrom(use),
-      Evidence(HttpsUrl.unsafeFrom(url), kind, date),
+      City.unsafeFrom(NonBlankString.unsafeFrom(city)),
+      ScalaUse.unsafeFrom(NonBlankString.unsafeFrom(use)),
+      Evidence(HttpsUrl.unsafeFrom(Uri.unsafeFrom(url)), kind, date),
       Status.ofDate(date),
     )
 

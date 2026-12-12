@@ -20,28 +20,28 @@ object CardsView {
     s"${EvidenceType.label(evidence.kind)}, ${EvidenceDate.label(evidence.date)}"
 
   def card(catalog: Catalog, level: NameLevel)(company: Company): Html[Msg] = {
-    val countryName = catalog.country(company.country).fold(company.country.value.toUpperCase)(_.name.value)
+    val countryName = catalog.country(company.country).fold(company.country.value.toUpperCase)(_.name.value.value)
     val name        = level match {
-      case NameLevel.Three => h3(cls := "card-name")(text(company.name.value))
-      case NameLevel.Four => h4(cls := "card-name")(text(company.name.value))
+      case NameLevel.Three => h3(cls := "card-name")(text(company.name.value.value))
+      case NameLevel.Four => h4(cls := "card-name")(text(company.name.value.value))
     }
     li(cls := "card")(
       div(cls := "meta")(
         Ui.flag(company.country),
         span(cls := "place")(
-          text(s"${company.city.value}, "),
+          text(s"${company.city.value.value}, "),
           a(href := Route.render(Route.CountryOf(company.country)))(text(countryName)),
         ),
         Ui.status(company.status),
       ),
       name,
-      p(cls := "use")(text(company.use.value)),
+      p(cls := "use")(text(company.use.value.value)),
       p(cls := "ev")(
         Ui.externalLink(
           "ev-link",
-          company.evidence.url.value,
+          company.evidence.url.value.value,
           List(text(evidenceLabel(company.evidence)), Icons.external(13)),
-          s"evidence for ${company.name.value}",
+          s"evidence for ${company.name.value.value}",
         )
       ),
     )

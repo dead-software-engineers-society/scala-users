@@ -1,5 +1,6 @@
 package scalausers
 
+import refined4s.types.all.*
 import hedgehog.*
 import scalausers.model.*
 
@@ -34,7 +35,7 @@ object Gens {
     for {
       host <- Gen.string(Gen.lower, Range.linear(1, 10))
       path <- Gen.string(Gen.alphaNum, Range.linear(0, 12))
-    } yield HttpsUrl.unsafeFrom(s"https://$host.example.com/$path")
+    } yield HttpsUrl.unsafeFrom(Uri.unsafeFrom(s"https://$host.example.com/$path"))
 
   val genEvidence: Gen[Evidence] =
     for {
@@ -50,10 +51,10 @@ object Gens {
       use      <- genWords(8)
       evidence <- genEvidence
     } yield Company(
-      CompanyName.unsafeFrom(name),
+      CompanyName.unsafeFrom(NonBlankString.unsafeFrom(name)),
       country,
-      City.unsafeFrom(city),
-      ScalaUse.unsafeFrom(use),
+      City.unsafeFrom(NonBlankString.unsafeFrom(city)),
+      ScalaUse.unsafeFrom(NonBlankString.unsafeFrom(use)),
       evidence,
       Status.ofDate(evidence.date),
     )
@@ -66,7 +67,7 @@ object Gens {
       longitude <- Gen.double(Range.linearFrac(-170.0, 180.0))
     } yield Country(
       code,
-      CountryName.unsafeFrom(name),
+      CountryName.unsafeFrom(NonBlankString.unsafeFrom(name)),
       continent,
       GeoPoint(Latitude.unsafeFrom(latitude), Longitude.unsafeFrom(longitude)),
     )

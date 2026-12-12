@@ -1,5 +1,6 @@
 package scalausers.model
 
+import refined4s.types.all.*
 import cats.syntax.all.*
 import hedgehog.*
 import hedgehog.runner.*
@@ -11,9 +12,16 @@ object TypesSpec extends Properties {
     property("a country code with another length is not valid", countryCodeLength),
     example("a country code in upper case, with a digit or with a space is not valid", countryCodeInvalid),
     property("an https URL with a host is valid", httpsUrlValid),
-    example("a URL with another scheme, no host or a space is not valid", httpsUrlInvalid),
+    example(
+      "a URL with another scheme, no host with a dot, or a character that a URI does not allow is not valid",
+      httpsUrlInvalid
+    ),
     property("a text with no space at the start or at the end is valid", textValid),
     example("an empty text, and a text with a space at the start or at the end, is not valid", textInvalid),
+    property(
+      "a text with white space at the start or at the end is a NonBlankString, but the trim check rejects it",
+      textNotTrimmed,
+    ),
     property("a latitude is from -90 to 90, and a longitude is from -180 to 180", coordinates),
   )
 
@@ -37,7 +45,7 @@ object TypesSpec extends Properties {
       host <- Gen.string(Gen.lower, Range.linear(1, 12)).log("host")
       path <- Gen.string(Gen.alphaNum, Range.linear(0, 20)).log("path")
       url = s"https://$host.example.org/$path"
-    } yield HttpsUrl.from(url).map(_.value) ==== Right(url)
+    } yield Uri.from(url).flatMap(HttpsUrl.from).map(_.value.value) ==== Right(url)
 
   def httpsUrlInvalid: Result =
     Result.all(
@@ -49,9 +57,13 @@ object TypesSpec extends Properties {
         "https:///path",
         "https://example",
         "https://example.org/a b",
+        "https://example.org/a?b=\"c\"",
+        "https://example.org/<a>",
+        "https://.example.org/",
+        "https://example..org/",
         " https://example.org/",
         "",
-      ).map(url => Result.assert(HttpsUrl.from(url).isLeft).log(url))
+      ).map(url => Result.assert(Uri.from(url).flatMap(HttpsUrl.from).isLeft).log(url))
     )
 
   def textValid: Property =
@@ -59,10 +71,10 @@ object TypesSpec extends Properties {
       text <- scalausers.Gens.genWords(5).log("text")
     } yield Result.all(
       List(
-        CompanyName.from(text).map(_.value) ==== Right(text),
-        City.from(text).map(_.value) ==== Right(text),
-        ScalaUse.from(text).map(_.value) ==== Right(text),
-        CountryName.from(text).map(_.value) ==== Right(text),
+        NonBlankString.from(text).flatMap(CompanyName.from).map(_.value.value) ==== Right(text),
+        NonBlankString.from(text).flatMap(City.from).map(_.value.value) ==== Right(text),
+        NonBlankString.from(text).flatMap(ScalaUse.from).map(_.value.value) ==== Right(text),
+        NonBlankString.from(text).flatMap(CountryName.from).map(_.value.value) ==== Right(text),
       )
     )
 
@@ -70,13 +82,36 @@ object TypesSpec extends Properties {
     Result.all(
       List("", " ", " a", "a ", "\ta", "a\n").flatMap { text =>
         List(
-          Result.assert(CompanyName.from(text).isLeft).log(s"CompanyName [$text]"),
-          Result.assert(City.from(text).isLeft).log(s"City [$text]"),
-          Result.assert(ScalaUse.from(text).isLeft).log(s"ScalaUse [$text]"),
-          Result.assert(CountryName.from(text).isLeft).log(s"CountryName [$text]"),
+          Result.assert(NonBlankString.from(text).flatMap(CompanyName.from).isLeft).log(s"CompanyName [$text]"),
+          Result.assert(NonBlankString.from(text).flatMap(City.from).isLeft).log(s"City [$text]"),
+          Result.assert(NonBlankString.from(text).flatMap(ScalaUse.from).isLeft).log(s"ScalaUse [$text]"),
+          Result.assert(NonBlankString.from(text).flatMap(CountryName.from).isLeft).log(s"CountryName [$text]"),
         )
       }
     )
+
+  /** `NonBlankString` rejects only an empty text and a text that is all white space. It does not trim, so
+    * [[Text.isTrimmed]] is the only check that rejects white space at the start or at the end.
+    */
+  def textNotTrimmed: Property =
+    for {
+      words  <- scalausers.Gens.genWords(3).log("words")
+      before <- Gen.element1("", " ", "\t", "\n").log("before")
+      after  <- Gen.element1("", " ", "\t", "\n").filter(_.nonEmpty || before.nonEmpty).log("after")
+      text = before + words + after
+    } yield NonBlankString.from(text) match {
+      case Right(nonBlank) =>
+        Result.all(
+          List(
+            Result.assert(CompanyName.from(nonBlank).isLeft).log(s"CompanyName [$text]"),
+            Result.assert(City.from(nonBlank).isLeft).log(s"City [$text]"),
+            Result.assert(ScalaUse.from(nonBlank).isLeft).log(s"ScalaUse [$text]"),
+            Result.assert(CountryName.from(nonBlank).isLeft).log(s"CountryName [$text]"),
+          )
+        )
+      case Left(error) =>
+        Result.failure.log(s"NonBlankString rejected [$text]: $error")
+    }
 
   def coordinates: Property =
     for {

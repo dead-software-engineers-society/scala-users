@@ -1,5 +1,6 @@
 package scalausers.data
 
+import refined4s.types.all.*
 import hedgehog.*
 import hedgehog.runner.*
 import io.circe.parser.decode
@@ -57,19 +58,19 @@ object CatalogCodecsSpec extends Properties {
     List(
       Country(
         CountryCode.unsafeFrom("au"),
-        CountryName.unsafeFrom("Australia"),
+        CountryName.unsafeFrom(NonBlankString("Australia")),
         Continent.Oceania,
         GeoPoint(Latitude.unsafeFrom(-25.0), Longitude.unsafeFrom(134.0)),
       )
     ),
     List(
       Company(
-        CompanyName.unsafeFrom("Scala Shop"),
+        CompanyName.unsafeFrom(NonBlankString("Scala Shop")),
         CountryCode.unsafeFrom("au"),
-        City.unsafeFrom("Sydney"),
-        ScalaUse.unsafeFrom("Payments backend with Cats Effect"),
+        City.unsafeFrom(NonBlankString("Sydney")),
+        ScalaUse.unsafeFrom(NonBlankString("Payments backend with Cats Effect")),
         Evidence(
-          HttpsUrl.unsafeFrom("https://example.com/blog/scala"),
+          HttpsUrl.unsafeFrom(Uri("https://example.com/blog/scala")),
           EvidenceType.EngineeringBlog,
           EvidenceDate.OfMonth(2024, 5),
         ),

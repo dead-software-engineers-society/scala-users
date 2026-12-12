@@ -51,12 +51,12 @@ object IndexHtml {
     meta(attribute("property", key), content := HtmlText.escape(value))
 
   private def company(catalog: Catalog)(company: Company): Html[Nothing] = {
-    val country  = catalog.country(company.country).fold(company.country.value)(_.name.value)
+    val country  = catalog.country(company.country).fold(company.country.value)(_.name.value.value)
     val evidence = s"${EvidenceType.label(company.evidence.kind)}, ${EvidenceDate.label(company.evidence.date)}"
     li(
-      strong(escaped(company.name.value)),
-      escaped(s", ${company.city.value}, $country. ${company.use.value}. Evidence: "),
-      a(href := HtmlText.escape(company.evidence.url.value), rel := "noopener")(escaped(evidence)),
+      strong(escaped(company.name.value.value)),
+      escaped(s", ${company.city.value.value}, $country. ${company.use.value.value}. Evidence: "),
+      a(href := HtmlText.escape(company.evidence.url.value.value), rel := "noopener")(escaped(evidence)),
       escaped(s". Status: ${Status.label(company.status)}."),
     )
   }
@@ -66,7 +66,7 @@ object IndexHtml {
       case Listing.Flat(found) => found
       case Listing.Grouped(groups) => groups.flatMap(_.companies)
     }
-    List(h3(escaped(place.country.name.value)), ul(companies.map(company(catalog))))
+    List(h3(escaped(place.country.name.value.value)), ul(companies.map(company(catalog))))
   }
 
   private def continentSection(catalog: Catalog)(place: ContinentCount): Html[Nothing] =

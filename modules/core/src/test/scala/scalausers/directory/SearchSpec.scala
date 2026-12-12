@@ -1,5 +1,6 @@
 package scalausers.directory
 
+import refined4s.types.all.*
 import cats.syntax.all.*
 import hedgehog.*
 import hedgehog.runner.*
@@ -22,18 +23,18 @@ object SearchSpec extends Properties {
 
   private val poland: Country = Country(
     CountryCode.unsafeFrom("pl"),
-    CountryName.unsafeFrom("Poland"),
+    CountryName.unsafeFrom(NonBlankString("Poland")),
     Continent.Europe,
     GeoPoint(Latitude.unsafeFrom(52.0), Longitude.unsafeFrom(19.5)),
   )
 
   private val company: Company = Company(
-    CompanyName.unsafeFrom("VirtusLab"),
+    CompanyName.unsafeFrom(NonBlankString("VirtusLab")),
     poland.code,
-    City.unsafeFrom("Kraków"),
-    ScalaUse.unsafeFrom("Scala tooling, including Scala CLI"),
+    City.unsafeFrom(NonBlankString("Kraków")),
+    ScalaUse.unsafeFrom(NonBlankString("Scala tooling, including Scala CLI")),
     Evidence(
-      HttpsUrl.unsafeFrom("https://github.com/VirtusLab/scala-cli"),
+      HttpsUrl.unsafeFrom(Uri("https://github.com/VirtusLab/scala-cli")),
       EvidenceType.OpenSource,
       EvidenceDate.OfMonth(2026, 12)
     ),
@@ -73,7 +74,14 @@ object SearchSpec extends Properties {
       country <- Gens.genCountry(code).log("country")
       company <- Gens.genCompany("Some Company 7", code).log("company")
       source  <-
-        Gen.element1(company.name.value, company.city.value, company.use.value, country.name.value).log("source")
+        Gen
+          .element1(
+            company.name.value.value,
+            company.city.value.value,
+            company.use.value.value,
+            country.name.value.value
+          )
+          .log("source")
       from    <- Gen.int(Range.linear(0, source.length - 1)).log("from")
       upper   <- Gen.boolean.log("upper")
     } yield {

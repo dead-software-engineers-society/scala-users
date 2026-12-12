@@ -22,10 +22,10 @@ object Query {
   private def searchText(company: Company, country: Country): String =
     Search.fold(
       List(
-        company.name.value,
-        company.city.value,
-        country.name.value,
-        company.use.value,
+        company.name.value.value,
+        company.city.value.value,
+        country.name.value.value,
+        company.use.value.value,
         EvidenceType.label(company.evidence.kind),
       ).mkString(" ")
     )

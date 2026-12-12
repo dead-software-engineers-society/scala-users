@@ -1,5 +1,6 @@
 package scalausers.model
 
+import refined4s.types.all.*
 import cats.data.NonEmptyList
 import cats.syntax.all.*
 import hedgehog.*
@@ -28,18 +29,18 @@ object CatalogSpec extends Properties {
   private def country(code: CountryCode, name: String): Country =
     Country(
       code,
-      CountryName.unsafeFrom(name),
+      CountryName.unsafeFrom(NonBlankString.unsafeFrom(name)),
       Continent.Oceania,
       GeoPoint(Latitude.unsafeFrom(-25.0), Longitude.unsafeFrom(134.0)),
     )
 
   private def company(name: String, code: CountryCode, date: EvidenceDate, status: Status): Company =
     Company(
-      CompanyName.unsafeFrom(name),
+      CompanyName.unsafeFrom(NonBlankString.unsafeFrom(name)),
       code,
-      City.unsafeFrom("Sydney"),
-      ScalaUse.unsafeFrom("Payments backend"),
-      Evidence(HttpsUrl.unsafeFrom("https://example.com/blog/scala"), EvidenceType.EngineeringBlog, date),
+      City.unsafeFrom(NonBlankString("Sydney")),
+      ScalaUse.unsafeFrom(NonBlankString("Payments backend")),
+      Evidence(HttpsUrl.unsafeFrom(Uri("https://example.com/blog/scala")), EvidenceType.EngineeringBlog, date),
       status,
     )
 
@@ -97,7 +98,7 @@ object CatalogSpec extends Properties {
       company("scala  shop", au, recent, Status.Active),
     )
     Catalog.from(List(country(au, "Australia")), companies).leftMap(_.toList) ==== Left(
-      List(CatalogError.DuplicateCompany(CompanyName.unsafeFrom("scala  shop"), au))
+      List(CatalogError.DuplicateCompany(CompanyName.unsafeFrom(NonBlankString("scala  shop")), au))
     )
   }
 
@@ -165,7 +166,7 @@ object CatalogSpec extends Properties {
     )
 
   def messages: Result = {
-    val name   = CompanyName.unsafeFrom("Scala Shop")
+    val name   = CompanyName.unsafeFrom(NonBlankString("Scala Shop"))
     val errors = NonEmptyList.of(
       CatalogError.DuplicateCountry(au),
       CatalogError.UnknownCountry(name, nz),

@@ -109,8 +109,10 @@ object PageView {
             Continent.name(country.continent) -> Route.ContinentOf(country.continent)
           )
         ),
-        pageTitle(List(Ui.flag(country.code), text(country.name.value))),
-        p(cls := "lede")(text(s"${Ui.companies(count)} with public evidence of Scala work in ${country.name.value}")),
+        pageTitle(List(Ui.flag(country.code), text(country.name.value.value))),
+        p(cls := "lede")(
+          text(s"${Ui.companies(count)} with public evidence of Scala work in ${country.name.value.value}")
+        ),
       )
     )
 

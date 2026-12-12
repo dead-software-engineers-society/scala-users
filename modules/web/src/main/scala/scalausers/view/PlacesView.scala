@@ -20,7 +20,7 @@ object PlacesView {
     li(
       Ui.leader(
         Route.CountryOf(place.country.code),
-        List(Ui.flag(place.country.code), span(cls := "name")(text(place.country.name.value))),
+        List(Ui.flag(place.country.code), span(cls := "name")(text(place.country.name.value.value))),
         place.count,
       )
     )

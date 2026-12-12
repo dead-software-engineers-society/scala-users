@@ -13,7 +13,7 @@ final case class Catalog private (countries: List[Country], companies: List[Comp
 object Catalog {
 
   /** The name of a company for the duplicate check: lower case, with each run of white space as one space. */
-  private def nameKey(name: CompanyName): String = name.value.toLowerCase.split("\\s+").mkString(" ")
+  private def nameKey(name: CompanyName): String = name.value.value.toLowerCase.split("\\s+").mkString(" ")
 
   private def duplicates[A, K](values: List[A])(key: A => K): List[A] =
     values
@@ -77,11 +77,11 @@ object CatalogError {
     case CatalogError.DuplicateCountry(country) =>
       s"The country `${country.value}` is in `countries` more than one time."
     case CatalogError.UnknownCountry(company, country) =>
-      s"The company `${company.value}` has the country `${country.value}`, which is not in `countries`."
+      s"The company `${company.value.value}` has the country `${country.value}`, which is not in `countries`."
     case CatalogError.DuplicateCompany(company, country) =>
-      s"The company `${company.value}` is in the country `${country.value}` more than one time."
+      s"The company `${company.value.value}` is in the country `${country.value}` more than one time."
     case CatalogError.StatusMismatch(company, country, status, date) =>
-      s"The company `${company.value}` (`${country.value}`) has the status `${Status.slug(status)}`, but its evidence date " +
+      s"The company `${company.value.value}` (`${country.value}`) has the status `${Status.slug(status)}`, but its evidence date " +
         s"${EvidenceDate.render(date)} needs the status `${Status.slug(Status.ofDate(date))}`."
     case CatalogError.UnusedCountry(country) =>
       s"The country `${country.value}` has no company."

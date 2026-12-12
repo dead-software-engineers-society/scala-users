@@ -1,5 +1,6 @@
 package scalausers.gen
 
+import refined4s.types.all.*
 import hedgehog.*
 import hedgehog.runner.*
 import io.circe.syntax.*
@@ -61,18 +62,22 @@ object CatalogYamlSpec extends Properties {
           List(
             Country(
               CountryCode.unsafeFrom("no"),
-              CountryName.unsafeFrom("Norway"),
+              CountryName.unsafeFrom(NonBlankString("Norway")),
               Continent.Europe,
               GeoPoint(Latitude.unsafeFrom(61.0), Longitude.unsafeFrom(9.0)),
             )
           ),
           List(
             Company(
-              CompanyName.unsafeFrom("Cognite"),
+              CompanyName.unsafeFrom(NonBlankString("Cognite")),
               CountryCode.unsafeFrom("no"),
-              City.unsafeFrom("Oslo"),
-              ScalaUse.unsafeFrom("Industrial data platform and its Scala SDK"),
-              Evidence(HttpsUrl.unsafeFrom(url), EvidenceType.OpenSource, EvidenceDate.OfMonth(2026, 12)),
+              City.unsafeFrom(NonBlankString("Oslo")),
+              ScalaUse.unsafeFrom(NonBlankString("Industrial data platform and its Scala SDK")),
+              Evidence(
+                HttpsUrl.unsafeFrom(Uri.unsafeFrom(url)),
+                EvidenceType.OpenSource,
+                EvidenceDate.OfMonth(2026, 12)
+              ),
               Status.Active,
             )
           ),
@@ -82,7 +87,9 @@ object CatalogYamlSpec extends Properties {
   def norway: Result =
     Result.all(
       List("\"no\"", "no").map { code =>
-        CatalogYaml.decode(yaml(code, "active", url, "\"2026-12\"")).map(_.companies.map(_.country.value)) ==== Right(
+        CatalogYaml
+          .decode(yaml(code, "active", url, "\"2026-12\""))
+          .map(_.companies.map(_.country.value)) ==== Right(
           List("no")
         )
       }

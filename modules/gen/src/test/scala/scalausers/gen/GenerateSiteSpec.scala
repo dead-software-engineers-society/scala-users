@@ -133,14 +133,18 @@ object GenerateSiteSpec extends Properties {
 
   def copyFlags: Result = {
     val codes      = List("au", "jp", "no").map(CountryCode.unsafeFrom)
-    val (_, paths) = siteWith(codes ++ List("us", "fr").map(CountryCode.unsafeFrom))
+    val (_, paths) = siteWith(
+      codes ++ List("us", "fr").map(CountryCode.unsafeFrom)
+    )
     val result     = Flags.copy(codes, paths.flagSource, paths.flagTarget)
     val copied = Files.list(paths.flagTarget).toArray.toList.map(_.toString.split('/').lastOption.getOrElse("")).sorted
     Result.all(
       List(
         result ==== Right(3),
         copied ==== List("au.svg", "jp.svg", "no.svg"),
-        Flags.copy(List(CountryCode.unsafeFrom("qq")), paths.flagSource, paths.flagTarget).isLeft ==== true,
+        Flags
+          .copy(List(CountryCode.unsafeFrom("qq")), paths.flagSource, paths.flagTarget)
+          .isLeft ==== true,
       )
     )
   }

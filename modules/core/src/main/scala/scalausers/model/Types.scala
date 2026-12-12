@@ -1,8 +1,11 @@
 package scalausers.model
 
+import cats.syntax.all.*
 import refined4s.*
 import refined4s.modules.cats.derivation.*
 import refined4s.modules.circe.derivation.*
+import refined4s.modules.circe.derivation.types.all.given
+import refined4s.types.all.*
 
 /** An ISO 3166-1 alpha-2 country code in lower case, for example `au`.
   *
@@ -20,54 +23,61 @@ object CountryCode extends Refined[String], CirceRefinedCodec[String], CatsEqSho
     a.matches("[a-z]{2}")
 }
 
-/** A URL that uses `https` and has a host with a dot. */
+/** A URI that uses `https` and has a host with a dot, for example `https://example.org/a`. */
 type HttpsUrl = HttpsUrl.Type
 
-object HttpsUrl extends Refined[String], CirceRefinedCodec[String], CatsEqShow[String] {
+object HttpsUrl extends Refined[Uri], CirceRefinedCodec[Uri], CatsEqShow[Uri] {
 
-  override def invalidReason(a: String): String =
-    expectedMessage("a URL that starts with https://, has a host and has no white space")
+  override def invalidReason(a: Uri): String =
+    expectedMessage("a URI that starts with https:// and has a host with a dot")
 
-  override def predicate(a: String): Boolean =
-    a.matches("""https://[^\s/?#.]+(\.[^\s/?#.]+)+([/?#]\S*)?""")
+  /** The labels of the host are the parts between the dots. Each one must have at least one character. */
+  override def predicate(a: Uri): Boolean = {
+    val uri = a.toURI
+    Option(uri.getScheme).exists(_ === "https") &&
+    Option(uri.getHost).exists { host =>
+      val labels = host.split('.').toList
+      labels.length >= 2 && labels.forall(_.nonEmpty) && !host.endsWith(".")
+    }
+  }
 }
 
 private[model] object Text {
 
-  /** Not empty, and no white space at the start or at the end. */
-  def isTrimmedNonEmpty(a: String): Boolean =
-    a.nonEmpty && !a.charAt(0).isWhitespace && !a.charAt(a.length - 1).isWhitespace
+  /** No white space at the start or at the end. [[NonBlankString]] already makes sure that the text is not empty. */
+  def isTrimmed(a: NonBlankString): Boolean =
+    !a.value.charAt(0).isWhitespace && !a.value.charAt(a.value.length - 1).isWhitespace
 
-  val Expected: String = "a text that is not empty and has no white space at the start or at the end"
+  val Expected: String = "a text that has no white space at the start or at the end"
 }
 
 type CompanyName = CompanyName.Type
 
-object CompanyName extends Refined[String], CirceRefinedCodec[String], CatsEqShow[String] {
-  override def invalidReason(a: String): String = expectedMessage(Text.Expected)
-  override def predicate(a: String): Boolean    = Text.isTrimmedNonEmpty(a)
+object CompanyName extends Refined[NonBlankString], CirceRefinedCodec[NonBlankString], CatsEqShow[NonBlankString] {
+  override def invalidReason(a: NonBlankString): String = expectedMessage(Text.Expected)
+  override def predicate(a: NonBlankString): Boolean    = Text.isTrimmed(a)
 }
 
 type City = City.Type
 
-object City extends Refined[String], CirceRefinedCodec[String], CatsEqShow[String] {
-  override def invalidReason(a: String): String = expectedMessage(Text.Expected)
-  override def predicate(a: String): Boolean    = Text.isTrimmedNonEmpty(a)
+object City extends Refined[NonBlankString], CirceRefinedCodec[NonBlankString], CatsEqShow[NonBlankString] {
+  override def invalidReason(a: NonBlankString): String = expectedMessage(Text.Expected)
+  override def predicate(a: NonBlankString): Boolean    = Text.isTrimmed(a)
 }
 
 /** What the company uses Scala for, as one short text. */
 type ScalaUse = ScalaUse.Type
 
-object ScalaUse extends Refined[String], CirceRefinedCodec[String], CatsEqShow[String] {
-  override def invalidReason(a: String): String = expectedMessage(Text.Expected)
-  override def predicate(a: String): Boolean    = Text.isTrimmedNonEmpty(a)
+object ScalaUse extends Refined[NonBlankString], CirceRefinedCodec[NonBlankString], CatsEqShow[NonBlankString] {
+  override def invalidReason(a: NonBlankString): String = expectedMessage(Text.Expected)
+  override def predicate(a: NonBlankString): Boolean    = Text.isTrimmed(a)
 }
 
 type CountryName = CountryName.Type
 
-object CountryName extends Refined[String], CirceRefinedCodec[String], CatsEqShow[String] {
-  override def invalidReason(a: String): String = expectedMessage(Text.Expected)
-  override def predicate(a: String): Boolean    = Text.isTrimmedNonEmpty(a)
+object CountryName extends Refined[NonBlankString], CirceRefinedCodec[NonBlankString], CatsEqShow[NonBlankString] {
+  override def invalidReason(a: NonBlankString): String = expectedMessage(Text.Expected)
+  override def predicate(a: NonBlankString): Boolean    = Text.isTrimmed(a)
 }
 
 type Latitude = Latitude.Type

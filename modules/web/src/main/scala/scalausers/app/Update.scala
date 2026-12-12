@@ -39,7 +39,7 @@ object Update {
       case Page.Known(Route.ContinentOf(continent)) => Continent.name(continent).some
       case Page.Known(Route.CountryOf(code)) =>
         val country = data match {
-          case DataState.Ready(catalog) => catalog.country(code).map(_.name.value)
+          case DataState.Ready(catalog) => catalog.country(code).map(_.name.value.value)
           case DataState.Loading | DataState.Failed(_) => none[String]
         }
         country.getOrElse(code.value.toUpperCase).some

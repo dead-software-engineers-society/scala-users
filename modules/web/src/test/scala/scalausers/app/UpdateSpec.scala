@@ -1,5 +1,6 @@
 package scalausers.app
 
+import refined4s.types.all.*
 import cats.syntax.all.*
 import hedgehog.*
 import hedgehog.runner.*
@@ -121,7 +122,8 @@ object UpdateSpec extends Properties {
     for {
       model <- WebGens.genModel.log("model")
       url   <- Gens.genHttpsUrl.log("url")
-    } yield Update.next(model, Msg.FollowExternal(url.value)) ==== ((model, List(Effect.OpenExternal(url.value))))
+    } yield Update
+      .next(model, Msg.FollowExternal(url.value.value)) ==== ((model, List(Effect.OpenExternal(url.value.value))))
 
   def skipped: Property =
     for {
@@ -143,7 +145,10 @@ object UpdateSpec extends Properties {
           Page.Known(Route.CountryOf(WebGens.au)),
           DataState.Failed(LoadError.RequestFailed("x"))
         ) ==== "AU - Scala Users",
-        Update.title(Page.Known(Route.CountryOf(CountryCode.unsafeFrom("zz"))), ready) ==== "ZZ - Scala Users",
+        Update.title(
+          Page.Known(Route.CountryOf(CountryCode.unsafeFrom("zz"))),
+          ready
+        ) ==== "ZZ - Scala Users",
         Update.title(Page.NotFound("#/x"), ready) ==== "Page not found - Scala Users",
       )
     )

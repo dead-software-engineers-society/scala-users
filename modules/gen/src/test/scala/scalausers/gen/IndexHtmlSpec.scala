@@ -1,5 +1,6 @@
 package scalausers.gen
 
+import refined4s.types.all.*
 import cats.syntax.all.*
 import hedgehog.*
 import hedgehog.runner.*
@@ -110,11 +111,11 @@ object IndexHtmlSpec extends Properties {
       Result.all(
         (count(list, "<li>") ==== catalog.companies.length) ::
           catalog.companies.map { company =>
-            val country  = catalog.country(company.country).map(_.name.value).getOrElse("")
+            val country  = catalog.country(company.country).map(_.name.value.value).getOrElse("")
             val evidence = s"${EvidenceType.label(company.evidence.kind)}, ${EvidenceDate.label(company.evidence.date)}"
             val item     =
-              s"<li><strong>${company.name.value}</strong>, ${company.city.value}, $country. ${company.use.value}. " +
-                s"""Evidence: <a href="${company.evidence.url.value}" rel="noopener">$evidence</a>. """ +
+              s"<li><strong>${company.name.value.value}</strong>, ${company.city.value.value}, $country. ${company.use.value.value}. " +
+                s"""Evidence: <a href="${company.evidence.url.value.value}" rel="noopener">$evidence</a>. """ +
                 s"Status: ${Status.label(company.status)}.</li>"
             Result.assert(list.contains(item)).log(s"missing: $item")
           }
@@ -128,7 +129,9 @@ object IndexHtmlSpec extends Properties {
       val list     = noscriptOf(IndexHtml.render(catalog))
       val places   = Directory.places(catalog)
       val expected = places.flatMap { place =>
-        s"<h2>${Continent.name(place.continent)}</h2>" :: place.countries.map(c => s"<h3>${c.country.name.value}</h3>")
+        s"<h2>${Continent.name(place.continent)}</h2>" :: place
+          .countries
+          .map(c => s"<h3>${c.country.name.value.value}</h3>")
       }
       val found    = "<h[23]>[^<]*</h[23]>".r.findAllIn(list).toList
       Result.all(
@@ -143,17 +146,17 @@ object IndexHtmlSpec extends Properties {
     val au      = CountryCode.unsafeFrom("au")
     val country = Country(
       au,
-      CountryName.unsafeFrom("Aus<tralia>"),
+      CountryName.unsafeFrom(NonBlankString("Aus<tralia>")),
       Continent.Oceania,
       GeoPoint(Latitude.unsafeFrom(-25.0), Longitude.unsafeFrom(134.0)),
     )
     val company = Company(
-      CompanyName.unsafeFrom("""Fish & <Chips> "Ltd""""),
+      CompanyName.unsafeFrom(NonBlankString("""Fish & <Chips> "Ltd"""")),
       au,
-      City.unsafeFrom("Syd'ney"),
-      ScalaUse.unsafeFrom("<script>alert(1)</script>"),
+      City.unsafeFrom(NonBlankString("Syd'ney")),
+      ScalaUse.unsafeFrom(NonBlankString("<script>alert(1)</script>")),
       Evidence(
-        HttpsUrl.unsafeFrom("""https://example.com/a?b=1&c="2"<x>"""),
+        HttpsUrl.unsafeFrom(Uri("https://example.com/a?b=1&c='2'")),
         EvidenceType.EngineeringBlog,
         EvidenceDate.OfMonth(2024, 5),
       ),
@@ -169,7 +172,7 @@ object IndexHtmlSpec extends Properties {
             Result.assert(html.contains("<h3>Aus&lt;tralia&gt;</h3>")).log("country"),
             Result.assert(html.contains("&lt;script&gt;alert(1)&lt;/script&gt;")).log("use"),
             Result
-              .assert(html.contains("""href="https://example.com/a?b=1&amp;c=&quot;2&quot;&lt;x&gt;""""))
+              .assert(html.contains("""href="https://example.com/a?b=1&amp;c=&#39;2&#39;""""))
               .log("address"),
             Result.assert(!html.contains("<script>alert(1)</script>")).log("a script from the data is in the page"),
             Result.assert(!html.contains("<Chips>")).log("a tag from the data is in the page"),

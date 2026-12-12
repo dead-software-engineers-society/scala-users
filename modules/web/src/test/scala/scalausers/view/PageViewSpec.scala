@@ -1,5 +1,6 @@
 package scalausers.view
 
+import refined4s.types.all.*
 import cats.syntax.all.*
 import hedgehog.*
 import hedgehog.runner.*
@@ -100,7 +101,7 @@ object PageViewSpec extends Properties {
       val model = Model(Page.Known(Route.All), Arrival.LaterPage, DataState.Ready(catalog), Query.empty, Theme.Light)
       Result.all(
         List(
-          cardNames(model).sorted ==== catalog.companies.map(_.name.value).sorted,
+          cardNames(model).sorted ==== catalog.companies.map(_.name.value.value).sorted,
           countText(model) ==== List(Ui.companies(catalog.companies.length)),
         )
       )

@@ -36,7 +36,7 @@ object Directory {
         val countries = catalog
           .countries
           .filter(_.continent === continent)
-          .sortBy(_.name.value)
+          .sortBy(_.name.value.value)
           .map(country => CountryCount(country, counts.getOrElse(country.code, 0)))
         Option.when(countries.nonEmpty)(ContinentCount(continent, countries.map(_.count).sum, countries))
       }
@@ -69,7 +69,7 @@ object Directory {
     matching(catalog, catalog.companies, query).groupMapReduce(_.country)(_ => 1)(_ + _)
 
   private def sorted(companies: List[Company]): List[Company] =
-    companies.sortBy(company => (Search.fold(company.name.value), company.country.value))
+    companies.sortBy(company => (Search.fold(company.name.value.value), company.country.value))
 
   /** The companies of a page that match the query, in the order of their names. A group with no company
     * that matches is not in the result.
@@ -79,10 +79,10 @@ object Directory {
     val matching  = sorted(Directory.matching(catalog, inScope(catalog, route), query))
 
     def byCountry(countries: List[Country]): List[CompanyGroup] =
-      countries.sortBy(_.name.value).flatMap { country =>
+      countries.sortBy(_.name.value.value).flatMap { country =>
         val companies = matching.filter(_.country === country.code)
         Option.when(companies.nonEmpty)(
-          CompanyGroup(country.name.value, Route.CountryOf(country.code), country.some, companies)
+          CompanyGroup(country.name.value.value, Route.CountryOf(country.code), country.some, companies)
         )
       }
 
