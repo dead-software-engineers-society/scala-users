@@ -8,7 +8,6 @@ ThisBuild / scalacOptions ++= List("-deprecation", "-feature", "-unchecked", "-W
 
 lazy val hedgehogSettings = List(
   libraryDependencies ++= libs.tests.hedgehogLibs,
-  testFrameworks += TestFramework("hedgehog.sbt.Framework"),
 )
 
 /* The model, the data decoders, the routes and the pure logic of the pages, for the JVM and for Scala.js.
