@@ -23,24 +23,40 @@ object PageView {
       }
     )
 
-  private def all(catalog: Catalog, places: List[ContinentCount], query: Query): List[Html[Msg]] =
-    List(
-      section(cls := "hero")(
-        div(
-          pageTitle(List(text("Who uses Scala, and where"))),
-          p(cls := "lede")(text(Site.description(catalog.companies.length, catalog.countries.length))),
-          FiltersView.search(query, FiltersView.SearchSize.Large),
-          a(cls := "more", href := Route.render(Route.Countries))(text("Browse by country"), Icons.chevron(16)),
-        ),
-        MapView.plate(places, none[Continent]),
-      ),
+  /** The number of matching companies of each country that has a match. `None` means no search and no filter. */
+  private type Matches = Option[Map[CountryCode, Int]]
+
+  /** While the search box has text, the page is in results mode: the index of places does not show, so that the
+    * companies start under the heading, and the number of matches shows at the search box.
+    */
+  private def all(catalog: Catalog, places: List[ContinentCount], query: Query, matches: Matches): List[Html[Msg]] = {
+    val total                    = catalog.companies.length
+    val searching                = Query.hasText(query)
+    // The count in the filter bar is the one that a screen reader says, so this one is plain text.
+    val count: Option[Html[Msg]] = Option.when(searching)(
+      p(cls := "search-count")(text(FiltersView.countText(query, matches.fold(total)(_.values.sum), total)))
+    )
+    val heading: List[Elem[Msg]] = List[Elem[Msg]](
+      pageTitle(List(text("Who uses Scala, and where"))),
+      p(cls := "lede")(text(Site.description(total, catalog.countries.length))),
+      FiltersView.search(query, FiltersView.SearchSize.Large),
+    ) ++ count.toList ++ List[Elem[Msg]](
+      a(cls := "more", href := Route.render(Route.Countries))(text("Browse by country"), Icons.chevron(16))
+    )
+    val hero: Html[Msg]          = section(cls := (if (searching) "hero searching" else "hero"))(
+      div(heading),
+      MapView.plate(places, none[Continent], matches),
+    )
+    val index: Option[Html[Msg]] = Option.when(!searching)(
       section(
         h2(cls := "sec")(text("Index of places")),
         PlacesView.index(places, PlacesView.HeadingLevel.Three),
-      ),
+      )
     )
+    hero :: index.toList
+  }
 
-  private def continents(catalog: Catalog, places: List[ContinentCount]): List[Html[Msg]] =
+  private def continents(catalog: Catalog, places: List[ContinentCount], matches: Matches): List[Html[Msg]] =
     List(
       section(cls := "head split")(
         div(
@@ -52,11 +68,11 @@ object PageView {
             )
           ),
         ),
-        MapView.plate(places, none[Continent]),
+        MapView.plate(places, none[Continent], matches),
       )
     )
 
-  private def continentOf(continent: Continent, places: List[ContinentCount]): List[Html[Msg]] = {
+  private def continentOf(continent: Continent, places: List[ContinentCount], matches: Matches): List[Html[Msg]] = {
     val place = places.find(_.continent === continent)
     val lede  = place.fold("The data has no company on this continent yet")(found =>
       s"${Ui.companies(found.count)} in ${Ui.countries(found.countries.length)}"
@@ -70,7 +86,7 @@ object PageView {
             p(cls := "lede")(text(lede)),
           ) ++ place.map(PlacesView.countriesOf).toList
         ),
-        MapView.plate(places, continent.some),
+        MapView.plate(places, continent.some, matches),
       )
     )
   }
@@ -133,14 +149,15 @@ object PageView {
   }
 
   def ready(catalog: Catalog, page: Page, query: Query): List[Html[Msg]] = {
-    val places = Directory.places(catalog)
+    val places           = Directory.places(catalog)
+    val matches: Matches = Option.when(!Query.isEmpty(query))(Directory.matchCounts(catalog, query))
     page match {
       case Page.Known(Route.All) =>
-        all(catalog, places, query) ++ companies(catalog, Route.All, query)
+        all(catalog, places, query, matches) ++ companies(catalog, Route.All, query)
       case Page.Known(Route.Continents) =>
-        continents(catalog, places) ++ companies(catalog, Route.Continents, query)
+        continents(catalog, places, matches) ++ companies(catalog, Route.Continents, query)
       case Page.Known(route @ Route.ContinentOf(continent)) =>
-        continentOf(continent, places) ++
+        continentOf(continent, places, matches) ++
           (if (places.exists(_.continent === continent)) companies(catalog, route, query) else Nil)
       case Page.Known(Route.Countries) =>
         countries(catalog, places) ++ companies(catalog, Route.Countries, query)

@@ -285,6 +285,19 @@ h1:focus {
   padding: 64px 0 48px;
 }
 
+/* Results mode: the search box has text, so the companies start right under the heading. */
+.hero.searching {
+  padding-bottom: 24px;
+}
+
+.search-count {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
 .hero h1 {
   font: 400 60px/1.04 var(--serif);
   letter-spacing: -0.02em;
@@ -847,6 +860,20 @@ select {
 
   .hero {
     padding: 48px 0 32px;
+  }
+
+  /* On a narrow screen the text and the map are above the companies. In results mode they do not show,
+     so that the first companies are on the first screen. The count of the filter bar is then directly
+     under the search box, so the count at the search box does not show a second time. */
+  .hero.searching {
+    padding: 32px 0 24px;
+  }
+
+  .hero.searching .lede,
+  .hero.searching .more,
+  .hero.searching .plate,
+  .hero.searching .search-count {
+    display: none;
   }
 
   .index {

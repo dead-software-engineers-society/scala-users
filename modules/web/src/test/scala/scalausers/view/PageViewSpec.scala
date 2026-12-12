@@ -42,6 +42,22 @@ object PageViewSpec extends Properties {
     property("text in the search box sends the text", searchInput),
     example("a choice in the evidence list sends the kind of evidence, and the first choice sends all", evidenceChange),
     property("the heading levels do not skip a level", headingLevels),
+    example(
+      "with text in the search box, the page of all companies hides the index and shows the count at the search box",
+      resultsMode
+    ),
+    example(
+      "with no text in the search box, the page of all companies keeps the index, also with a filter",
+      noResultsMode
+    ),
+    example(
+      "the map keeps a red marker only for a country with a match, and each marker says its matches",
+      mapFollowsQuery
+    ),
+    example(
+      "on a continent page, a marker is red only when the country is on the continent and has a match",
+      mapOnContinentWithQuery
+    ),
   )
 
   private def cards(model: Model): List[Tag[Msg]] = Rendered.named(model, "li").filter(Rendered.hasClass(_, "card"))
@@ -467,6 +483,130 @@ object PageViewSpec extends Properties {
           Some(Msg.EvidenceChosen(Some(EvidenceType.AdopterList)))
         ),
         selects.map(Rendered.valueEvent(_, "change", "all")) ==== List(Some(Msg.EvidenceChosen(None))),
+      )
+    )
+  }
+
+  private def heroClasses(model: Model): List[Option[String]] =
+    Rendered.named(model, "section").filter(Rendered.hasClass(_, "hero")).map(Rendered.attribute(_, "class"))
+
+  private def searchCount(model: Model): List[String] =
+    Rendered.all(model).filter(Rendered.hasClass(_, "search-count")).map(Rendered.textOf)
+
+  private def markerClasses(model: Model): List[Option[String]] =
+    Rendered.named(model, "circle").map(Rendered.attribute(_, "class"))
+
+  private def markerLabels(model: Model): List[Option[String]] =
+    Rendered
+      .named(model, "svg")
+      .filter(svg => Rendered.attribute(svg, "role").contains("group"))
+      .flatMap(Rendered.elements)
+      .filter(_.name == "a")
+      .map(Rendered.attribute(_, "aria-label"))
+
+  def resultsMode: Result = {
+    val model    = all.copy(query = Query(" kraków ", None, None))
+    val none     = all.copy(query = Query("no such company", None, None))
+    val filtered = all.copy(query = Query("australia", Some(Status.OldEvidence), None))
+    Result.all(
+      List(
+        heroClasses(model) ==== List(Some("hero searching")),
+        Rendered.all(model).filter(Rendered.hasClass(_, "index")).length ==== 0,
+        Rendered.named(model, "h2").map(Rendered.textOf) ==== List("Companies"),
+        searchCount(model) ==== List("1 of 4 companies"),
+        cardNames(model) ==== List("Delta"),
+        // The search box and the map stay.
+        Rendered.named(model, "input").map(Rendered.attribute(_, "value")) ==== List(Some(" kraków ")),
+        Rendered.named(model, "figure").length ==== 1,
+        // The count in the bar is the one that a screen reader says, so the count at the search box is plain text.
+        Rendered.all(model).filter(Rendered.hasClass(_, "search-count")).map(Rendered.attribute(_, "role")) ==== List(
+          None
+        ),
+        searchCount(none) ==== List("0 of 4 companies"),
+        // With a filter too, the count at the search box is the count of the filter bar.
+        searchCount(filtered) ==== List("1 of 4 companies"),
+        searchCount(filtered) ==== Rendered.all(filtered).filter(Rendered.hasClass(_, "count")).map(Rendered.textOf),
+      )
+    )
+  }
+
+  def noResultsMode: Result = {
+    val filter = all.copy(query = Query("  ", Some(Status.OldEvidence), Some(EvidenceType.OpenSource)))
+    Result.all(
+      List(all, filter).flatMap { model =>
+        List(
+          heroClasses(model) ==== List(Some("hero")),
+          Rendered.all(model).filter(Rendered.hasClass(_, "index")).length ==== 1,
+          Rendered.named(model, "h2").map(Rendered.textOf) ==== List("Index of places", "Companies"),
+          searchCount(model) ==== Nil,
+        )
+      }
+    )
+  }
+
+  def mapFollowsQuery: Result = {
+    val text   = all.copy(query = Query("kraków", None, None))
+    val old    = all.copy(query = Query("", Some(Status.OldEvidence), None))
+    val inAsia = WebGens.sampleModel(Route.Continents).copy(query = Query("a", None, Some(EvidenceType.Talk)))
+    val both   = all.copy(query = Query("australia", None, None))
+    Result.all(
+      List(
+        // With no search and no filter, each marker is red and has the count of the country.
+        markerClasses(all) ==== List(Some("mark"), Some("mark"), Some("mark")),
+        markerLabels(all) ==== List(
+          Some("Australia, 2 companies"),
+          Some("Poland, 1 company"),
+          Some("Japan, 1 company")
+        ),
+        // The markers with no match are first, so that they are under the red markers.
+        markerClasses(text) ==== List(Some("mark dim"), Some("mark dim"), Some("mark")),
+        markerLabels(text) ==== List(
+          Some("Australia, no match in 2 companies"),
+          Some("Japan, no match in 1 company"),
+          Some("Poland, 1 match in 1 company"),
+        ),
+        markerClasses(old) ==== List(Some("mark dim"), Some("mark dim"), Some("mark")),
+        markerLabels(old) ==== List(
+          Some("Poland, no match in 1 company"),
+          Some("Japan, no match in 1 company"),
+          Some("Australia, 1 match in 2 companies"),
+        ),
+        markerLabels(inAsia) ==== List(
+          Some("Australia, no match in 2 companies"),
+          Some("Poland, no match in 1 company"),
+          Some("Japan, 1 match in 1 company"),
+        ),
+        markerLabels(both) ==== List(
+          Some("Poland, no match in 1 company"),
+          Some("Japan, no match in 1 company"),
+          Some("Australia, 2 matches in 2 companies"),
+        ),
+        // The size of a marker does not change with the search.
+        Rendered.named(text, "circle").map(Rendered.attribute(_, "r")).sorted ==== Rendered
+          .named(all, "circle")
+          .map(Rendered.attribute(_, "r"))
+          .sorted,
+        // The caption keeps the counts of all companies.
+        Rendered.named(text, "figcaption").map(Rendered.textOf) ==== List("Oceania 2Europe 1Asia 1"),
+      )
+    )
+  }
+
+  def mapOnContinentWithQuery: Result = {
+    val oceania = WebGens.sampleModel(Route.ContinentOf(Continent.Oceania))
+    val europe  = WebGens.sampleModel(Route.ContinentOf(Continent.Europe))
+    val alpha   = Query("alpha", None, None)
+    Result.all(
+      List(
+        markerClasses(oceania.copy(query = alpha)) ==== List(Some("mark dim"), Some("mark dim"), Some("mark")),
+        markerLabels(oceania.copy(query = alpha)) ==== List(
+          Some("Poland, no match in 1 company"),
+          Some("Japan, no match in 1 company"),
+          Some("Australia, 1 match in 2 companies"),
+        ),
+        // Alpha is in Australia, which is not in Europe. Poland is in Europe, but has no match.
+        markerClasses(europe.copy(query = alpha)) ==== List(Some("mark dim"), Some("mark dim"), Some("mark dim")),
+        markerClasses(europe) ==== List(Some("mark dim"), Some("mark dim"), Some("mark")),
       )
     )
   }

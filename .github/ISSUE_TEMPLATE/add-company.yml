@@ -1,0 +1,77 @@
+name: "Add a company"
+description: "Ask to add a company that uses Scala to the site"
+title: "Add a company: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The site lists a company only when a public source of the company shows its Scala work. The accepted sources are an engineering blog post, an open source repository, a job ad on the job board of the company, a careers page, a conference talk, a case study by a vendor, and the adopter lists of ZIO and Typelevel Cats.
+
+        A job aggregator, a forum post, a personal page and the home page of a company are not accepted.
+  - type: input
+    id: name
+    attributes:
+      label: "Company name"
+    validations:
+      required: true
+  - type: input
+    id: country
+    attributes:
+      label: "Country"
+      description: "The country where the Scala team works. Open one issue for each country."
+      placeholder: "Australia"
+    validations:
+      required: true
+  - type: input
+    id: city
+    attributes:
+      label: "City"
+      description: "The city where the Scala team works"
+      placeholder: "Sydney"
+    validations:
+      required: true
+  - type: textarea
+    id: use
+    attributes:
+      label: "What the company uses Scala for"
+      description: "One short sentence. Name the libraries if the source names them."
+      placeholder: "Payments backend with Cats Effect and http4s"
+    validations:
+      required: true
+  - type: input
+    id: evidence-url
+    attributes:
+      label: "Evidence link"
+      description: "The address of the page that shows the Scala work. It must start with https://"
+      placeholder: "https://example.com/blog/why-we-use-scala"
+    validations:
+      required: true
+  - type: dropdown
+    id: evidence-type
+    attributes:
+      label: "Evidence type"
+      options:
+        - "Engineering blog"
+        - "Open source"
+        - "Job ad"
+        - "Careers page"
+        - "Talk"
+        - "Case study"
+        - "Adopter list"
+    validations:
+      required: true
+  - type: input
+    id: evidence-date
+    attributes:
+      label: "Evidence date"
+      description: "The year, or the year and the month, when the source was published or last changed"
+      placeholder: "2026-05"
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: "Notes"
+      description: "Other facts that help, for example a second source"
+    validations:
+      required: false

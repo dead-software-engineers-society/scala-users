@@ -67,7 +67,7 @@ object Layout {
           List(View.AllCompanies, View.Continents, View.Countries).map(viewLink(model.page))
         ),
         div(cls := "top-right")(
-          Ui.externalLink("gh", Site.DataFileUrl, List(text("Add a company on GitHub")), "the data file"),
+          Ui.externalLink("gh", Site.AddCompanyUrl, List(text("Add a company on GitHub")), "a form for a new issue"),
           themeButton(model.theme),
         ),
       )

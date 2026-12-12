@@ -56,6 +56,20 @@ object Directory {
       catalog.companies.filter(_.country === code)
   }
 
+  /** The companies of `companies` that match the query. */
+  private def matching(catalog: Catalog, companies: List[Company], query: Query): List[Company] = {
+    val countryOf = catalog.countries.map(country => country.code -> country).toMap
+    companies.filter(company =>
+      countryOf.get(company.country).exists(country => Query.matches(query, company, country))
+    )
+  }
+
+  /** The number of companies of each country that match the query, from all companies of the catalog.
+    * A country with no company that matches is not in the result.
+    */
+  def matchCounts(catalog: Catalog, query: Query): Map[CountryCode, Int] =
+    matching(catalog, catalog.companies, query).groupMapReduce(_.country)(_ => 1)(_ + _)
+
   private def sorted(companies: List[Company]): List[Company] =
     companies.sortBy(company => (Search.fold(company.name.value), company.country.value))
 
@@ -64,11 +78,7 @@ object Directory {
     */
   def listing(catalog: Catalog, route: Route, query: Query): Listing = {
     val countryOf = catalog.countries.map(country => country.code -> country).toMap
-    val matching  = sorted(
-      inScope(catalog, route).filter(company =>
-        countryOf.get(company.country).exists(country => Query.matches(query, company, country))
-      )
-    )
+    val matching  = sorted(Directory.matching(catalog, inScope(catalog, route), query))
 
     def byCountry(countries: List[Country]): List[CompanyGroup] =
       countries.sortBy(_.name.value).flatMap { country =>

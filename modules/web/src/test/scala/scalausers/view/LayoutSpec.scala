@@ -21,6 +21,7 @@ object LayoutSpec extends Properties {
     property("each link with no target is a link of the site", internalLinks),
     property("each image has an alt attribute", images),
     property("the footer explains the 2 statuses and links the repository", footer),
+    property("the header link to add a company opens the issue form on GitHub", addCompanyLink),
     example("while the data loads, the page says so", loading),
     example("when the data did not load, the page shows the reason as an alert", failed),
   )
@@ -154,6 +155,19 @@ object LayoutSpec extends Properties {
         .named(model, "img")
         .map(image => Result.assert(Rendered.attribute(image, "alt").nonEmpty).log("an image has no alt"))
     )
+
+  def addCompanyLink: Property =
+    for {
+      model <- WebGens.genModel.log("model")
+    } yield {
+      val links = Rendered.named(model, "a").filter(Rendered.hasClass(_, "gh"))
+      Result.all(
+        List(
+          links.map(Rendered.attribute(_, "href")) ==== List(Some(Site.AddCompanyUrl)),
+          links.map(Rendered.textOf) ==== List("Add a company on GitHub (a form for a new issue, opens in a new tab)"),
+        )
+      )
+    }
 
   def footer: Property =
     for {

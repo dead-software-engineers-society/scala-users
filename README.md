@@ -34,7 +34,9 @@ Each view and each country has its own address, so a link opens it directly.
 
 ## Add or change a company
 
-All data is in one file: [`modules/core/src/main/resources/data/companies.yaml`](modules/core/src/main/resources/data/companies.yaml).
+To ask for a new company without a change to the data, [open an issue with the form "Add a company"](https://github.com/kevin-lee/scala-users/issues/new?template=add-company.yml). The link "Add a company on GitHub" on the site opens the same form, which is [`.github/ISSUE_TEMPLATE/add-company.yml`](.github/ISSUE_TEMPLATE/add-company.yml). Its list of evidence types must have the same kinds as `EvidenceType`, and a test checks that.
+
+To add or change a company yourself, change the data. All data is in one file: [`modules/core/src/main/resources/data/companies.yaml`](modules/core/src/main/resources/data/companies.yaml).
 
 1. Add an entry to `companies`, in the block of its country. Keep the entries of a country in the order of their names.
 

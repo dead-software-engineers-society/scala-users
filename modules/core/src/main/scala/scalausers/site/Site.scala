@@ -9,8 +9,14 @@ object Site {
 
   val RepositoryUrl: String = "https://github.com/kevin-lee/scala-users"
 
-  /** The data file in the repository, for the link that asks visitors to add a company. */
+  /** The data file in the repository, for the link on the page that shows when the data did not load. */
   val DataFileUrl: String = s"$RepositoryUrl/blob/main/modules/core/src/main/resources/data/companies.yaml"
+
+  /** The file in `.github/ISSUE_TEMPLATE` that has the form with which a visitor asks for a new company. */
+  val IssueFormFile: String = "add-company.yml"
+
+  /** A new issue in the repository that starts with the form. */
+  val AddCompanyUrl: String = s"$RepositoryUrl/issues/new?template=$IssueFormFile"
 
   def description(companies: Int, countries: Int): String =
     s"${companies.toString} companies in ${countries.toString} countries that are known to use Scala. " +

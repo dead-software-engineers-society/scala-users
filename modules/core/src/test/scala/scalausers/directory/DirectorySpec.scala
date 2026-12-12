@@ -24,6 +24,8 @@ object DirectorySpec extends Properties {
     property("a country with no company in the data gives an empty list", unknownCountry),
     property("the listing has only the companies that match the query, and no empty group", filtered),
     property("size is the number of companies in the listing", sizeOfListing),
+    property("matchCounts has the number of matching companies of each country that has a match", matchCounts),
+    property("with no search and no filter, matchCounts has the count of each country", matchCountsOfEmptyQuery),
     example("the text of the query finds a company by its name in each view", textExample),
   )
 
@@ -196,6 +198,35 @@ object DirectorySpec extends Properties {
       val listing = Directory.listing(catalog, route, Query("", status, None))
       Directory.size(listing) ==== companiesOf(listing).length
     })
+
+  def matchCounts: Property =
+    for {
+      catalog <- Gens.genCatalog.log("catalog")
+      status  <- Gens.genStatus.option.log("status")
+      kind    <- Gens.genEvidenceType.option.log("kind")
+    } yield {
+      val counts   = Directory.matchCounts(catalog, Query("", status, kind))
+      val expected = catalog
+        .companies
+        .filter(c => status.forall(_ == c.status) && kind.forall(_ == c.evidence.kind))
+        .groupBy(_.country.value)
+        .map { case (code, companies) => code -> companies.length }
+      Result.all(
+        List(
+          counts.map { case (code, count) => code.value -> count } ==== expected,
+          Result.assert(counts.values.forall(_ > 0)).log("a country with no match is in the result"),
+        )
+      )
+    }
+
+  def matchCountsOfEmptyQuery: Property =
+    for {
+      catalog <- Gens.genCatalog.log("catalog")
+    } yield {
+      val expected =
+        Directory.places(catalog).flatMap(_.countries).map(place => place.country.code.value -> place.count).toMap
+      Directory.matchCounts(catalog, Query.empty).map { case (code, count) => code.value -> count } ==== expected
+    }
 
   def textExample: Result = {
     def country(code: String, name: String, continent: Continent): Country =

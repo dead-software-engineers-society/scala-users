@@ -13,8 +13,11 @@ object Query {
 
   val empty: Query = Query("", none[Status], none[EvidenceType])
 
+  /** True when the search box has at least one word. */
+  def hasText(query: Query): Boolean = Search.words(query.text).nonEmpty
+
   def isEmpty(query: Query): Boolean =
-    Search.words(query.text).isEmpty && query.status.isEmpty && query.evidence.isEmpty
+    !hasText(query) && query.status.isEmpty && query.evidence.isEmpty
 
   /** The text in which the search looks: the name, the city, the country, the use and the kind of evidence. */
   private def searchText(company: Company, country: Country): String =

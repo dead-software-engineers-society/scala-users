@@ -16,6 +16,7 @@ object SearchSpec extends Properties {
     property("the status filter keeps only companies with that status", statusFilter),
     property("the evidence filter keeps only companies with that kind of evidence", evidenceFilter),
     example("isEmpty is true only for a query with no text and no filter", isEmpty),
+    example("hasText is true only when the search text has a word", hasText),
   )
 
   private val poland: Country = Country(
@@ -103,6 +104,17 @@ object SearchSpec extends Properties {
       company <- Gens.genCompany("Some Company", poland.code).log("company")
       kind    <- Gens.genEvidenceType.log("kind")
     } yield Query.matches(Query("", None, Some(kind)), company, poland) ==== (company.evidence.kind == kind)
+
+  def hasText: Result =
+    Result.all(
+      List(
+        Query.hasText(Query.empty) ==== false,
+        Query.hasText(text("   ")) ==== false,
+        Query.hasText(Query("", Some(Status.Active), Some(EvidenceType.Talk))) ==== false,
+        Query.hasText(text("a")) ==== true,
+        Query.hasText(Query(" zio ", Some(Status.Active), None)) ==== true,
+      )
+    )
 
   def isEmpty: Result =
     Result.all(

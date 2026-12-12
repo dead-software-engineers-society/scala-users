@@ -11,6 +11,7 @@ object ThemeSpec extends Properties {
     property("other gives the other theme, and two times gives the same theme", other),
     example("the description has the numbers of companies and countries", description),
     example("the flag of a country is a file in the flags folder", flagPath),
+    example("the link to ask for a new company opens a new issue with the form", addCompanyUrl),
   )
 
   private val genTheme: Gen[Theme] = Gen.elementUnsafe(Theme.all)
@@ -42,6 +43,14 @@ object ThemeSpec extends Properties {
   def description: Result =
     Site.description(147, 31) ==== "147 companies in 31 countries that are known to use Scala. " +
       "Each one links to a public source: a repository, an engineering blog, a talk or a job ad."
+
+  def addCompanyUrl: Result =
+    Result.all(
+      List(
+        Site.IssueFormFile ==== "add-company.yml",
+        Site.AddCompanyUrl ==== "https://github.com/kevin-lee/scala-users/issues/new?template=add-company.yml",
+      )
+    )
 
   def flagPath: Result = Site.flagPath("au") ==== "flags/au.svg"
 }
