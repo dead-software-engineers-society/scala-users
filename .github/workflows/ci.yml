@@ -28,11 +28,7 @@ jobs:
       - name: Install npm dependencies
         run: npm install
 
-      - name: Check the format (scalafmt)
-        run: sbt scalafmtCheckAll
-
-      - name: Check the lint rules (scalafix)
-        run: sbt "scalafixAll --check"
+      # checks.yml checks the format (scalafmt) and the lint rules (scalafix).
 
       # The tests of gen decode and validate the data file, modules/core/src/main/resources/data/companies.yaml.
       - name: Run the tests (core on the JVM and on Scala.js, gen, web)
