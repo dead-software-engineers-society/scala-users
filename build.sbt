@@ -1,8 +1,8 @@
 import ProjectInfo.*
 
-ThisBuild / scalaVersion     := props.ProjectScalaVersion
-ThisBuild / version          := "0.1.0-SNAPSHOT"
-ThisBuild / organization     := "dses"
+ThisBuild / scalaVersion := props.ProjectScalaVersion
+ThisBuild / version := "0.1.0-SNAPSHOT"
+ThisBuild / organization := "dses"
 ThisBuild / organizationName := "Dead Software Engineers Society"
 ThisBuild / scalacOptions ++= List("-deprecation", "-feature", "-unchecked", "-Wunused:all", "-Wvalue-discard")
 
