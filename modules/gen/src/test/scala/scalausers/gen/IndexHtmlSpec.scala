@@ -1,0 +1,192 @@
+package scalausers.gen
+
+import hedgehog.*
+import hedgehog.runner.*
+import scalausers.Gens
+import scalausers.directory.Directory
+import scalausers.html.HtmlText
+import scalausers.model.*
+import scalausers.site.Site
+
+object IndexHtmlSpec extends Properties {
+
+  override def tests: List[Test] = List(
+    property("the page is a full HTML document that starts with the doctype", document),
+    property("the head has the title, the description with the counts, the icon, the styles and the social tags", head),
+    property("the page has the root of the app, the script of the app and the theme script", app),
+    property("no void element has an end tag", voidElements),
+    property("the noscript list has each company with all its facts", noscriptList),
+    property(
+      "the noscript list has a heading for each continent and each country, in the order of the index of places",
+      noscriptHeadings
+    ),
+    example("text and addresses from the data are escaped", escaped),
+    example("the theme script reads the stored theme and then the setting of the system", themeScript),
+  )
+
+  private def count(text: String, part: String): Int = text.sliding(part.length).count(_ == part)
+
+  private def noscriptOf(html: String): String = {
+    val start = html.lastIndexOf("<noscript>")
+    html.substring(start, html.indexOf("</noscript>", start))
+  }
+
+  def document: Property =
+    for {
+      catalog <- Gens.genCatalog.log("catalog")
+    } yield {
+      val html = IndexHtml.render(catalog)
+      Result.all(
+        List(
+          Result.assert(html.startsWith("<!DOCTYPE html><html lang=\"en\">")).log(html.take(60)),
+          Result.assert(html.endsWith("</body></html>")).log(html.takeRight(40)),
+          count(html, "<html") ==== 1,
+          count(html, "<head>") ==== 1,
+          count(html, "<body>") ==== 1,
+        )
+      )
+    }
+
+  def head: Property =
+    for {
+      catalog <- Gens.genCatalog.log("catalog")
+    } yield {
+      val html        = IndexHtml.render(catalog)
+      val description = HtmlText.escape(Site.description(catalog.companies.length, catalog.countries.length))
+      Result.all(
+        List(
+          """<meta charset="utf-8">""",
+          """<meta name="viewport" content="width=device-width, initial-scale=1">""",
+          "<title>Scala Users - companies that use Scala</title>",
+          s"""<meta name="description" content="$description">""",
+          """<link rel="canonical" href="https://scala-users.dses.io/">""",
+          """<link rel="icon" type="image/png" href="/favicon.png">""",
+          """<link rel="stylesheet" href="/static/styles/main.css">""",
+          """<meta property="og:title" content="Scala Users - companies that use Scala">""",
+          s"""<meta property="og:description" content="$description">""",
+          """<meta property="og:url" content="https://scala-users.dses.io/">""",
+          """<meta property="og:type" content="website">""",
+          """<meta property="og:image" content="https://scala-users.dses.io/social-card.jpg">""",
+          """<meta name="twitter:card" content="summary_large_image">""",
+          """<meta name="color-scheme" content="light dark">""",
+        ).map(part => Result.assert(html.contains(part)).log(s"missing: $part"))
+      )
+    }
+
+  def app: Property =
+    for {
+      catalog <- Gens.genCatalog.log("catalog")
+    } yield {
+      val html = IndexHtml.render(catalog)
+      Result.all(
+        List(
+          Result.assert(html.contains("""<div id="app">""")).log("app root"),
+          Result.assert(html.contains("""<script type="module" src="/main.js"></script>""")).log("app script"),
+          Result.assert(html.contains(s"<script>${IndexHtml.ThemeScript}</script>")).log("theme script"),
+          Result
+            .assert(html.indexOf(IndexHtml.ThemeScript) < html.indexOf("</head>"))
+            .log("the theme script is in the head"),
+          Result
+            .assert(html.contains("<noscript><style>#app{display:none !important}</style></noscript>"))
+            .log("the app root is hidden with no JavaScript"),
+        )
+      )
+    }
+
+  def voidElements: Property =
+    for {
+      catalog <- Gens.genCatalog.log("catalog")
+    } yield {
+      val html = IndexHtml.render(catalog)
+      Result.all(List("</meta>", "</link>", "</img>", "</br>").map(tag => Result.assert(!html.contains(tag)).log(tag)))
+    }
+
+  def noscriptList: Property =
+    for {
+      catalog <- Gens.genCatalog.log("catalog")
+    } yield {
+      val list = noscriptOf(IndexHtml.render(catalog))
+      Result.all(
+        (count(list, "<li>") ==== catalog.companies.length) ::
+          catalog.companies.map { company =>
+            val country  = catalog.country(company.country).map(_.name.value).getOrElse("")
+            val evidence = s"${EvidenceType.label(company.evidence.kind)}, ${EvidenceDate.label(company.evidence.date)}"
+            val item     =
+              s"<li><strong>${company.name.value}</strong>, ${company.city.value}, $country. ${company.use.value}. " +
+                s"""Evidence: <a href="${company.evidence.url.value}" rel="noopener">$evidence</a>. """ +
+                s"Status: ${Status.label(company.status)}.</li>"
+            Result.assert(list.contains(item)).log(s"missing: $item")
+          }
+      )
+    }
+
+  def noscriptHeadings: Property =
+    for {
+      catalog <- Gens.genCatalog.log("catalog")
+    } yield {
+      val list     = noscriptOf(IndexHtml.render(catalog))
+      val places   = Directory.places(catalog)
+      val expected = places.flatMap { place =>
+        s"<h2>${Continent.name(place.continent)}</h2>" :: place.countries.map(c => s"<h3>${c.country.name.value}</h3>")
+      }
+      val found    = "<h[23]>[^<]*</h[23]>".r.findAllIn(list).toList
+      Result.all(
+        List(
+          found ==== expected,
+          Result.assert(list.contains("<h1>Scala Users</h1>")).log("h1"),
+        )
+      )
+    }
+
+  def escaped: Result = {
+    val au      = CountryCode.unsafeFrom("au")
+    val country = Country(
+      au,
+      CountryName.unsafeFrom("Aus<tralia>"),
+      Continent.Oceania,
+      GeoPoint(Latitude.unsafeFrom(-25.0), Longitude.unsafeFrom(134.0)),
+    )
+    val company = Company(
+      CompanyName.unsafeFrom("""Fish & <Chips> "Ltd""""),
+      au,
+      City.unsafeFrom("Syd'ney"),
+      ScalaUse.unsafeFrom("<script>alert(1)</script>"),
+      Evidence(
+        HttpsUrl.unsafeFrom("""https://example.com/a?b=1&c="2"<x>"""),
+        EvidenceType.EngineeringBlog,
+        EvidenceDate.OfMonth(2024, 5),
+      ),
+      Status.Active,
+    )
+    Catalog.from(List(country), List(company)) match {
+      case Right(catalog) =>
+        val html = IndexHtml.render(catalog)
+        Result.all(
+          List(
+            Result.assert(html.contains("<strong>Fish &amp; &lt;Chips&gt; &quot;Ltd&quot;</strong>")).log("name"),
+            Result.assert(html.contains("Syd&#39;ney")).log("city"),
+            Result.assert(html.contains("<h3>Aus&lt;tralia&gt;</h3>")).log("country"),
+            Result.assert(html.contains("&lt;script&gt;alert(1)&lt;/script&gt;")).log("use"),
+            Result
+              .assert(html.contains("""href="https://example.com/a?b=1&amp;c=&quot;2&quot;&lt;x&gt;""""))
+              .log("address"),
+            Result.assert(!html.contains("<script>alert(1)</script>")).log("a script from the data is in the page"),
+            Result.assert(!html.contains("<Chips>")).log("a tag from the data is in the page"),
+          )
+        )
+      case Left(errors) => Result.failure.log(errors.toList.mkString(", "))
+    }
+  }
+
+  def themeScript: Result =
+    Result.all(
+      List(
+        Result
+          .assert(IndexHtml.ThemeScript.contains(s"""localStorage.getItem("${Site.ThemeStorageKey}")"""))
+          .log("storage key"),
+        Result.assert(IndexHtml.ThemeScript.contains("(prefers-color-scheme: dark)")).log("system setting"),
+        Result.assert(IndexHtml.ThemeScript.contains(s"""setAttribute("${Site.ThemeAttribute}"""")).log("attribute"),
+        Result.assert(!IndexHtml.ThemeScript.contains("</")).log("the script must not close the script element"),
+      )
+    )
+}

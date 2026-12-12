@@ -1,0 +1,209 @@
+package scalausers.view
+
+import hedgehog.*
+import hedgehog.runner.*
+import scalausers.WebGens
+import scalausers.app.{Arrival, DataState, Model, Msg, Page}
+import scalausers.directory.Query
+import scalausers.model.Continent
+import scalausers.router.Route
+import scalausers.site.{Site, Theme}
+
+object LayoutSpec extends Properties {
+
+  override def tests: List[Test] = List(
+    property("each page has the root of the app, one main element and one h1 that can get the focus", shell),
+    property("the header has the name of the site as a link to all companies, and the 3 views", header),
+    example("the link of the view that shows has aria-current", currentView),
+    property("the theme button says what it does, and a click changes the theme", themeButton),
+    property("the first element is the skip button, and a click moves the focus to the content", skipButton),
+    property("each link to another site opens in a new tab, says so, and has rel noopener noreferrer", externalLinks),
+    property("each link with no target is a link of the site", internalLinks),
+    property("each image has an alt attribute", images),
+    property("the footer explains the 2 statuses and links the repository", footer),
+    example("while the data loads, the page says so", loading),
+    example("when the data did not load, the page shows the reason as an alert", failed),
+  )
+
+  def shell: Property =
+    for {
+      model <- WebGens.genModel.log("model")
+    } yield {
+      val html = Rendered.html(model)
+      val h1   = Rendered.named(model, "h1")
+      Result.all(
+        List(
+          Result.assert(html.startsWith(s"""<div id="${Ids.App}">""")).log(html.take(40)),
+          Rendered.named(model, "main").map(Rendered.attribute(_, "id")) ==== List(Some(Ids.Main)),
+          h1.map(Rendered.attribute(_, "id")) ==== List(Some(Ids.PageTitle)),
+          h1.map(Rendered.attribute(_, "tabindex")) ==== List(Some("-1")),
+          Rendered.named(model, "header").length ==== 1,
+          Rendered.named(model, "footer").length ==== 1,
+        )
+      )
+    }
+
+  def header: Property =
+    for {
+      model <- WebGens.genModel.log("model")
+    } yield {
+      val navs  = Rendered.named(model, "nav").filter(Rendered.hasClass(_, "views"))
+      val links = navs.flatMap(Rendered.elements).filter(_.name == "a")
+      val brand = Rendered.named(model, "a").filter(Rendered.hasClass(_, "brand"))
+      Result.all(
+        List(
+          navs.map(Rendered.attribute(_, "aria-label")) ==== List(Some("Views")),
+          links.map(Rendered.textOf) ==== List("All companies", "Continents", "Countries"),
+          links.map(Rendered.attribute(_, "href")) ==== List(Some("#/"), Some("#/continents"), Some("#/countries")),
+          brand.map(Rendered.attribute(_, "href")) ==== List(Some("#/")),
+          brand.map(Rendered.textOf) ==== List(Site.Title),
+        )
+      )
+    }
+
+  def currentView: Result = {
+    def current(page: Page): List[Option[String]] =
+      Rendered
+        .named(WebGens.sampleModel(Route.All).copy(page = page), "nav")
+        .filter(Rendered.hasClass(_, "views"))
+        .flatMap(Rendered.elements)
+        .filter(_.name == "a")
+        .map(Rendered.attribute(_, "aria-current"))
+    Result.all(
+      List(
+        current(Page.Known(Route.All)) ==== List(Some("page"), None, None),
+        current(Page.Known(Route.Continents)) ==== List(None, Some("page"), None),
+        current(Page.Known(Route.ContinentOf(Continent.Asia))) ==== List(None, Some("true"), None),
+        current(Page.Known(Route.Countries)) ==== List(None, None, Some("page")),
+        current(Page.Known(Route.CountryOf(WebGens.au))) ==== List(None, None, Some("true")),
+        current(Page.NotFound("#/x")) ==== List(None, None, None),
+      )
+    )
+  }
+
+  def themeButton: Property =
+    for {
+      model <- WebGens.genModel.log("model")
+    } yield {
+      val buttons = Rendered.named(model, "button").filter(Rendered.hasClass(_, "icon-btn"))
+      val label   = model.theme match {
+        case Theme.Light => "Use the dark theme"
+        case Theme.Dark => "Use the light theme"
+      }
+      Result.all(
+        List(
+          buttons.map(Rendered.attribute(_, "aria-label")) ==== List(Some(label)),
+          buttons.map(Rendered.attribute(_, "type")) ==== List(Some("button")),
+          buttons.map(Rendered.click) ==== List(Some(Msg.ThemeToggled)),
+        )
+      )
+    }
+
+  def skipButton: Property =
+    for {
+      model <- WebGens.genModel.log("model")
+    } yield {
+      val first = Rendered.all(model).drop(1).headOption
+      Result.all(
+        List(
+          first.map(_.name) ==== Some("button"),
+          first.map(Rendered.textOf) ==== Some("Skip to the content"),
+          first.flatMap(Rendered.click) ==== Some(Msg.SkippedToContent),
+        )
+      )
+    }
+
+  def externalLinks: Property =
+    for {
+      model <- WebGens.genModel.log("model")
+    } yield {
+      val external = Rendered.named(model, "a").filter(link => Rendered.attribute(link, "target").nonEmpty)
+      Result.all(
+        Result.assert(external.nonEmpty).log("The page has no link to another site") ::
+          external.map { link =>
+            Result.all(
+              List(
+                Rendered.attribute(link, "target") ==== Some("_blank"),
+                Rendered.attribute(link, "rel") ==== Some("noopener noreferrer"),
+                Result.assert(Rendered.attribute(link, "href").exists(_.startsWith("https://"))).log("address"),
+                Result.assert(Rendered.textOf(link).endsWith("opens in a new tab)")).log(Rendered.textOf(link)),
+              )
+            )
+          }
+      )
+    }
+
+  def internalLinks: Property =
+    for {
+      model <- WebGens.genModel.log("model")
+    } yield {
+      val internal = Rendered.named(model, "a").filter(link => Rendered.attribute(link, "target").isEmpty)
+      Result.all(
+        internal.map { link =>
+          val href = Rendered.attribute(link, "href").getOrElse("")
+          Result.assert(Route.parse(href).nonEmpty && href.startsWith("#/")).log(s"[$href] is not a page of the site")
+        }
+      )
+    }
+
+  def images: Property =
+    for {
+      model <- WebGens.genModel.log("model")
+    } yield Result.all(
+      Rendered
+        .named(model, "img")
+        .map(image => Result.assert(Rendered.attribute(image, "alt").nonEmpty).log("an image has no alt"))
+    )
+
+  def footer: Property =
+    for {
+      model <- WebGens.genModel.log("model")
+    } yield {
+      val text  = Rendered.named(model, "footer").map(Rendered.textOf).mkString
+      val links = Rendered.named(model, "footer").flatMap(Rendered.elements).filter(_.name == "a")
+      Result.all(
+        List(
+          Result.assert(text.contains("Active: the evidence is from 2022 or later.")).log(text),
+          Result.assert(text.contains("Old evidence: the newest evidence is older than 2022.")).log(text),
+          links.map(Rendered.attribute(_, "href")) ==== List(Some(Site.RepositoryUrl)),
+        )
+      )
+    }
+
+  def loading: Result = {
+    val model  = Model(Page.Known(Route.All), Arrival.FirstPage, DataState.Loading, Query.empty, Theme.Light)
+    val status = Rendered.all(model).filter(tag => Rendered.attribute(tag, "role").contains("status"))
+    Result.all(
+      List(
+        status.map(Rendered.textOf) ==== List("Loading the companies"),
+        Rendered.named(model, "h1").map(Rendered.textOf) ==== List(Site.Title),
+        Rendered.named(model, "li").length ==== 0,
+      )
+    )
+  }
+
+  def failed: Result = {
+    val model  = Model(
+      Page.Known(Route.All),
+      Arrival.FirstPage,
+      DataState.Failed("HTTP 404 for data/companies.json"),
+      Query.empty,
+      Theme.Light
+    )
+    val alerts = Rendered.all(model).filter(tag => Rendered.attribute(tag, "role").contains("alert"))
+    Result.all(
+      List(
+        alerts.length ==== 1,
+        Result.assert(alerts.map(Rendered.textOf).mkString.contains("HTTP 404 for data/companies.json")).log("reason"),
+        Rendered.named(model, "h1").map(Rendered.textOf) ==== List("The companies did not load"),
+        Result
+          .assert(
+            alerts.flatMap(Rendered.elements).filter(_.name == "a").map(Rendered.attribute(_, "href")) == List(
+              Some(Site.DataFileUrl)
+            )
+          )
+          .log("link"),
+      )
+    )
+  }
+}

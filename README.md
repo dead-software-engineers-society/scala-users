@@ -1,2 +1,134 @@
 # scala-users
-A project to share the companies and organizations using Scala
+
+A website that lists companies that are known to use Scala: https://scala-users.dses.io/
+
+Each company has a public source that shows its Scala use: its engineering blog, its GitHub organization or repository, its careers page or a job ad on its job board, a conference talk, a vendor case study, or the official adopter list of ZIO or of Typelevel Cats.
+
+The site is written in Scala 3. It is a static site on GitHub Pages.
+
+## What the site shows
+
+- The companies in 3 views: all companies on one page, in groups by continent, and in groups by country.
+- For each company: the name, the city, the country, what it uses Scala for, the evidence link with its type and date, and the status.
+- A search box, a status filter and an evidence filter.
+- A world map with one marker for each country, and an index of places with the number of companies of each continent and country.
+- A light theme and a dark theme. The first visit uses the setting of the system. The choice is kept in `localStorage`.
+- A list of all companies in `<noscript>`, for a browser with no JavaScript.
+
+### Routes
+
+Each view and each country has its own address, so a link opens it directly.
+
+| Hash | Page |
+| --- | --- |
+| `#/` | All companies |
+| `#/continents` | The companies in groups by continent |
+| `#/continent/{continent}` | One continent, for example `#/continent/europe` or `#/continent/north-america` |
+| `#/countries` | The companies in groups by country |
+| `#/country/{code}` | One country, for example `#/country/au` |
+
+### Status
+
+- `active`: the evidence is from 2022 or later.
+- `old-evidence`: the newest evidence is older than 2022.
+
+## Add or change a company
+
+All data is in one file: [`modules/core/src/main/resources/data/companies.yaml`](modules/core/src/main/resources/data/companies.yaml).
+
+1. Add an entry to `companies`, in the block of its country. Keep the entries of a country in the order of their names.
+
+   ```yaml
+     - name: "Example"
+       country: "au"
+       city: "Sydney"
+       use: "Payments backend with Cats Effect and http4s"
+       evidence:
+         url: "https://example.com/blog/why-we-use-scala"
+         type: engineering-blog
+         date: "2024-05"
+       status: active
+   ```
+
+2. If the country is not in `countries` yet, add it there with its ISO 3166-1 alpha-2 code in lower case, its name, its continent, and the latitude and longitude of a point in the country for the map marker. Keep the countries in the order of their codes.
+3. Run `sbt test`. The tests decode and validate the file.
+
+The rules that the build checks:
+
+- The country code is an ISO 3166-1 alpha-2 code, and the country is in `countries`.
+- The evidence URL uses `https`.
+- `evidence.type` is one of `engineering-blog`, `open-source`, `job-ad`, `careers-page`, `talk`, `case-study` and `adopter-list`.
+- `evidence.date` is a month (`yyyy-MM`) or a year (`yyyy`), and it is not in the future.
+- `status` is `active` or `old-evidence`, and it agrees with the evidence date.
+- A company is in a country one time only. A company can be in more than one country when there is evidence of its Scala work in each country.
+- The `use` text has 100 characters at most, starts with a capital letter and has no full stop at the end.
+
+The build does not open the evidence links. Check that the page loads and that it shows the Scala use before you add it.
+
+## Architecture
+
+```
+modules/
+├── core   Scala 3 for the JVM and for Scala.js: the model, the circe codecs, the rules of the data,
+│          the routes, the search, the listings of each page and the geometry of the world map.
+│          The data file is src/main/resources/data/companies.yaml.
+├── gen    JVM: reads and validates the data file, and writes the generated files of the site.
+│          It renders index.html with the HTML tags of Tyrian (tyrian-tags).
+└── web    Scala.js: the Tyrian app (cats-effect). The update logic has no side effects, and the
+           views are functions from the model to HTML.
+```
+
+Vite can load its configuration only as JavaScript, so `vite.config.js` is the only JavaScript file in the repository. `static/styles/main.css` has the styles.
+
+### Data pipeline
+
+```
+modules/core/src/main/resources/data/companies.yaml   the data (tracked)
+        │  sbt gen/run        decodes and validates it, then writes:
+        ├─▶ index.html                                 the page, with the <noscript> list (not tracked)
+        ├─▶ main.js                                    the entry of the web app for Vite (not tracked)
+        ├─▶ static/public/data/companies.json          the data that the web app loads (not tracked)
+        └─▶ static/public/flags/*.svg                  the flag of each country, from the npm package flag-icons (not tracked)
+        │  vite build         links the Scala.js app (fullLinkJS) and bundles the site
+        ▼
+dist/  →  sbt publishToGitHubPages  →  the gh-pages branch
+```
+
+`sbt gen/run` fails, and writes nothing, when the data file is not valid or when `flag-icons` has no flag for a country.
+
+## Prerequisites
+
+- JDK 21 and sbt (the build uses sbt 2)
+- Node.js 26 (LTS). The build also works with Node.js 24.
+
+`.sbtopts` has `--server`, so `sbt` starts with no thin client in this repository. The Vite plugin for Scala.js reads the last line of the output of sbt, and the sbt 2 client prints a terminal control code there. To use the client for your own commands, run `sbt --client`.
+
+## Local development
+
+```bash
+npm install     # one time. It also installs flag-icons, which sbt gen/run needs
+npm run dev     # sbt gen/run, then the Vite server
+```
+
+Open http://localhost:5173/
+
+```bash
+sbt gen/run                       # writes index.html, main.js, the data and the flags again
+sbt test                          # core on the JVM and on Scala.js, gen (with the checks of the data file) and web
+sbt scalafmtCheckAll              # format check. sbt scalafmtAll fixes the format
+sbt "scalafixAll --check"         # lint check. sbt scalafixAll fixes what it can
+npm run build && npm run preview  # the production build in dist/, and a server for it
+```
+
+## Deployment
+
+`.github/workflows/deploy.yml` builds the site and publishes `dist/` to the `gh-pages` branch with [sbt-github-pages](https://github.com/kevin-lee/sbt-github-pages):
+
+- on each push to `main`, and
+- on a manual run (Actions, Deploy, Run workflow).
+
+`.github/workflows/ci.yml` checks the format, the lint rules, the tests and the build for each pull request and each push to `main`.
+
+Repository settings: Settings, Pages, Deploy from a branch, `gh-pages` and `/ (root)`.
+
+The custom domain is in [`static/public/CNAME`](static/public/CNAME). Vite copies it to `dist/CNAME`, so each deploy has it. The Vite `base` is `./`, so the site also works at the `github.io` project path.

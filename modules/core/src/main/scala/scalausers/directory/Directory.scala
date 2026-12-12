@@ -1,0 +1,103 @@
+package scalausers.directory
+
+import cats.Eq
+import cats.syntax.all.*
+import scalausers.model.*
+import scalausers.router.Route
+
+/** A country with the number of its companies. */
+final case class CountryCount(country: Country, count: Int)
+
+/** A continent with the number of its companies, and its countries in the order of their names. */
+final case class ContinentCount(continent: Continent, count: Int, countries: List[CountryCount])
+
+/** A group of companies with a heading: a continent or a country. `route` is the page of the group. */
+final case class CompanyGroup(title: String, route: Route, country: Option[Country], companies: List[Company])
+
+/** The companies of a page: one list, or groups with headings. */
+enum Listing {
+  case Flat(companies: List[Company])
+  case Grouped(groups: List[CompanyGroup])
+}
+
+object Listing {
+  given listingEq: Eq[Listing] = Eq.fromUniversalEquals
+}
+
+/** The pure logic of the pages: which companies a page shows, in which groups, and the counts. */
+object Directory {
+
+  /** The index of places: each continent that has countries, with the most companies first, and its
+    * countries in the order of their names. The counts ignore the search and the filters.
+    */
+  def places(catalog: Catalog): List[ContinentCount] = {
+    val counts = catalog.companies.groupMapReduce(_.country)(_ => 1)(_ + _)
+    Continent
+      .all
+      .flatMap { continent =>
+        val countries = catalog
+          .countries
+          .filter(_.continent === continent)
+          .sortBy(_.name.value)
+          .map(country => CountryCount(country, counts.getOrElse(country.code, 0)))
+        Option.when(countries.nonEmpty)(ContinentCount(continent, countries.map(_.count).sum, countries))
+      }
+      .sortBy(place => -place.count)
+  }
+
+  /** The companies that belong to a page, before the search and the filters. */
+  def inScope(catalog: Catalog, route: Route): List[Company] = route match {
+    case Route.All | Route.Continents | Route.Countries =>
+      catalog.companies
+    case Route.ContinentOf(continent) =>
+      val codes = catalog.countries.filter(_.continent === continent).map(_.code).toSet
+      catalog.companies.filter(company => codes.contains(company.country))
+    case Route.CountryOf(code) =>
+      catalog.companies.filter(_.country === code)
+  }
+
+  private def sorted(companies: List[Company]): List[Company] =
+    companies.sortBy(company => (Search.fold(company.name.value), company.country.value))
+
+  /** The companies of a page that match the query, in the order of their names. A group with no company
+    * that matches is not in the result.
+    */
+  def listing(catalog: Catalog, route: Route, query: Query): Listing = {
+    val countryOf = catalog.countries.map(country => country.code -> country).toMap
+    val matching  = sorted(
+      inScope(catalog, route).filter(company =>
+        countryOf.get(company.country).exists(country => Query.matches(query, company, country))
+      )
+    )
+
+    def byCountry(countries: List[Country]): List[CompanyGroup] =
+      countries.sortBy(_.name.value).flatMap { country =>
+        val companies = matching.filter(_.country === country.code)
+        Option.when(companies.nonEmpty)(
+          CompanyGroup(country.name.value, Route.CountryOf(country.code), country.some, companies)
+        )
+      }
+
+    route match {
+      case Route.All | Route.CountryOf(_) =>
+        Listing.Flat(matching)
+      case Route.Continents =>
+        Listing.Grouped(places(catalog).flatMap { place =>
+          val companies =
+            matching.filter(company => countryOf.get(company.country).exists(_.continent === place.continent))
+          Option.when(companies.nonEmpty)(
+            CompanyGroup(Continent.name(place.continent), Route.ContinentOf(place.continent), none[Country], companies)
+          )
+        })
+      case Route.ContinentOf(continent) =>
+        Listing.Grouped(byCountry(catalog.countries.filter(_.continent === continent)))
+      case Route.Countries =>
+        Listing.Grouped(byCountry(catalog.countries))
+    }
+  }
+
+  def size(listing: Listing): Int = listing match {
+    case Listing.Flat(companies) => companies.length
+    case Listing.Grouped(groups) => groups.map(_.companies.length).sum
+  }
+}

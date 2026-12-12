@@ -1,0 +1,102 @@
+package scalausers.app
+
+import cats.syntax.all.*
+import scalausers.directory.Query
+import scalausers.model.{Catalog, Continent}
+import scalausers.router.Route
+import scalausers.site.{Site, Theme}
+
+/** What the app must do outside the model. `Main` turns each effect into a command. */
+enum Effect {
+
+  /** Opens the address in this tab. */
+  case OpenExternal(href: String)
+
+  /** Keeps the choice of the visitor in `localStorage`. */
+  case StoreTheme(theme: Theme)
+
+  /** Sets the theme attribute of `<html>`, which the styles read. */
+  case ShowTheme(theme: Theme)
+
+  /** Sets the title of the document. */
+  case SetTitle(title: String)
+
+  /** After a move to another page: goes to the top of the page and moves the focus to the heading, so that
+    * a screen reader reads the new page.
+    */
+  case FocusHeading
+}
+
+/** The update logic of the app, with no side effects. */
+object Update {
+
+  /** The title of the document for a page. */
+  def title(page: Page, data: DataState): String = {
+    val name = page match {
+      case Page.Known(Route.All) => none[String]
+      case Page.Known(Route.Continents) => "Continents".some
+      case Page.Known(Route.Countries) => "Countries".some
+      case Page.Known(Route.ContinentOf(continent)) => Continent.name(continent).some
+      case Page.Known(Route.CountryOf(code)) =>
+        val country = data match {
+          case DataState.Ready(catalog) => catalog.country(code).map(_.name.value)
+          case DataState.Loading | DataState.Failed(_) => none[String]
+        }
+        country.getOrElse(code.value.toUpperCase).some
+      case Page.NotFound(_) => "Page not found".some
+    }
+    name.fold(Site.Title)(value => s"$value - ${Site.Title}")
+  }
+
+  def next(model: Model, msg: Msg): (Model, List[Effect]) = msg match {
+    case Msg.NoOp =>
+      (model, Nil)
+
+    case Msg.RouteChanged(page) =>
+      val updated = model.copy(page = page, arrival = Arrival.LaterPage)
+      val focus   = model.arrival match {
+        // The first address comes through the router too. It must not take the focus.
+        case Arrival.FirstPage if model.page === page => Nil
+        case Arrival.FirstPage | Arrival.LaterPage => List(Effect.FocusHeading)
+      }
+      (updated, Effect.SetTitle(title(page, model.data)) :: focus)
+
+    case Msg.FollowExternal(href) =>
+      (model, List(Effect.OpenExternal(href)))
+
+    case Msg.DataLoaded(Right(catalog)) =>
+      val data = DataState.Ready(catalog)
+      (model.copy(data = data), List(Effect.SetTitle(title(model.page, data))))
+
+    case Msg.DataLoaded(Left(message)) =>
+      (model.copy(data = DataState.Failed(message)), Nil)
+
+    case Msg.SearchChanged(text) =>
+      (model.copy(query = model.query.copy(text = text)), Nil)
+
+    case Msg.StatusChosen(status) =>
+      (model.copy(query = model.query.copy(status = status)), Nil)
+
+    case Msg.EvidenceChosen(evidence) =>
+      (model.copy(query = model.query.copy(evidence = evidence)), Nil)
+
+    case Msg.FiltersCleared =>
+      (model.copy(query = Query.empty), Nil)
+
+    case Msg.ThemeLoaded(theme) =>
+      (model.copy(theme = theme), Nil)
+
+    case Msg.ThemeToggled =>
+      val theme = Theme.other(model.theme)
+      (model.copy(theme = theme), List(Effect.ShowTheme(theme), Effect.StoreTheme(theme)))
+
+    case Msg.SkippedToContent =>
+      (model, List(Effect.FocusHeading))
+  }
+
+  /** The catalog of a model whose data is ready. */
+  def catalogOf(model: Model): Option[Catalog] = model.data match {
+    case DataState.Ready(catalog) => catalog.some
+    case DataState.Loading | DataState.Failed(_) => none[Catalog]
+  }
+}

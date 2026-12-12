@@ -70,3 +70,14 @@ hs_err_pid*
 
 # IntelliJ
 out/
+
+# The new site: Scala.js, Vite and generated files
+project/target/
+project/project/
+node_modules/
+dist/
+/index.html
+/main.js
+/package-lock.json
+static/public/data/companies.json
+static/public/flags/

@@ -1,0 +1,21 @@
+{
+  "name": "scala-users",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "predev": "sbt gen/run",
+    "dev": "vite",
+    "prebuild": "sbt gen/run",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/instrument-sans": "5.3.1",
+    "@fontsource-variable/newsreader": "5.3.1",
+    "flag-icons": "7.8.0"
+  },
+  "devDependencies": {
+    "@scala-js/vite-plugin-scalajs": "1.1.0",
+    "vite": "8.4.2"
+  }
+}

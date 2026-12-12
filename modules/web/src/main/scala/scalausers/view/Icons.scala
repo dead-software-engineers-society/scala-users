@@ -1,0 +1,41 @@
+package scalausers.view
+
+import tyrian.*
+import tyrian.Html.*
+import tyrian.SVG.{d, path, viewBox}
+
+/** Line icons from the Lucide set: 24 by 24 units, with a stroke of 1.5. They take the color of the text. */
+object Icons {
+
+  private def icon(size: Int, paths: List[String]): Html[Nothing] =
+    svg(
+      cls := "icon",
+      viewBox := "0 0 24 24",
+      attribute("width", size.toString),
+      attribute("height", size.toString),
+      attribute("fill", "none"),
+      attribute("stroke", "currentColor"),
+      attribute("stroke-width", "1.5"),
+      attribute("stroke-linecap", "round"),
+      attribute("stroke-linejoin", "round"),
+      attribute("aria-hidden", "true"),
+      attribute("focusable", "false"),
+    )(paths.map(data => path(d := data)))
+
+  def search(size: Int): Html[Nothing] = icon(size, List("M11 3a8 8 0 1 0 0 16 8 8 0 0 0 0-16Z", "m21 21-4.3-4.3"))
+
+  def sun(size: Int): Html[Nothing] = icon(
+    size,
+    List(
+      "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z",
+      "M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41",
+    ),
+  )
+
+  def moon(size: Int): Html[Nothing] = icon(size, List("M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"))
+
+  /** An arrow that points up and to the right: the link opens another site. */
+  def external(size: Int): Html[Nothing] = icon(size, List("M7 7h10v10", "M7 17 17 7"))
+
+  def chevron(size: Int): Html[Nothing] = icon(size, List("m9 18 6-6-6-6"))
+}

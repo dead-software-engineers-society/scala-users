@@ -1,0 +1,53 @@
+package scalausers.router
+
+import cats.Eq
+import cats.syntax.all.*
+import scalausers.model.{Continent, CountryCode}
+
+/** The pages of the site. Each one has its own hash, so that a link opens it directly. */
+enum Route {
+
+  /** All companies on one page, at `#/`. */
+  case All
+
+  /** The companies in groups by continent, at `#/continents`. */
+  case Continents
+
+  /** One continent, for example `#/continent/europe`. */
+  case ContinentOf(continent: Continent)
+
+  /** The companies in groups by country, at `#/countries`. */
+  case Countries
+
+  /** One country, for example `#/country/au`. */
+  case CountryOf(country: CountryCode)
+}
+
+object Route {
+
+  given routeEq: Eq[Route] = Eq.fromUniversalEquals
+
+  def render(route: Route): String = route match {
+    case Route.All => "#/"
+    case Route.Continents => "#/continents"
+    case Route.ContinentOf(continent) => s"#/continent/${Continent.slug(continent)}"
+    case Route.Countries => "#/countries"
+    case Route.CountryOf(country) => s"#/country/${country.value}"
+  }
+
+  /** Parses a hash, with or without `#`. An empty hash is [[Route.All]]. Upper case is accepted. */
+  def parse(hash: String): Option[Route] = {
+    val segments = hash.stripPrefix("#").split('/').toList.map(_.trim.toLowerCase).filter(_.nonEmpty)
+    segments match {
+      case Nil => Route.All.some
+      case List("continents") => Route.Continents.some
+      case List("continent", slug) => Continent.fromSlug(slug).map(Route.ContinentOf.apply)
+      case List("countries") => Route.Countries.some
+      case List("country", code) => CountryCode.from(code).toOption.map(Route.CountryOf.apply)
+      case _ => none[Route]
+    }
+  }
+
+  /** The route of a full address or of a link: the part from `#`. An address with no hash is [[Route.All]]. */
+  def fromHref(href: String): Option[Route] = parse(href.dropWhile(_ =!= '#'))
+}

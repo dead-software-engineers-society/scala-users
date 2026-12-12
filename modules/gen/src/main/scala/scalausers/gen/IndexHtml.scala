@@ -1,0 +1,131 @@
+package scalausers.gen
+
+import scalausers.directory.{ContinentCount, CountryCount, Directory, Listing, Query}
+import scalausers.html.HtmlText
+import scalausers.model.*
+import scalausers.router.Route
+import scalausers.site.Site
+import tyrian.*
+import tyrian.Html.*
+
+/** Renders `index.html` with the HTML tags of Tyrian.
+  *
+  * The JVM renderer of Tyrian does not escape text or attribute values, so each value from the data goes
+  * through [[HtmlText.escape]]. It also writes an end tag for void elements, which [[HtmlText.withoutVoidEndTags]]
+  * removes. Vite changes the addresses that start with `/` to the base of the site.
+  */
+object IndexHtml {
+
+  val PageTitle: String = s"${Site.Title} - companies that use Scala"
+
+  /** Social media needs an absolute address for the image. The file is `static/public/social-card.jpg`. */
+  val SocialCardUrl: String = Site.Url + "social-card.jpg"
+
+  /** Sets the theme before the first paint, so that the page does not flash in the other theme: the stored
+    * choice of the visitor, or else the setting of the system. The web app reads the attribute when it starts.
+    */
+  val ThemeScript: String =
+    List(
+      """(function () {""",
+      """  var theme = null;""",
+      s"""  try { theme = window.localStorage.getItem("${Site.ThemeStorageKey}"); } catch (e) { theme = null; }""",
+      """  if (theme !== "light" && theme !== "dark") {""",
+      """    theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";""",
+      """  }""",
+      s"""  document.documentElement.setAttribute("${Site.ThemeAttribute}", theme);""",
+      """})();""",
+    ).mkString("\n")
+
+  /** With no JavaScript, the root of the app would show "Loading" and never change, so it is hidden.
+    * `!important` is necessary: Vite puts the style sheet of the site after this style, and the style
+    * sheet sets `display` for the root of the app.
+    */
+  val NoScriptStyle: String = "#app{display:none !important}"
+
+  private def escaped(value: String): Elem[Nothing] = text(HtmlText.escape(value))
+
+  private def metaName(key: String, value: String): Html[Nothing] =
+    meta(name := key, content := HtmlText.escape(value))
+
+  private def metaProperty(key: String, value: String): Html[Nothing] =
+    meta(attribute("property", key), content := HtmlText.escape(value))
+
+  private def company(catalog: Catalog)(company: Company): Html[Nothing] = {
+    val country  = catalog.country(company.country).fold(company.country.value)(_.name.value)
+    val evidence = s"${EvidenceType.label(company.evidence.kind)}, ${EvidenceDate.label(company.evidence.date)}"
+    li(
+      strong(escaped(company.name.value)),
+      escaped(s", ${company.city.value}, $country. ${company.use.value}. Evidence: "),
+      a(href := HtmlText.escape(company.evidence.url.value), rel := "noopener")(escaped(evidence)),
+      escaped(s". Status: ${Status.label(company.status)}."),
+    )
+  }
+
+  private def countrySection(catalog: Catalog)(place: CountryCount): List[Html[Nothing]] = {
+    val companies = Directory.listing(catalog, Route.CountryOf(place.country.code), Query.empty) match {
+      case Listing.Flat(found) => found
+      case Listing.Grouped(groups) => groups.flatMap(_.companies)
+    }
+    List(h3(escaped(place.country.name.value)), ul(companies.map(company(catalog))))
+  }
+
+  private def continentSection(catalog: Catalog)(place: ContinentCount): Html[Nothing] =
+    section(h2(escaped(Continent.name(place.continent))) :: place.countries.flatMap(countrySection(catalog)))
+
+  /** The list of all companies for a browser with no JavaScript, by continent and country. */
+  private def noscriptList(catalog: Catalog, description: String): Html[Nothing] =
+    noscript(
+      div(cls := "no-js")(
+        List(
+          h1(escaped(Site.Title)),
+          p(escaped(description)),
+          p(escaped("The search, the filters and the map need JavaScript. This is the list of all companies.")),
+        ) ++ Directory.places(catalog).map(continentSection(catalog))
+      )
+    )
+
+  /** What shows until the web app starts. */
+  private val boot: Html[Nothing] =
+    div(id := "app")(
+      div(cls := "boot")(
+        p(cls := "boot-title")(escaped(Site.Title)),
+        p(escaped("Loading the companies")),
+      )
+    )
+
+  private def page(catalog: Catalog): Html[Nothing] = {
+    val description = Site.description(catalog.companies.length, catalog.countries.length)
+    html(lang := "en")(
+      head(
+        meta(charset := "utf-8"),
+        metaName("viewport", "width=device-width, initial-scale=1"),
+        title(escaped(PageTitle)),
+        metaName("description", description),
+        metaName("color-scheme", "light dark"),
+        link(rel := "canonical", href := Site.Url),
+        link(rel := "icon", tpe := "image/png", href := "/favicon.png"),
+        metaProperty("og:title", PageTitle),
+        metaProperty("og:description", description),
+        metaProperty("og:url", Site.Url),
+        metaProperty("og:type", "website"),
+        metaProperty("og:site_name", Site.Title),
+        metaProperty("og:image", SocialCardUrl),
+        metaName("twitter:card", "summary_large_image"),
+        metaName("twitter:title", PageTitle),
+        metaName("twitter:description", description),
+        metaName("twitter:image", SocialCardUrl),
+        raw("script")(ThemeScript),
+        link(rel := "stylesheet", href := "/static/styles/main.css"),
+        noscript(raw("style")(NoScriptStyle)),
+      ),
+      body(
+        boot,
+        noscriptList(catalog, description),
+        script(tpe := "module", src := "/main.js")(),
+      ),
+    )
+  }
+
+  def render(catalog: Catalog): String =
+    "<!DOCTYPE html>" + HtmlText.withoutVoidEndTags(page(catalog).render)
+}

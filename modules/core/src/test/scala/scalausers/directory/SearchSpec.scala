@@ -1,0 +1,117 @@
+package scalausers.directory
+
+import hedgehog.*
+import hedgehog.runner.*
+import scalausers.Gens
+import scalausers.model.*
+
+object SearchSpec extends Properties {
+
+  override def tests: List[Test] = List(
+    example("fold makes lower case, removes accents and makes each run of spaces one space", foldExamples),
+    property("fold of a folded text does not change it", foldIdempotent),
+    property("the empty query matches each company", emptyQuery),
+    property("a part of the name, the city, the use or the country finds the company, in any letter case", textFinds),
+    example("the text matches without accents, and each word of the text must match", textExamples),
+    property("the status filter keeps only companies with that status", statusFilter),
+    property("the evidence filter keeps only companies with that kind of evidence", evidenceFilter),
+    example("isEmpty is true only for a query with no text and no filter", isEmpty),
+  )
+
+  private val poland: Country = Country(
+    CountryCode.unsafeFrom("pl"),
+    CountryName.unsafeFrom("Poland"),
+    Continent.Europe,
+    GeoPoint(Latitude.unsafeFrom(52.0), Longitude.unsafeFrom(19.5)),
+  )
+
+  private val company: Company = Company(
+    CompanyName.unsafeFrom("VirtusLab"),
+    poland.code,
+    City.unsafeFrom("Kraków"),
+    ScalaUse.unsafeFrom("Scala tooling, including Scala CLI"),
+    Evidence(
+      HttpsUrl.unsafeFrom("https://github.com/VirtusLab/scala-cli"),
+      EvidenceType.OpenSource,
+      EvidenceDate.OfMonth(2026, 12)
+    ),
+    Status.Active,
+  )
+
+  private def text(value: String): Query = Query(value, None, None)
+
+  def foldExamples: Result =
+    Result.all(
+      List(
+        Search.fold("Kraków") ==== "krakow",
+        Search.fold("  São   Paulo ") ==== "sao paulo",
+        Search.fold("Cádiz") ==== "cadiz",
+        Search.fold("Gdańsk") ==== "gdansk",
+        Search.fold("Zürich") ==== "zurich",
+        Search.fold("ING Bank") ==== "ing bank",
+        Search.fold("") ==== "",
+      )
+    )
+
+  def foldIdempotent: Property =
+    for {
+      value <- Gen.string(Gen.unicode, Range.linear(0, 30)).log("value")
+    } yield Search.fold(Search.fold(value)) ==== Search.fold(value)
+
+  def emptyQuery: Property =
+    for {
+      code    <- Gens.genCountryCode.log("code")
+      country <- Gens.genCountry(code).log("country")
+      company <- Gens.genCompany("Any Company", code).log("company")
+    } yield Result.assert(Query.matches(Query.empty, company, country))
+
+  def textFinds: Property =
+    for {
+      code    <- Gens.genCountryCode.log("code")
+      country <- Gens.genCountry(code).log("country")
+      company <- Gens.genCompany("Some Company 7", code).log("company")
+      source  <-
+        Gen.element1(company.name.value, company.city.value, company.use.value, country.name.value).log("source")
+      from    <- Gen.int(Range.linear(0, source.length - 1)).log("from")
+      upper   <- Gen.boolean.log("upper")
+    } yield {
+      val part = source.drop(from)
+      Result.assert(Query.matches(text(if (upper) part.toUpperCase else part.toLowerCase), company, country))
+    }
+
+  def textExamples: Result =
+    Result.all(
+      List(
+        Query.matches(text("krakow"), company, poland) ==== true,
+        Query.matches(text("KRAKÓW"), company, poland) ==== true,
+        Query.matches(text("virtus poland"), company, poland) ==== true,
+        Query.matches(text("  scala   cli "), company, poland) ==== true,
+        Query.matches(text("open source"), company, poland) ==== true,
+        Query.matches(text("virtus germany"), company, poland) ==== false,
+        Query.matches(text("zio"), company, poland) ==== false,
+      )
+    )
+
+  def statusFilter: Property =
+    for {
+      company <- Gens.genCompany("Some Company", poland.code).log("company")
+      status  <- Gens.genStatus.log("status")
+    } yield Query.matches(Query("", Some(status), None), company, poland) ==== (company.status == status)
+
+  def evidenceFilter: Property =
+    for {
+      company <- Gens.genCompany("Some Company", poland.code).log("company")
+      kind    <- Gens.genEvidenceType.log("kind")
+    } yield Query.matches(Query("", None, Some(kind)), company, poland) ==== (company.evidence.kind == kind)
+
+  def isEmpty: Result =
+    Result.all(
+      List(
+        Query.isEmpty(Query.empty) ==== true,
+        Query.isEmpty(text("   ")) ==== true,
+        Query.isEmpty(text("a")) ==== false,
+        Query.isEmpty(Query("", Some(Status.Active), None)) ==== false,
+        Query.isEmpty(Query("", None, Some(EvidenceType.Talk))) ==== false,
+      )
+    )
+}

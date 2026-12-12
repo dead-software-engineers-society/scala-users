@@ -1,0 +1,101 @@
+package scalausers
+
+import hedgehog.*
+import scalausers.model.*
+
+/** Generators of valid model values for the tests. */
+object Gens {
+
+  val genCountryCode: Gen[CountryCode] =
+    Gen.string(Gen.lower, Range.singleton(2)).map(CountryCode.unsafeFrom)
+
+  val genContinent: Gen[Continent] = Gen.elementUnsafe(Continent.all)
+
+  val genStatus: Gen[Status] = Gen.elementUnsafe(Status.all)
+
+  val genEvidenceType: Gen[EvidenceType] = Gen.elementUnsafe(EvidenceType.all)
+
+  val genYear: Gen[Int] = Gen.int(Range.linear(EvidenceDate.FirstYear, EvidenceDate.LastYear))
+
+  val genEvidenceDate: Gen[EvidenceDate] =
+    Gen.choice1(
+      genYear.map(EvidenceDate.OfYear.apply),
+      for {
+        year  <- genYear
+        month <- Gen.int(Range.linear(1, 12))
+      } yield EvidenceDate.OfMonth(year, month),
+    )
+
+  /** Text with letters, digits and single spaces, and no space at the start or at the end. */
+  def genWords(maxWords: Int): Gen[String] =
+    Gen.string(Gen.alphaNum, Range.linear(1, 8)).list(Range.linear(1, maxWords)).map(_.mkString(" "))
+
+  val genHttpsUrl: Gen[HttpsUrl] =
+    for {
+      host <- Gen.string(Gen.lower, Range.linear(1, 10))
+      path <- Gen.string(Gen.alphaNum, Range.linear(0, 12))
+    } yield HttpsUrl.unsafeFrom(s"https://$host.example.com/$path")
+
+  val genEvidence: Gen[Evidence] =
+    for {
+      url  <- genHttpsUrl
+      kind <- genEvidenceType
+      date <- genEvidenceDate
+    } yield Evidence(url, kind, date)
+
+  /** A company whose status agrees with its evidence date. */
+  def genCompany(name: String, country: CountryCode): Gen[Company] =
+    for {
+      city     <- genWords(2)
+      use      <- genWords(8)
+      evidence <- genEvidence
+    } yield Company(
+      CompanyName.unsafeFrom(name),
+      country,
+      City.unsafeFrom(city),
+      ScalaUse.unsafeFrom(use),
+      evidence,
+      Status.ofDate(evidence.date),
+    )
+
+  def genCountry(code: CountryCode): Gen[Country] =
+    for {
+      name      <- genWords(2)
+      continent <- genContinent
+      latitude  <- Gen.double(Range.linearFrac(-60.0, 75.0))
+      longitude <- Gen.double(Range.linearFrac(-170.0, 180.0))
+    } yield Country(
+      code,
+      CountryName.unsafeFrom(name),
+      continent,
+      GeoPoint(Latitude.unsafeFrom(latitude), Longitude.unsafeFrom(longitude)),
+    )
+
+  /** Countries with different codes, and 1 to 4 companies with different names in each country. */
+  val genParts: Gen[(List[Country], List[Company])] =
+    for {
+      codes     <- genCountryCode.list(Range.linear(1, 6)).map(_.distinct)
+      countries <- traverse(codes)(genCountry)
+      companies <- traverse(codes) { code =>
+                     Gen.int(Range.linear(1, 4)).flatMap { count =>
+                       traverse((1 to count).toList) { index =>
+                         genWords(2).flatMap(name => genCompany(s"$name ${code.value} ${index.toString}", code))
+                       }
+                     }
+                   }
+    } yield (countries, companies.flatten)
+
+  val genCatalog: Gen[Catalog] =
+    genParts.map {
+      case (countries, companies) =>
+        Catalog.from(countries, companies).fold(errors => sys.error(errors.toList.mkString(", ")), identity)
+    }
+
+  def traverse[A, B](values: List[A])(f: A => Gen[B]): Gen[List[B]] =
+    values.foldRight(Gen.constant(List.empty[B])) { (value, acc) =>
+      for {
+        head <- f(value)
+        tail <- acc
+      } yield head :: tail
+    }
+}

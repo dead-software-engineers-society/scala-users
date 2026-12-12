@@ -1,0 +1,956 @@
+/* The styles of Scala Users: the "Atlas" design.
+ *
+ * - Colors: one warm, paper-toned ramp for the surfaces and the text, and one accent, the red of the Scala logo.
+ * - Type: Instrument Sans for the interface, and Newsreader for the large headings only.
+ * - Spacing: each value is a multiple of 4.
+ * - The theme is the attribute `data-theme` of <html>, which the script in index.html sets before the first paint.
+ */
+@import "@fontsource-variable/instrument-sans/index.css";
+@import "@fontsource-variable/newsreader/index.css";
+
+:root {
+  --bg: #f7f4ee;
+  --card: #fdfbf7;
+  --raised: #efe9df;
+  --line: rgba(31, 27, 22, 0.12);
+  --line-strong: rgba(31, 27, 22, 0.22);
+  --text: #1f1b16;
+  --text2: #5a5146;
+  --muted: #6b6257;
+  --accent: #dc322f;
+  --accent-ink: #b3221c;
+  --marker-ring: #f7f4ee;
+  --ok: #1a7a3f;
+  --old: #8a5a00;
+  --land: rgba(31, 27, 22, 0.2);
+  --sans: "Instrument Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --serif: "Newsreader Variable", Georgia, "Times New Roman", serif;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #161513;
+  --card: #1c1a18;
+  --raised: #262421;
+  --line: rgba(239, 233, 222, 0.12);
+  --line-strong: rgba(239, 233, 222, 0.22);
+  --text: #efe9de;
+  --text2: #b5ada1;
+  --muted: #979084;
+  --accent: #e2443f;
+  --accent-ink: #ff8f80;
+  --marker-ring: #161513;
+  --ok: #4cc38a;
+  --old: #d9a93a;
+  --land: rgba(239, 233, 222, 0.2);
+  color-scheme: dark;
+}
+
+/* With no JavaScript, no script sets the theme, so the setting of the system chooses it. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --bg: #161513;
+    --card: #1c1a18;
+    --raised: #262421;
+    --line: rgba(239, 233, 222, 0.12);
+    --line-strong: rgba(239, 233, 222, 0.22);
+    --text: #efe9de;
+    --text2: #b5ada1;
+    --muted: #979084;
+    --accent: #e2443f;
+    --accent-ink: #ff8f80;
+    --marker-ring: #161513;
+    --ok: #4cc38a;
+    --old: #d9a93a;
+    --land: rgba(239, 233, 222, 0.2);
+    color-scheme: dark;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 15px/22px var(--sans);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+figure {
+  margin: 0;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* The heading of the page gets the focus after a move to another page. It is not a control, so it shows no ring. */
+h1:focus {
+  outline: none;
+}
+
+/* The footer is at the bottom of the window when a page is short. */
+#app {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+#app > main {
+  flex: 1;
+}
+
+/* Text for screen readers only. */
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.icon {
+  flex: none;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.wrap {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+.flag {
+  width: 20px;
+  height: 15px;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px var(--line);
+  object-fit: cover;
+  flex: none;
+}
+
+/* The skip button shows only when it has the keyboard focus. */
+.skip {
+  position: absolute;
+  left: 16px;
+  top: -64px;
+  z-index: 20;
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--text);
+  color: var(--bg);
+  cursor: pointer;
+}
+
+.skip:focus {
+  top: 12px;
+}
+
+/* ---- Header --------------------------------------------------------------------------------- */
+
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+
+.top .wrap {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.brand img {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+
+.views {
+  display: flex;
+  gap: 24px;
+}
+
+.views a {
+  padding: 8px 0;
+  color: var(--text2);
+  border-bottom: 2px solid transparent;
+  transition:
+    color 140ms var(--ease),
+    border-color 140ms var(--ease);
+}
+
+.views a:hover {
+  color: var(--text);
+}
+
+.views a[aria-current] {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+
+.top-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.gh {
+  font-size: 14px;
+  color: var(--text2);
+}
+
+.gh:hover {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.icon-btn {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--text2);
+  cursor: pointer;
+  transition: color 140ms var(--ease);
+}
+
+.icon-btn:hover {
+  color: var(--text);
+}
+
+/* ---- Page headings ---------------------------------------------------------------------------- */
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 48px;
+  align-items: center;
+  padding: 64px 0 48px;
+}
+
+.hero h1 {
+  font: 400 60px/1.04 var(--serif);
+  letter-spacing: -0.02em;
+}
+
+.hero .lede {
+  margin-top: 20px;
+  max-width: 34rem;
+  font-size: 18px;
+  line-height: 28px;
+}
+
+.lede {
+  color: var(--text2);
+}
+
+.head {
+  padding: 48px 0 32px;
+}
+
+.head.split {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 48px;
+  align-items: start;
+}
+
+.head.split .plate {
+  margin-top: 24px;
+}
+
+.head h1 {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font: 400 48px/1.08 var(--serif);
+  letter-spacing: -0.02em;
+}
+
+.head h1 .flag {
+  width: 56px;
+  height: 42px;
+  border-radius: 4px;
+}
+
+.head .lede {
+  margin-top: 12px;
+  font-size: 17px;
+  line-height: 26px;
+}
+
+.head.message {
+  padding: 96px 0 128px;
+}
+
+.head .reason {
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.crumbs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 12px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.crumbs a:hover {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 16px;
+  color: var(--accent-ink);
+  font-weight: 500;
+}
+
+.more:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---- Search ------------------------------------------------------------------------------------ */
+
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  max-width: 440px;
+  margin-top: 32px;
+}
+
+.search .icon {
+  position: absolute;
+  left: 16px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.search input {
+  width: 100%;
+  height: 48px;
+  padding: 0 16px 0 44px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--text);
+  font-size: 16px;
+}
+
+.search input::placeholder {
+  color: var(--muted);
+}
+
+.inline-search {
+  flex: 0 1 280px;
+  margin: 0;
+}
+
+.inline-search .icon {
+  left: 12px;
+}
+
+.inline-search input {
+  height: 40px;
+  padding-left: 36px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+/* ---- Map ---------------------------------------------------------------------------------------- */
+
+.plate svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* The land is one path. Each dot is a line of length 0 with a round cap. */
+.plate .land {
+  fill: none;
+  stroke: var(--land);
+  stroke-width: 1.24;
+  stroke-linecap: round;
+}
+
+.plate .mark {
+  fill: var(--accent);
+  fill-opacity: 0.88;
+  stroke: var(--marker-ring);
+  stroke-width: 0.5;
+  transition: fill-opacity 140ms var(--ease);
+}
+
+.plate a:hover .mark,
+.plate a:focus-visible .mark {
+  fill-opacity: 1;
+}
+
+.plate a:focus-visible {
+  outline: none;
+}
+
+.plate a:focus-visible .mark {
+  stroke: var(--text);
+  stroke-width: 1;
+}
+
+/* A grey marker is still a link, so it keeps a contrast of 3 to 1 with the page. */
+.plate .mark.dim {
+  fill: var(--muted);
+  fill-opacity: 0.75;
+}
+
+.plate figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.plate figcaption a {
+  color: var(--text2);
+}
+
+.plate figcaption a:hover,
+.plate figcaption a[aria-current] {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---- Index of places ---------------------------------------------------------------------------- */
+
+.sec {
+  margin-bottom: 20px;
+  font: 400 28px/1.15 var(--serif);
+  letter-spacing: -0.01em;
+}
+
+.index {
+  columns: 3;
+  column-gap: 48px;
+  padding-bottom: 48px;
+}
+
+.index section {
+  break-inside: avoid;
+  margin-bottom: 28px;
+}
+
+.index-continent {
+  margin-bottom: 8px;
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 600;
+}
+
+.index.one {
+  columns: 2;
+  column-gap: 32px;
+  margin-top: 24px;
+  padding-bottom: 0;
+}
+
+/* A line of the index: a name, a dotted line and a count. */
+.leader {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 32px;
+  padding: 5px 0;
+  color: var(--text2);
+}
+
+.leader .flag {
+  align-self: center;
+}
+
+.leader .dots {
+  flex: 1;
+  min-width: 16px;
+  border-bottom: 1px dotted var(--line-strong);
+  transform: translateY(-4px);
+}
+
+.leader .num {
+  color: var(--text);
+}
+
+.leader:hover {
+  color: var(--text);
+}
+
+.leader:hover .name {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.index-continent .leader,
+.group-title .leader {
+  min-height: 0;
+  padding: 0;
+  color: var(--text);
+}
+
+/* ---- Filter bar --------------------------------------------------------------------------------- */
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+
+.bar .count {
+  margin-right: auto;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.seg {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 12px;
+  background: var(--raised);
+}
+
+.seg button {
+  height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--text2);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.seg button[aria-pressed="true"] {
+  background: var(--card);
+  color: var(--text);
+  font-weight: 500;
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--text2);
+}
+
+select {
+  height: 40px;
+  padding: 0 28px 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--text);
+  font-size: 14px;
+}
+
+/* ---- Cards -------------------------------------------------------------------------------------- */
+
+.group {
+  padding: 8px 0 32px;
+}
+
+.group-title {
+  margin: 16px 0;
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(296px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.card .meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--text2);
+}
+
+.card .place {
+  min-width: 0;
+}
+
+.card .place a:hover {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.card-name {
+  margin-top: 12px;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+.card .use {
+  margin: 8px 0 16px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text2);
+}
+
+.card .ev {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.ev-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent-ink);
+  font-weight: 500;
+}
+
+.ev-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* The status is a mark and a text: a full dot for active, and a ring for old evidence. */
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.dot.active {
+  background: var(--ok);
+}
+
+.dot.old {
+  box-shadow: inset 0 0 0 2px var(--old);
+}
+
+.empty {
+  padding: 64px 0 96px;
+  text-align: center;
+  color: var(--text2);
+}
+
+.clear {
+  height: 40px;
+  margin-top: 16px;
+  padding: 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.clear:hover {
+  background: var(--raised);
+}
+
+/* ---- Footer ------------------------------------------------------------------------------------- */
+
+.foot {
+  margin-top: 32px;
+  border-top: 1px solid var(--line);
+  padding: 24px 0 64px;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--muted);
+}
+
+.foot p + p {
+  margin-top: 8px;
+}
+
+.foot-link {
+  color: var(--text2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---- Before the app starts, and with no JavaScript ----------------------------------------------- */
+
+.boot {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 20px 32px;
+  color: var(--text2);
+}
+
+.boot-title {
+  margin-bottom: 96px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.no-js {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 48px 32px 96px;
+}
+
+.no-js h1 {
+  font: 400 48px/1.08 var(--serif);
+  letter-spacing: -0.02em;
+}
+
+.no-js > p {
+  margin-top: 12px;
+  color: var(--text2);
+}
+
+.no-js h2 {
+  margin: 48px 0 0;
+  font: 400 28px/1.15 var(--serif);
+}
+
+.no-js h3 {
+  margin: 24px 0 8px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.no-js li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--text2);
+}
+
+.no-js li strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.no-js a {
+  color: var(--accent-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---- Smaller screens ---------------------------------------------------------------------------- */
+
+@media (max-width: 960px) {
+  .hero,
+  .head.split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .hero {
+    padding: 48px 0 32px;
+  }
+
+  .index {
+    columns: 2;
+  }
+}
+
+@media (max-width: 640px) {
+  .wrap {
+    padding: 0 16px;
+  }
+
+  .top .wrap {
+    height: auto;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    padding-top: 8px;
+    padding-bottom: 4px;
+  }
+
+  .views {
+    order: 3;
+    flex: 1 1 100%;
+    gap: 20px;
+    overflow-x: auto;
+  }
+
+  .views a {
+    padding: 10px 0;
+    white-space: nowrap;
+  }
+
+  .gh {
+    display: none;
+  }
+
+  .hero h1 {
+    font-size: 40px;
+  }
+
+  .hero .lede {
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  .search {
+    max-width: none;
+  }
+
+  .head {
+    padding: 32px 0 24px;
+  }
+
+  .head h1 {
+    font-size: 36px;
+  }
+
+  .head h1 .flag {
+    width: 44px;
+    height: 33px;
+  }
+
+  .index,
+  .index.one {
+    columns: 1;
+  }
+
+  .bar .count {
+    flex: 1 1 100%;
+  }
+
+  .inline-search {
+    flex: 1 1 100%;
+  }
+
+  .seg {
+    flex: 1 1 100%;
+  }
+
+  .seg button {
+    flex: 1;
+    justify-content: center;
+    height: 40px;
+    padding: 0 8px;
+  }
+
+  .field,
+  .field select {
+    flex: 1;
+  }
+
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .boot,
+  .no-js {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
