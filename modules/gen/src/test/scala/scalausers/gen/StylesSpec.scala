@@ -13,6 +13,7 @@ object StylesSpec extends Properties {
 
   override def tests: List[Test] = List(
     example("the dark colors are for the dark theme, and for the system theme when the system is dark", darkColors),
+    example("the Built with Scala 3 badge shows on a wide screen and hides on a narrow screen", badge),
   )
 
   /** The root folder of the repository: the first folder, from the working folder up, that has `static/styles`. */
@@ -55,6 +56,30 @@ object StylesSpec extends Properties {
           List(
             Result.assert(css.contains(selector(Theme.Dark) + " {")).log("the dark theme"),
             systemDarkSelectors(css) ==== List(s":root:not([${Site.ThemeAttribute}])", selector(Theme.System)),
+          )
+        )
+      case Left(error) => Result.failure.log(error)
+    }
+
+  /** The text of the media query for the narrow screen, up to the next media query. */
+  private def narrowScreen(css: String): String = {
+    val media = "@media (max-width: 640px) {"
+    val start = css.indexOf(media)
+    if (start < 0) ""
+    else {
+      val next = css.indexOf("@media", start + media.length)
+      css.substring(start, if (next < 0) css.length else next)
+    }
+  }
+
+  def badge: Result =
+    styles match {
+      case Right(css) =>
+        val narrow = narrowScreen(css)
+        Result.all(
+          List(
+            Result.assert(css.contains(".built-with {\n  display: inline-flex;")).log("the badge shows"),
+            Result.assert(narrow.contains(".built-with {\n    display: none;")).log(narrow),
           )
         )
       case Left(error) => Result.failure.log(error)

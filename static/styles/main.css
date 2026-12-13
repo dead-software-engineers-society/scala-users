@@ -219,6 +219,37 @@ h1:focus {
   border-radius: 50%;
 }
 
+/* The badge next to the name of the site. A click moves the focus to the "Built with Scala" section of the footer. */
+.built-with {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--accent-ink);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms var(--ease);
+}
+
+.built-with:hover {
+  background: var(--raised);
+}
+
+/* The red dot of the badge and of the heading of the "Built with Scala" section. */
+.built-with-mark {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex: none;
+}
+
 .views {
   display: flex;
   gap: 24px;
@@ -807,6 +838,52 @@ select {
   text-underline-offset: 3px;
 }
 
+/* The "Built with Scala" section: the tech stack of the site, in groups. */
+.stack {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px dashed var(--line);
+}
+
+.stack h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  font: 400 22px/1.2 var(--serif);
+  color: var(--text);
+}
+
+/* The heading gets the focus after a click on the badge. It is not a control, so it shows no ring. */
+.stack h2:focus {
+  outline: none;
+}
+
+.stack-groups {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.stack h3 {
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.stack-link {
+  color: var(--text2);
+}
+
+.stack-link:hover {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* ---- Before the app starts, and with no JavaScript ----------------------------------------------- */
 
 .boot {
@@ -867,6 +944,26 @@ select {
   text-underline-offset: 3px;
 }
 
+.no-js-stack {
+  margin-top: 48px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+}
+
+.no-js-stack h2 {
+  margin-top: 24px;
+}
+
+.no-js-stack p {
+  margin-top: 8px;
+  color: var(--text2);
+}
+
+.no-js-stack strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
 /* ---- Smaller screens ---------------------------------------------------------------------------- */
 
 @media (max-width: 960px) {
@@ -897,6 +994,10 @@ select {
   .index {
     columns: 2;
   }
+
+  .stack-groups {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 640px) {
@@ -924,8 +1025,13 @@ select {
     white-space: nowrap;
   }
 
-  .gh {
+  .gh,
+  .built-with {
     display: none;
+  }
+
+  .stack-groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .hero h1 {

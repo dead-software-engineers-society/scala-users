@@ -4,7 +4,7 @@ import scalausers.directory.{ContinentCount, CountryCount, Directory, Listing, Q
 import scalausers.html.HtmlText
 import scalausers.model.*
 import scalausers.router.Route
-import scalausers.site.{Site, Theme}
+import scalausers.site.{Site, TechStack, Theme, ToolGroup}
 import tyrian.*
 import tyrian.Html.*
 
@@ -72,6 +72,19 @@ object IndexHtml {
   private def continentSection(catalog: Catalog)(place: ContinentCount): Html[Nothing] =
     section(h2(escaped(Continent.name(place.continent))) :: place.countries.flatMap(countrySection(catalog)))
 
+  /** One group of the tech stack: its name, then a link for each tool, with a comma between the links. */
+  private def stackGroup(group: ToolGroup): Html[Nothing] = {
+    val links     = TechStack
+      .tools(group)
+      .map(tool => a(href := HtmlText.escape(tool.url), rel := "noopener")(escaped(tool.name)))
+    val separated = links.flatMap(link => List(escaped(", "), link)).drop(1)
+    p(strong(escaped(TechStack.label(group))) :: escaped(": ") :: separated)
+  }
+
+  /** The tech stack of the site, as in the footer of the web app. */
+  private val stackSection: Html[Nothing] =
+    section(cls := "no-js-stack")(h2(escaped(TechStack.Heading)) :: TechStack.groups.map(stackGroup))
+
   /** The list of all companies for a browser with no JavaScript, by continent and country. */
   private def noscriptList(catalog: Catalog, description: String): Html[Nothing] =
     noscript(
@@ -80,7 +93,7 @@ object IndexHtml {
           h1(escaped(Site.Title)),
           p(escaped(description)),
           p(escaped("The search, the filters and the map need JavaScript. This is the list of all companies.")),
-        ) ++ Directory.places(catalog).map(continentSection(catalog))
+        ) ++ Directory.places(catalog).map(continentSection(catalog)) :+ stackSection
       )
     )
 

@@ -8,7 +8,7 @@ import scalausers.Gens
 import scalausers.directory.Directory
 import scalausers.html.HtmlText
 import scalausers.model.*
-import scalausers.site.Site
+import scalausers.site.{Site, TechStack}
 
 object IndexHtmlSpec extends Properties {
 
@@ -22,6 +22,7 @@ object IndexHtmlSpec extends Properties {
       "the noscript list has a heading for each continent and each country, in the order of the index of places",
       noscriptHeadings
     ),
+    property("the noscript page ends with the Built with Scala section, with a link for each tool", noscriptStack),
     example("text and addresses from the data are escaped", escaped),
     example("the theme script sets the stored theme, or else the theme of the system", themeScript),
   )
@@ -132,13 +133,37 @@ object IndexHtmlSpec extends Properties {
         s"<h2>${Continent.name(place.continent)}</h2>" :: place
           .countries
           .map(c => s"<h3>${c.country.name.value.value}</h3>")
-      }
+      } :+ s"<h2>${TechStack.Heading}</h2>"
       val found    = "<h[23]>[^<]*</h[23]>".r.findAllIn(list).toList
       Result.all(
         List(
           found ==== expected,
           Result.assert(list.contains("<h1>Scala Users</h1>")).log("h1"),
         )
+      )
+    }
+
+  def noscriptStack: Property =
+    for {
+      catalog <- Gens.genCatalog.log("catalog")
+    } yield {
+      val list    = noscriptOf(IndexHtml.render(catalog))
+      val section = list.substring(math.max(list.indexOf("<section class=\"no-js-stack\">"), 0))
+      val groups  = TechStack.groups.map { group =>
+        val links = TechStack
+          .tools(group)
+          .map(tool => s"""<a href="${tool.url}" rel="noopener">${tool.name}</a>""")
+          .mkString(", ")
+        s"<p><strong>${TechStack.label(group)}</strong>: $links</p>"
+      }
+      Result.all(
+        List(
+          Result.assert(list.contains("<section class=\"no-js-stack\">")).log("section"),
+          Result
+            .assert(section.startsWith(s"<section class=\"no-js-stack\"><h2>${TechStack.Heading}</h2>"))
+            .log(section),
+          Result.assert(section.endsWith("</section></div>")).log("the section is the end of the noscript page"),
+        ) ++ groups.map(group => Result.assert(section.contains(group)).log(s"missing: $group"))
       )
     }
 

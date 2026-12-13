@@ -14,6 +14,7 @@ The site is written in Scala 3. It is a static site on GitHub Pages.
 - A world map with one marker for each country, and an index of places with the number of companies of each continent and country.
 - 3 themes: light, dark and system. The system theme follows the setting of the system, also when it changes while the page is open. The first visit uses the system theme. The choice is kept in `localStorage`.
 - A list of all companies in `<noscript>`, for a browser with no JavaScript.
+- The tech stack of the site in the "Built with Scala" section of the footer, also in `<noscript>`. The "Built with Scala 3" badge in the header moves the focus to it. The list is `TechStack` in `modules/core/src/main/scala/scalausers/site/TechStack.scala`. It has no version numbers, so a library update does not make it wrong.
 
 ### Routes
 
