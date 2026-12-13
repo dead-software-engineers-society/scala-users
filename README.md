@@ -122,6 +122,8 @@ sbt "scalafixAll --check"         # lint check. sbt scalafixAll fixes what it ca
 npm run build && npm run preview  # the production build in dist/, and a server for it
 ```
 
+If `sbt test` fails with `Referring to non-existent class` or `Referring to non-existent method` for a class of this project, for example `scalausers.data.CatalogCodecs$`, the incremental compiler left old Scala.js files in `target`, for example after a file moved to another package. Run `sbt coreJS/clean` (or `sbt clean`), then `sbt test` again. See [Linking Errors](https://www.scala-js.org/doc/project/linking-errors.html) in the Scala.js documentation.
+
 ## Deployment
 
 `.github/workflows/deploy.yml` builds the site and publishes `dist/` to the `gh-pages` branch with [sbt-github-pages](https://github.com/kevin-lee/sbt-github-pages):
