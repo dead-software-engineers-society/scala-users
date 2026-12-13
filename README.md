@@ -12,7 +12,7 @@ The site is written in Scala 3. It is a static site on GitHub Pages.
 - For each company: the name, the city, the country, what it uses Scala for, the evidence link with its type and date, and the status.
 - A search box, a status filter and an evidence filter.
 - A world map with one marker for each country, and an index of places with the number of companies of each continent and country.
-- A light theme and a dark theme. The first visit uses the setting of the system. The choice is kept in `localStorage`.
+- 3 themes: light, dark and system. The system theme follows the setting of the system, also when it changes while the page is open. The first visit uses the system theme. The choice is kept in `localStorage`.
 - A list of all companies in `<noscript>`, for a browser with no JavaScript.
 
 ### Routes

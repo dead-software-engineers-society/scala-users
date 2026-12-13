@@ -23,7 +23,7 @@ object IndexHtmlSpec extends Properties {
       noscriptHeadings
     ),
     example("text and addresses from the data are escaped", escaped),
-    example("the theme script reads the stored theme and then the setting of the system", themeScript),
+    example("the theme script sets the stored theme, or else the theme of the system", themeScript),
   )
 
   private def count(text: String, part: String): Int = text.sliding(part.length).count(_ === part)
@@ -188,7 +188,14 @@ object IndexHtmlSpec extends Properties {
         Result
           .assert(IndexHtml.ThemeScript.contains(s"""localStorage.getItem("${Site.ThemeStorageKey}")"""))
           .log("storage key"),
-        Result.assert(IndexHtml.ThemeScript.contains("(prefers-color-scheme: dark)")).log("system setting"),
+        Result
+          .assert(IndexHtml.ThemeScript.contains("""var themes = ["system", "light", "dark"];"""))
+          .log("the stored values that the script accepts"),
+        Result
+          .assert(IndexHtml.ThemeScript.contains("""if (themes.indexOf(theme) < 0) { theme = "system"; }"""))
+          .log("the theme with no stored value or with a value that is not known"),
+        // The styles follow the setting of the system for `data-theme="system"`, so the script does not read it.
+        Result.assert(!IndexHtml.ThemeScript.contains("prefers-color-scheme")).log("system setting"),
         Result.assert(IndexHtml.ThemeScript.contains(s"""setAttribute("${Site.ThemeAttribute}"""")).log("attribute"),
         Result.assert(!IndexHtml.ThemeScript.contains("</")).log("the script must not close the script element"),
       )

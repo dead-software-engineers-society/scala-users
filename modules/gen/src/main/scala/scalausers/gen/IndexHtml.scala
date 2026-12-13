@@ -4,7 +4,7 @@ import scalausers.directory.{ContinentCount, CountryCount, Directory, Listing, Q
 import scalausers.html.HtmlText
 import scalausers.model.*
 import scalausers.router.Route
-import scalausers.site.Site
+import scalausers.site.{Site, Theme}
 import tyrian.*
 import tyrian.Html.*
 
@@ -22,16 +22,16 @@ object IndexHtml {
   val SocialCardUrl: String = Site.Url + "social-card.jpg"
 
   /** Sets the theme before the first paint, so that the page does not flash in the other theme: the stored
-    * choice of the visitor, or else the setting of the system. The web app reads the attribute when it starts.
+    * choice of the visitor, or else [[Theme.default]]. For `system`, the styles follow the setting of the system.
+    * The web app reads the attribute when it starts.
     */
   val ThemeScript: String =
     List(
       """(function () {""",
+      s"""  var themes = [${Theme.all.map(theme => "\"" + Theme.slug(theme) + "\"").mkString(", ")}];""",
       """  var theme = null;""",
       s"""  try { theme = window.localStorage.getItem("${Site.ThemeStorageKey}"); } catch (e) { theme = null; }""",
-      """  if (theme !== "light" && theme !== "dark") {""",
-      """    theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";""",
-      """  }""",
+      s"""  if (themes.indexOf(theme) < 0) { theme = "${Theme.slug(Theme.default)}"; }""",
       s"""  document.documentElement.setAttribute("${Site.ThemeAttribute}", theme);""",
       """})();""",
     ).mkString("\n")

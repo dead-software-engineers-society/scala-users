@@ -14,7 +14,7 @@ object Browser {
     IO(
       Option(dom.document.documentElement.getAttribute(Site.ThemeAttribute))
         .flatMap(Theme.fromSlug)
-        .getOrElse(Theme.Light)
+        .getOrElse(Theme.default)
     )
 
   def showTheme(theme: Theme): IO[Unit] =

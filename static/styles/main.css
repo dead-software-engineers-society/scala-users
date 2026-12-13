@@ -4,6 +4,7 @@
  * - Type: Instrument Sans for the interface, and Newsreader for the large headings only.
  * - Spacing: each value is a multiple of 4.
  * - The theme is the attribute `data-theme` of <html>, which the script in index.html sets before the first paint.
+ *   Its value is `light`, `dark` or `system`. For `system`, the media query `prefers-color-scheme` chooses the colors.
  */
 @import "@fontsource-variable/instrument-sans/index.css";
 @import "@fontsource-variable/newsreader/index.css";
@@ -47,9 +48,10 @@
   color-scheme: dark;
 }
 
-/* With no JavaScript, no script sets the theme, so the setting of the system chooses it. */
+/* The theme `system`, and the page with no JavaScript, where no script sets the theme, follow the setting of the system. */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
+  :root:not([data-theme]),
+  :root[data-theme="system"] {
     --bg: #161513;
     --card: #1c1a18;
     --raised: #262421;
@@ -258,20 +260,36 @@ h1:focus {
   text-underline-offset: 3px;
 }
 
-.icon-btn {
-  width: 40px;
-  height: 40px;
-  display: grid;
-  place-items: center;
+.theme-switch {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
   border: 1px solid var(--line-strong);
   border-radius: 10px;
   background: var(--card);
-  color: var(--text2);
-  cursor: pointer;
-  transition: color 140ms var(--ease);
 }
 
-.icon-btn:hover {
+.theme-btn {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text2);
+  cursor: pointer;
+  transition:
+    color 140ms var(--ease),
+    background-color 140ms var(--ease);
+}
+
+.theme-btn:hover {
+  color: var(--text);
+}
+
+.theme-btn[aria-pressed="true"] {
+  background: var(--raised);
   color: var(--text);
 }
 

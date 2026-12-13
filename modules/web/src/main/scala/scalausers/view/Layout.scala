@@ -42,19 +42,33 @@ object Layout {
   }
 
   def themeLabel(theme: Theme): String = theme match {
-    case Theme.Light => "Use the dark theme"
-    case Theme.Dark => "Use the light theme"
+    case Theme.Light => "Light theme"
+    case Theme.Dark => "Dark theme"
+    case Theme.System => "System theme"
   }
 
-  private def themeButton(theme: Theme): Html[Msg] = {
-    val icon = theme match {
-      case Theme.Light => Icons.moon(18)
-      case Theme.Dark => Icons.sun(18)
-    }
-    button(tpe := "button", cls := "icon-btn", attribute("aria-label", themeLabel(theme)), onClick(Msg.ThemeToggled))(
-      icon
-    )
+  private def themeIcon(theme: Theme): Html[Nothing] = theme match {
+    case Theme.Light => Icons.sun(18)
+    case Theme.Dark => Icons.moon(18)
+    case Theme.System => Icons.monitor(18)
   }
+
+  /** One button for each theme. `aria-pressed` tells a screen reader which theme is in use. */
+  private def themeButtons(current: Theme): Html[Msg] =
+    div(cls := "theme-switch", attribute("role", "group"), attribute("aria-label", "Theme"))(
+      Theme
+        .all
+        .map(theme =>
+          button(
+            tpe := "button",
+            cls := "theme-btn",
+            attribute("aria-label", themeLabel(theme)),
+            title := themeLabel(theme),
+            attribute("aria-pressed", (theme === current).toString),
+            onClick(Msg.ThemeChosen(theme)),
+          )(themeIcon(theme))
+        )
+    )
 
   private def header(model: Model): Html[Msg] =
     tag("header")(cls := "top")(
@@ -68,7 +82,7 @@ object Layout {
         ),
         div(cls := "top-right")(
           Ui.externalLink("gh", Site.AddCompanyUrl, List(text("Add a company on GitHub")), "a form for a new issue"),
-          themeButton(model.theme),
+          themeButtons(model.theme),
         ),
       )
     )
