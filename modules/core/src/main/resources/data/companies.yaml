@@ -11,6 +11,11 @@
 # - A company can have one entry for each country in which there is evidence of its Scala work.
 
 countries:
+  - code: "ar"
+    name: "Argentina"
+    continent: south-america
+    latitude: -34.0
+    longitude: -64.0
   - code: "at"
     name: "Austria"
     continent: europe
@@ -41,6 +46,11 @@ countries:
     continent: europe
     latitude: 46.8
     longitude: 8.2
+  - code: "cl"
+    name: "Chile"
+    continent: south-america
+    latitude: -33.5
+    longitude: -70.7
   - code: "cn"
     name: "China"
     continent: asia
@@ -141,6 +151,11 @@ countries:
     continent: europe
     latitude: 60.0
     longitude: 15.0
+  - code: "sg"
+    name: "Singapore"
+    continent: asia
+    latitude: 1.35
+    longitude: 103.8
   - code: "th"
     name: "Thailand"
     continent: asia
@@ -161,6 +176,11 @@ countries:
     continent: north-america
     latitude: 39.0
     longitude: -98.0
+  - code: "vn"
+    name: "Vietnam"
+    continent: asia
+    latitude: 16.0
+    longitude: 107.5
   - code: "za"
     name: "South Africa"
     continent: africa
@@ -168,6 +188,17 @@ countries:
     longitude: 24.0
 
 companies:
+
+  # Argentina
+  - name: "Despegar"
+    country: "ar"
+    city: "Buenos Aires"
+    use: "Backend services of its travel platform in Scala"
+    evidence:
+      url: "https://medium.com/blog-ingenier%C3%ADa-despegar/scala-un-camino-de-ida-hacia-la-cima-89a63a94f2d1"
+      type: engineering-blog
+      date: "2021-06"
+    status: old-evidence
 
   # Australia
   - name: "Redbubble"
@@ -198,6 +229,15 @@ companies:
       url: "https://www.dynatrace.com/news/blog/optimizing-spark-queries-with-filter-pushdown/"
       type: engineering-blog
       date: "2021-03"
+    status: old-evidence
+  - name: "openForce Information Technology"
+    country: "at"
+    city: "Vienna"
+    use: "Twitter sentiment analysis with Scala, Spark MLlib, Akka and Play"
+    evidence:
+      url: "https://github.com/openforce/spark-mllib-scala-play"
+      type: open-source
+      date: "2016-03"
     status: old-evidence
   - name: "Verbund"
     country: "at"
@@ -268,6 +308,17 @@ companies:
       type: engineering-blog
       date: "2015-02"
     status: old-evidence
+
+  # Chile
+  - name: "Huemul Solutions"
+    country: "cl"
+    city: "Santiago"
+    use: "Open-source data governance framework on Spark, Hive and HDFS"
+    evidence:
+      url: "https://github.com/HuemulSolutions"
+      type: open-source
+      date: "2025-12"
+    status: active
 
   # China
   - name: "Alibaba"
@@ -413,6 +464,15 @@ companies:
       type: open-source
       date: "2023-09"
     status: active
+  - name: "Contentsquare"
+    country: "fr"
+    city: "Paris"
+    use: "Internal Scala libraries, with migrations of breaking changes by Scalafix"
+    evidence:
+      url: "https://engineering.contentsquare.com/2022/how-to-manage-library-breaking-changes-with-scalafix/"
+      type: engineering-blog
+      date: "2022-09"
+    status: active
   - name: "Criteo"
     country: "fr"
     city: "Paris"
@@ -532,6 +592,15 @@ companies:
       type: adopter-list
       date: "2026-12"
     status: active
+  - name: "E.ON"
+    country: "de"
+    city: "Essen"
+    use: "Uses the Typelevel Cats library for Scala"
+    evidence:
+      url: "https://github.com/typelevel/cats/blob/main/ADOPTERS.md"
+      type: adopter-list
+      date: "2026-12"
+    status: active
   - name: "ImmobilienScout24"
     country: "de"
     city: "Berlin"
@@ -615,6 +684,15 @@ companies:
       type: talk
       date: "2014-05"
     status: old-evidence
+  - name: "Intellias"
+    country: "in"
+    city: "Pune"
+    use: "Backend services and Spark data pipelines for a map data platform"
+    evidence:
+      url: "https://career.intellias.com/vacancy/lead-scala-engineer-31275/"
+      type: job-ad
+      date: "2026-12"
+    status: active
   - name: "Swiggy"
     country: "in"
     city: "Bengaluru"
@@ -626,6 +704,15 @@ companies:
     status: active
 
   # Ireland
+  - name: "Workday"
+    country: "ie"
+    city: "Dublin"
+    use: "Scala engineering in Dublin, with talks at the Dublin Scala Meetup"
+    evidence:
+      url: "https://workday.github.io/scala/2015/10/28/julien-sirocchis-talk-at-workday-dublin"
+      type: engineering-blog
+      date: "2015-10"
+    status: old-evidence
   - name: "Zalando"
     country: "ie"
     city: "Dublin"
@@ -794,6 +881,24 @@ companies:
       type: engineering-blog
       date: "2024-05"
     status: active
+  - name: "Mercari"
+    country: "jp"
+    city: "Tokyo"
+    use: "Data platform of Merpay, with stream processing in Scala, Kafka and Flink"
+    evidence:
+      url: "https://engineering.mercari.com/blog/entry/20221018-mtf2022-day1-6/"
+      type: engineering-blog
+      date: "2022-10"
+    status: active
+  - name: "Nextbeat"
+    country: "jp"
+    city: "Tokyo"
+    use: "Scala is a main development language, next to SvelteKit and NestJS"
+    evidence:
+      url: "https://medium.com/nextbeat-engineering/%E3%81%93%E3%81%93%E3%81%8C%E5%A5%BD%E3%81%8D%E3%81%A0%E3%82%88-%E3%83%8D%E3%82%AF%E3%82%B9%E3%83%88%E3%83%93%E3%83%BC%E3%83%88%E9%96%8B%E7%99%BA%E7%B5%84%E7%B9%94-79ce8275bdc6"
+      type: engineering-blog
+      date: "2024-04"
+    status: active
   - name: "Nulab"
     country: "jp"
     city: "Fukuoka"
@@ -852,6 +957,24 @@ companies:
     status: active
 
   # Netherlands
+  - name: "Adevinta / Marktplaats"
+    country: "nl"
+    city: "Amsterdam"
+    use: "Data pipeline in Scala and ZIO that loads over 2 billion events a day into BigQuery"
+    evidence:
+      url: "https://adevinta.com/stories/articles/new-adevinta-marktplaats-meetup-with-scala-matters/"
+      type: engineering-blog
+      date: "2024-10"
+    status: active
+  - name: "Bol.com"
+    country: "nl"
+    city: "Utrecht"
+    use: "Used Scala for a long time, and now moves to Kotlin"
+    evidence:
+      url: "https://techlab.bol.com/en/blog/the-hyped-happening-and-happened-programming-languages-and-testing-frameworks-bol-com/"
+      type: engineering-blog
+      date: "2021-09"
+    status: old-evidence
   - name: "Cleverbase"
     country: "nl"
     city: "The Hague"
@@ -861,10 +984,28 @@ companies:
       type: open-source
       date: "2026-09"
     status: active
+  - name: "Codestar"
+    country: "nl"
+    city: "Nieuwegein"
+    use: "OCR with Apache Tika and Tesseract in Scala on the JVM"
+    evidence:
+      url: "https://medium.com/codestar-blog/tika-tika-getting-started-doing-ocr-with-apache-tika-andtesseract-from-the-jvm-f5d2bfe9b397"
+      type: engineering-blog
+      date: "2020-04"
+    status: old-evidence
   - name: "DHL Parcel The Netherlands"
     country: "nl"
     city: "Utrecht"
     use: "Parcel logistics systems with ZIO"
+    evidence:
+      url: "https://zio.dev/adopters"
+      type: adopter-list
+      date: "2026-12"
+    status: active
+  - name: "dé VakantieDiscounter"
+    country: "nl"
+    city: "Amsterdam"
+    use: "Uses ZIO for its Scala backend"
     evidence:
       url: "https://zio.dev/adopters"
       type: adopter-list
@@ -915,6 +1056,24 @@ companies:
       type: adopter-list
       date: "2026-12"
     status: active
+  - name: "XITE"
+    country: "nl"
+    city: "Amsterdam"
+    use: "Uses the Typelevel Cats library in its Scala backend services"
+    evidence:
+      url: "https://github.com/typelevel/cats/blob/main/ADOPTERS.md"
+      type: adopter-list
+      date: "2026-12"
+    status: active
+  - name: "Zivver"
+    country: "nl"
+    city: "Amsterdam"
+    use: "Hires Scala software engineers for its secure communications platform"
+    evidence:
+      url: "https://medium.com/@zivver/from-interns-to-full-time-how-2-engineers-launched-their-careers-at-zivver-f64f8b35d404"
+      type: engineering-blog
+      date: "2024-11"
+    status: active
 
   # Norway
   - name: "Cognite"
@@ -925,6 +1084,15 @@ companies:
       url: "https://github.com/cognitedata/cognite-sdk-scala"
       type: open-source
       date: "2026-12"
+    status: active
+  - name: "FINN.no"
+    country: "no"
+    city: "Oslo"
+    use: "Backend applications of the Personal Finance team, in functional-style Scala"
+    evidence:
+      url: "https://medium.com/finn-no/freedom-of-technology-choice-5f834e00e5bf"
+      type: engineering-blog
+      date: "2022-01"
     status: active
   - name: "Signicat"
     country: "no"
@@ -937,6 +1105,15 @@ companies:
     status: active
 
   # Poland
+  - name: "Allegro"
+    country: "pl"
+    city: "Poznań"
+    use: "Some microservices, and most of its Apache Spark jobs"
+    evidence:
+      url: "https://blog.allegro.tech/2024/04/ten-years-microservices.html"
+      type: engineering-blog
+      date: "2024-04"
+    status: active
   - name: "AVSystem"
     country: "pl"
     city: "Kraków"
@@ -1028,6 +1205,26 @@ companies:
       url: "https://github.com/feedzai/cosy-test"
       type: open-source
       date: "2026-08"
+    status: active
+
+  # Singapore
+  - name: "DBS Bank"
+    country: "sg"
+    city: "Singapore"
+    use: "Scala and Spark jobs for the data of its risk platform"
+    evidence:
+      url: "https://dbs.wd3.myworkdayjobs.com/DBS_Careers/job/Singapore---East/Assoc--Application-Developer--Middle-Office-Technology---Risk-Platform--Group-Technology_WD89894"
+      type: job-ad
+      date: "2026-11"
+    status: active
+  - name: "Grab"
+    country: "sg"
+    city: "Singapore"
+    use: "Flink streaming applications in a shared Flink Scala repository"
+    evidence:
+      url: "https://engineering.grab.com/safer-flink-deployments"
+      type: engineering-blog
+      date: "2023-05"
     status: active
 
   # South Africa
@@ -1156,6 +1353,15 @@ companies:
     status: active
 
   # Switzerland
+  - name: "Bestmile"
+    country: "ch"
+    city: "Lausanne"
+    use: "Distributed mobility optimization system in Scala with Akka cluster and Kafka"
+    evidence:
+      url: "https://medium.com/bestmile/building-a-transportation-cloud-with-microservices-bad4daddd1f4"
+      type: engineering-blog
+      date: "2021-03"
+    status: old-evidence
   - name: "CERN"
     country: "ch"
     city: "Geneva"
@@ -1216,6 +1422,15 @@ companies:
     status: active
 
   # Ukraine
+  - name: "N-iX"
+    country: "ua"
+    city: "Lviv"
+    use: "Big data projects for clients with Scala, Spark, Kafka and AWS"
+    evidence:
+      url: "https://careers.n-ix.com/big-data-engineers-projects-n-ix/"
+      type: careers-page
+      date: "2020-04"
+    status: old-evidence
   - name: "Tranzzo"
     country: "ua"
     city: "Kyiv"
@@ -1235,6 +1450,15 @@ companies:
       url: "https://github.com/bbc/grid"
       type: open-source
       date: "2026-12"
+    status: active
+  - name: "ClearScore"
+    country: "gb"
+    city: "London"
+    use: "Scala is the main language of the backend services of its credit score platform"
+    evidence:
+      url: "https://medium.com/clearscore/clearscore-technology-radar-2026-53ff556116e5"
+      type: engineering-blog
+      date: "2026-03"
     status: active
   - name: "HelloSoda"
     country: "gb"
@@ -1490,6 +1714,15 @@ companies:
       type: engineering-blog
       date: "2018-05"
     status: old-evidence
+  - name: "Optum"
+    country: "us"
+    city: "Fort Washington, PA"
+    use: "ETL pipelines and big data infrastructure with Spark on Azure"
+    evidence:
+      url: "https://careers.unitedhealthgroup.com/job/fort-washington/senior-software-engineer/34088/100409173968"
+      type: job-ad
+      date: "2026-12"
+    status: active
   - name: "Stripe"
     country: "us"
     city: "South San Francisco, CA"
@@ -1544,3 +1777,23 @@ companies:
       type: engineering-blog
       date: "2024-02"
     status: active
+
+  # Vietnam
+  - name: "Anduin Transactions"
+    country: "vn"
+    city: "Ho Chi Minh City"
+    use: "Product development with Scala on the backend and Scala.js on the frontend"
+    evidence:
+      url: "https://anduintransact.com/careers#job-251681"
+      type: job-ad
+      date: "2026"
+    status: active
+  - name: "FLINTERS VIETNAM"
+    country: "vn"
+    city: "Hanoi"
+    use: "Scala projects built with sbt, such as a data collection project"
+    evidence:
+      url: "https://labs.flinters.vn/none/2-tip-tang-nang-suat-cot-trong-sbt-project/"
+      type: engineering-blog
+      date: "2021-12"
+    status: old-evidence
