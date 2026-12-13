@@ -50,7 +50,7 @@ object ThemeSpec extends Properties {
     Result.all(
       List(
         Site.IssueFormFile ==== "add-company.yml",
-        Site.AddCompanyUrl ==== "https://github.com/kevin-lee/scala-users/issues/new?template=add-company.yml",
+        Site.AddCompanyUrl ==== "https://github.com/dead-software-engineers-society/scala-users/issues/new?template=add-company.yml",
       )
     )
 

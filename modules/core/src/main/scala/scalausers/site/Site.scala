@@ -9,7 +9,7 @@ object Site {
 
   val Url: String = "https://scala-users.dses.io/"
 
-  val RepositoryUrl: String = "https://github.com/kevin-lee/scala-users"
+  val RepositoryUrl: String = "https://github.com/dead-software-engineers-society/scala-users"
 
   /** The data file in the repository, for the link on the page that shows when the data did not load. */
   val DataFileUrl: String = s"$RepositoryUrl/blob/main/modules/core/src/main/resources/data/companies.yaml"

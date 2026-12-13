@@ -7,7 +7,7 @@ object ProjectInfo {
 
     private val gitHubRepo = findRepoOrgAndName
 
-    val GitHubUsername: String = gitHubRepo.fold("kevin-lee")(_.orgToString)
+    val GitHubUsername: String = gitHubRepo.fold("dead-software-engineers-society")(_.orgToString)
     val RepoName: String       = gitHubRepo.fold("scala-users")(_.nameToString)
 
     val ProjectScalaVersion = "3.10.1"

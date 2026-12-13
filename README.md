@@ -34,7 +34,7 @@ Each view and each country has its own address, so a link opens it directly.
 
 ## Add or change a company
 
-To ask for a new company without a change to the data, [open an issue with the form "Add a company"](https://github.com/kevin-lee/scala-users/issues/new?template=add-company.yml). The link "Add a company on GitHub" on the site opens the same form, which is [`.github/ISSUE_TEMPLATE/add-company.yml`](.github/ISSUE_TEMPLATE/add-company.yml). The form adds the label `add scala user` to the new issue. Its list of evidence types must have the same kinds as `EvidenceType`, and a test checks that.
+To ask for a new company without a change to the data, [open an issue with the form "Add a company"](https://github.com/dead-software-engineers-society/scala-users/issues/new?template=add-company.yml). The link "Add a company on GitHub" on the site opens the same form, which is [`.github/ISSUE_TEMPLATE/add-company.yml`](.github/ISSUE_TEMPLATE/add-company.yml). The form adds the label `add scala user` to the new issue. Its list of evidence types must have the same kinds as `EvidenceType`, and a test checks that.
 
 To add or change a company yourself, change the data. All data is in one file: [`modules/core/src/main/resources/data/companies.yaml`](modules/core/src/main/resources/data/companies.yaml).
 
