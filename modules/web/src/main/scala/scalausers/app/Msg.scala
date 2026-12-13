@@ -25,7 +25,9 @@ enum Msg {
 
   /** The theme that the script in `index.html` set before the app started. */
   case ThemeLoaded(theme: Theme)
-  case ThemeToggled
+
+  /** A click on one of the theme buttons in the header. */
+  case ThemeChosen(theme: Theme)
 
   /** The visitor used the "Skip to the content" button. */
   case SkippedToContent

@@ -22,7 +22,7 @@ object Main extends TyrianIOApp[Msg, Model] {
 
   def init(flags: Map[String, String]): (Model, Cmd[IO, Msg]) =
     (
-      Model.initial(Page.fromHref(dom.window.location.hash), Theme.Light),
+      Model.initial(Page.fromHref(dom.window.location.hash), Theme.default),
       Cmd.Batch[IO, Msg](
         Cmd.Run(Browser.currentTheme)(Msg.ThemeLoaded.apply),
         Cmd.Run(CatalogRepository.load)(Msg.DataLoaded.apply),

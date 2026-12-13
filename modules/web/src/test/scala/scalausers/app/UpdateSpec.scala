@@ -20,7 +20,7 @@ object UpdateSpec extends Properties {
     property("data that did not load gives the failed state with the reason", dataFailed),
     property("the search text and the filters change only the query", queryChanges),
     property("FiltersCleared removes the search text and the filters", filtersCleared),
-    property("ThemeToggled changes the theme, shows it and stores it", themeToggled),
+    property("ThemeChosen sets the chosen theme, shows it and stores it", themeChosen),
     property("ThemeLoaded sets the theme and does nothing else", themeLoaded),
     property("a link to another site opens that address", followExternal),
     property("the skip button moves the focus to the heading", skipped),
@@ -102,15 +102,13 @@ object UpdateSpec extends Properties {
       model <- WebGens.genModel.log("model")
     } yield Update.next(model, Msg.FiltersCleared) ==== ((model.copy(query = Query.empty), Nil))
 
-  def themeToggled: Property =
+  def themeChosen: Property =
     for {
       model <- WebGens.genModel.log("model")
-    } yield {
-      val other = Theme.other(model.theme)
-      Update.next(model, Msg.ThemeToggled) ==== (
-        (model.copy(theme = other), List(Effect.ShowTheme(other), Effect.StoreTheme(other)))
-      )
-    }
+      theme <- WebGens.genTheme.log("theme")
+    } yield Update.next(model, Msg.ThemeChosen(theme)) ==== (
+      (model.copy(theme = theme), List(Effect.ShowTheme(theme), Effect.StoreTheme(theme)))
+    )
 
   def themeLoaded: Property =
     for {

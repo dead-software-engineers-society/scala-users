@@ -1,6 +1,5 @@
 package scalausers.site
 
-import cats.syntax.all.*
 import hedgehog.*
 import hedgehog.runner.*
 import scalausers.model.CountryCode
@@ -8,9 +7,9 @@ import scalausers.model.CountryCode
 object ThemeSpec extends Properties {
 
   override def tests: List[Test] = List(
-    example("the 2 themes have the values light and dark", slugs),
+    example("the 3 themes, with the system theme first, have the values system, light and dark", slugs),
     property("fromSlug(slug(theme)) gives the theme back", roundTrip),
-    property("other gives the other theme, and two times gives the same theme", other),
+    example("a first visit, with no stored choice, uses the theme of the system", default),
     example("the description has the numbers of companies and countries", description),
     example("the flag of a country is a file in the flags folder", flagPath),
     example("the link to ask for a new company opens a new issue with the form", addCompanyUrl),
@@ -21,7 +20,8 @@ object ThemeSpec extends Properties {
   def slugs: Result =
     Result.all(
       List(
-        Theme.all.map(Theme.slug) ==== List("light", "dark"),
+        Theme.all ==== List(Theme.System, Theme.Light, Theme.Dark),
+        Theme.all.map(Theme.slug) ==== List("system", "light", "dark"),
         Theme.fromSlug("blue") ==== None,
         Theme.fromSlug("") ==== None,
       )
@@ -32,15 +32,7 @@ object ThemeSpec extends Properties {
       theme <- genTheme.log("theme")
     } yield Theme.fromSlug(Theme.slug(theme)) ==== Some(theme)
 
-  def other: Property =
-    for {
-      theme <- genTheme.log("theme")
-    } yield Result.all(
-      List(
-        Result.assert(Theme.other(theme) =!= theme),
-        Theme.other(Theme.other(theme)) ==== theme,
-      )
-    )
+  def default: Result = Theme.default ==== Theme.System
 
   def description: Result =
     Site.description(147, 31) ==== "147 companies in 31 countries that are known to use Scala. " +

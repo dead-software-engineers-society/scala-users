@@ -16,7 +16,10 @@ object LayoutSpec extends Properties {
     property("each page has the root of the app, one main element and one h1 that can get the focus", shell),
     property("the header has the name of the site as a link to all companies, and the 3 views", header),
     example("the link of the view that shows has aria-current", currentView),
-    property("the theme button says what it does, and a click changes the theme", themeButton),
+    property(
+      "the theme group has a button for each theme, only the current one is pressed, and a click chooses its theme",
+      themeButtons
+    ),
     property("the first element is the skip button, and a click moves the focus to the content", skipButton),
     property("each link to another site opens in a new tab, says so, and has rel noopener noreferrer", externalLinks),
     property("each link with no target is a link of the site", internalLinks),
@@ -83,20 +86,27 @@ object LayoutSpec extends Properties {
     )
   }
 
-  def themeButton: Property =
+  def themeButtons: Property =
     for {
       model <- WebGens.genModel.log("model")
     } yield {
-      val buttons = Rendered.named(model, "button").filter(Rendered.hasClass(_, "icon-btn"))
-      val label   = model.theme match {
-        case Theme.Light => "Use the dark theme"
-        case Theme.Dark => "Use the light theme"
-      }
+      val groups  = Rendered.all(model).filter(Rendered.hasClass(_, "theme-switch"))
+      val buttons = groups.flatMap(Rendered.elements).filter(_.name === "button")
       Result.all(
         List(
-          buttons.map(Rendered.attribute(_, "aria-label")) ==== List(Some(label)),
-          buttons.map(Rendered.attribute(_, "type")) ==== List(Some("button")),
-          buttons.map(Rendered.click) ==== List(Some(Msg.ThemeToggled)),
+          groups.map(Rendered.attribute(_, "role")) ==== List(Some("group")),
+          groups.map(Rendered.attribute(_, "aria-label")) ==== List(Some("Theme")),
+          buttons.map(Rendered.attribute(_, "aria-label")) ==== List(
+            Some("System theme"),
+            Some("Light theme"),
+            Some("Dark theme"),
+          ),
+          buttons.map(Rendered.attribute(_, "title")) ==== buttons.map(Rendered.attribute(_, "aria-label")),
+          buttons.map(Rendered.attribute(_, "type")) ==== List.fill(3)(Some("button")),
+          buttons.map(Rendered.attribute(_, "aria-pressed")) ==== Theme
+            .all
+            .map(theme => Some((theme === model.theme).toString)),
+          buttons.map(Rendered.click) ==== Theme.all.map(theme => Some(Msg.ThemeChosen(theme))),
         )
       )
     }

@@ -86,8 +86,7 @@ object Update {
     case Msg.ThemeLoaded(theme) =>
       (model.copy(theme = theme), Nil)
 
-    case Msg.ThemeToggled =>
-      val theme = Theme.other(model.theme)
+    case Msg.ThemeChosen(theme) =>
       (model.copy(theme = theme), List(Effect.ShowTheme(theme), Effect.StoreTheme(theme)))
 
     case Msg.SkippedToContent =>
