@@ -6,7 +6,7 @@ import cats.syntax.all.*
 import scalausers.app.{Model, Msg, Page}
 import scalausers.model.Status
 import scalausers.router.Route
-import scalausers.site.{Site, Theme}
+import scalausers.site.{Site, TechStack, Theme}
 import tyrian.*
 import tyrian.Html.*
 
@@ -77,6 +77,10 @@ object Layout {
           img(src := "logo.png", alt := "", attribute("width", "32"), attribute("height", "32")),
           span(text(Site.Title)),
         ),
+        button(tpe := "button", cls := "built-with", onClick(Msg.BuiltWithChosen))(
+          span(cls := "built-with-mark", attribute("aria-hidden", "true"))(),
+          text(TechStack.Badge),
+        ),
         nav(cls := "views", attribute("aria-label", "Views"))(
           List(View.AllCompanies, View.Continents, View.Countries).map(viewLink(model.page))
         ),
@@ -85,6 +89,29 @@ object Layout {
           themeButtons(model.theme),
         ),
       )
+    )
+
+  /** The tech stack of the site. The badge in the header moves the focus to its heading. */
+  private val builtWith: Html[Msg] =
+    section(id := Ids.BuiltWith, cls := "stack", attribute("aria-labelledby", Ids.BuiltWithTitle))(
+      h2(id := Ids.BuiltWithTitle, attribute("tabindex", "-1"))(
+        span(cls := "built-with-mark", attribute("aria-hidden", "true"))(),
+        text(TechStack.Heading),
+      ),
+      div(cls := "stack-groups")(
+        TechStack
+          .groups
+          .map(group =>
+            div(
+              h3(text(TechStack.label(group))),
+              ul(
+                TechStack
+                  .tools(group)
+                  .map(tool => li(Ui.externalLink("stack-link", tool.url, List(text(tool.name)), "the project site")))
+              ),
+            )
+          )
+      ),
     )
 
   private val footer: Html[Msg] =
@@ -99,8 +126,9 @@ object Layout {
         ),
         p(
           Ui.externalLink("foot-link", Site.RepositoryUrl, List(text(s"${Site.Title} on GitHub")), "the repository"),
-          text(". The site is written in Scala 3 with Tyrian."),
+          text("."),
         ),
+        builtWith,
       )
     )
 

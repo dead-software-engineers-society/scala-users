@@ -8,7 +8,7 @@ import scalausers.app.{Arrival, DataState, LoadError, Model, Msg, Page}
 import scalausers.directory.Query
 import scalausers.model.Continent
 import scalausers.router.Route
-import scalausers.site.{Site, Theme}
+import scalausers.site.{Site, TechStack, Theme}
 
 object LayoutSpec extends Properties {
 
@@ -25,6 +25,14 @@ object LayoutSpec extends Properties {
     property("each link with no target is a link of the site", internalLinks),
     property("each image has an alt attribute", images),
     property("the footer explains the 2 statuses and links the repository", footer),
+    property(
+      "the header has the Built with Scala 3 badge after the name of the site, and a click shows the stack",
+      badge
+    ),
+    property(
+      "the Built with Scala section of the footer has a heading, a heading for each group and a link for each tool",
+      builtWith
+    ),
     property("the header link to add a company opens the issue form on GitHub", addCompanyLink),
     example("while the data loads, the page says so", loading),
     example("when the data did not load, the page shows the reason as an alert", failed),
@@ -190,7 +198,52 @@ object LayoutSpec extends Properties {
         List(
           Result.assert(text.contains("Active: the evidence is from 2022 or later.")).log(text),
           Result.assert(text.contains("Old evidence: the newest evidence is older than 2022.")).log(text),
-          links.map(Rendered.attribute(_, "href")) ==== List(Some(Site.RepositoryUrl)),
+          links.map(Rendered.attribute(_, "href")).headOption ==== Some(Some(Site.RepositoryUrl)),
+        )
+      )
+    }
+
+  def badge: Property =
+    for {
+      model <- WebGens.genModel.log("model")
+    } yield {
+      val inHeader = Rendered.named(model, "header").flatMap(Rendered.elements)
+      val badges   = inHeader.filter(Rendered.hasClass(_, "built-with"))
+      val brand    = inHeader.indexWhere(Rendered.hasClass(_, "brand"))
+      val position = inHeader.indexWhere(Rendered.hasClass(_, "built-with"))
+      Result.all(
+        List(
+          badges.map(_.name) ==== List("button"),
+          badges.map(Rendered.attribute(_, "type")) ==== List(Some("button")),
+          badges.map(Rendered.textOf) ==== List(TechStack.Badge),
+          badges.map(Rendered.click) ==== List(Some(Msg.BuiltWithChosen)),
+          Result.assert(brand >= 0 && position > brand).log(s"brand at $brand, badge at $position"),
+          Rendered.all(model).count(Rendered.hasClass(_, "built-with")) ==== 1,
+        )
+      )
+    }
+
+  def builtWith: Property =
+    for {
+      model <- WebGens.genModel.log("model")
+    } yield {
+      val inFooter = Rendered.named(model, "footer").flatMap(Rendered.elements)
+      val sections =
+        inFooter.filter(tag => tag.name === "section" && Rendered.attribute(tag, "id").contains(Ids.BuiltWith))
+      val inside   = sections.flatMap(Rendered.elements)
+      val titles   = inside.filter(_.name === "h2")
+      val links    = inside.filter(_.name === "a")
+      val tools    = TechStack.groups.flatMap(TechStack.tools)
+      Result.all(
+        List(
+          sections.length ==== 1,
+          sections.map(Rendered.attribute(_, "aria-labelledby")) ==== List(Some(Ids.BuiltWithTitle)),
+          titles.map(Rendered.textOf) ==== List(TechStack.Heading),
+          titles.map(Rendered.attribute(_, "id")) ==== List(Some(Ids.BuiltWithTitle)),
+          titles.map(Rendered.attribute(_, "tabindex")) ==== List(Some("-1")),
+          inside.filter(_.name === "h3").map(Rendered.textOf) ==== TechStack.groups.map(TechStack.label),
+          links.map(Rendered.attribute(_, "href")) ==== tools.map(tool => Some(tool.url)),
+          links.map(Rendered.textOf) ==== tools.map(tool => s"${tool.name} (the project site, opens in a new tab)"),
         )
       )
     }
@@ -202,7 +255,8 @@ object LayoutSpec extends Properties {
       List(
         status.map(Rendered.textOf) ==== List("Loading the companies"),
         Rendered.named(model, "h1").map(Rendered.textOf) ==== List(Site.Title),
-        Rendered.named(model, "li").length ==== 0,
+        // The footer has a list of the tech stack. The companies are in `main`.
+        Rendered.named(model, "main").flatMap(Rendered.elements).count(_.name === "li") ==== 0,
       )
     )
   }

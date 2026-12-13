@@ -69,6 +69,10 @@ object PageViewSpec extends Properties {
 
   private def h1(model: Model): List[String] = Rendered.named(model, "h1").map(Rendered.textOf)
 
+  /** The `h2` headings in `main`, without the heading of the "Built with Scala" section of the footer. */
+  private def contentH2(model: Model): List[String] =
+    Rendered.named(model, "main").flatMap(Rendered.elements).filter(_.name === "h2").map(Rendered.textOf)
+
   private def countText(model: Model): List[String] =
     Rendered.all(model).filter(Rendered.hasClass(_, "count")).map(Rendered.textOf)
 
@@ -87,7 +91,7 @@ object PageViewSpec extends Properties {
         h1(all) ==== List("Who uses Scala, and where"),
         Result.assert(text.contains(Site.description(4, 3))).log(text),
         Rendered.named(all, "figure").length ==== 1,
-        Rendered.named(all, "h2").map(Rendered.textOf) ==== List("Index of places", "Companies"),
+        contentH2(all) ==== List("Index of places", "Companies"),
         countText(all) ==== List("4 companies"),
         hrefs(Rendered.all(all).filter(Rendered.hasClass(_, "more"))) ==== List("#/countries"),
       )
@@ -514,7 +518,7 @@ object PageViewSpec extends Properties {
       List(
         heroClasses(model) ==== List(Some("hero searching")),
         Rendered.all(model).filter(Rendered.hasClass(_, "index")).length ==== 0,
-        Rendered.named(model, "h2").map(Rendered.textOf) ==== List("Companies"),
+        contentH2(model) ==== List("Companies"),
         searchCount(model) ==== List("1 of 4 companies"),
         cardNames(model) ==== List("Delta"),
         // The search box and the map stay.
@@ -539,7 +543,7 @@ object PageViewSpec extends Properties {
         List(
           heroClasses(model) ==== List(Some("hero")),
           Rendered.all(model).filter(Rendered.hasClass(_, "index")).length ==== 1,
-          Rendered.named(model, "h2").map(Rendered.textOf) ==== List("Index of places", "Companies"),
+          contentH2(model) ==== List("Index of places", "Companies"),
           searchCount(model) ==== Nil,
         )
       }

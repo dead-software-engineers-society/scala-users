@@ -12,4 +12,9 @@ object Ids {
   val PageTitle: String = "page-title"
 
   val Search: String = "search"
+
+  /** The "Built with Scala" section of the footer, and its heading, which gets the focus after a click on the badge. */
+  val BuiltWith: String = "built-with"
+
+  val BuiltWithTitle: String = "built-with-title"
 }

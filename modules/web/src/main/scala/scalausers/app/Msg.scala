@@ -31,4 +31,7 @@ enum Msg {
 
   /** The visitor used the "Skip to the content" button. */
   case SkippedToContent
+
+  /** A click on the "Built with Scala 3" badge in the header. */
+  case BuiltWithChosen
 }
