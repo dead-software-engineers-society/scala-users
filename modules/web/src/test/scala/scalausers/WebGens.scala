@@ -86,6 +86,7 @@ object WebGens {
         work(use, url, kind, date).some,
       ),
       Nil,
+      none[EvidenceDate],
     )
 
   def work(use: String, url: String, kind: EvidenceType, date: EvidenceDate): ScalaWork =
@@ -93,6 +94,7 @@ object WebGens {
       Company.ScalaUse.unsafeFrom(NonBlankString.unsafeFrom(use)),
       Evidence(HttpsUrl.unsafeFrom(Uri.unsafeFrom(url)), kind, date),
       Status.ofDate(date),
+      none[Company.City],
     )
 
   val au: Country.Code = Country.Code("au")

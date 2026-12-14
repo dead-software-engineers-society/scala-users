@@ -45,10 +45,10 @@ object DirectorySpec extends Properties {
   private def key(entry: CompanyLocation): (String, String) =
     (entry.company.name.value.value, entry.location.country.value)
 
-  /** True when the Scala work that the card of the entry shows has the status and the kind. */
+  /** True when the card of the entry shows the status, and its Scala work has the kind. */
   private def workMatches(entry: CompanyLocation, status: Option[Status], kind: Option[EvidenceType]): Boolean =
-    entry.work.exists {
-      case (_, work) => status.forall(_ === work.status) && kind.forall(_ === work.evidence.kind)
+    status.forall(entry.status.contains) && entry.work.exists {
+      case (_, work) => kind.forall(_ === work.evidence.kind)
     }
 
   private def continentOf(catalog: Catalog, code: Country.Code): Option[String] =
@@ -333,6 +333,7 @@ object DirectorySpec extends Properties {
         EvidenceDate.OfYearMonth(EvidenceDate.Year(2024), EvidenceDate.Month(Month(1))),
       ),
       Status.Active,
+      none[Company.City],
     )
 
   private def company(name: String, code: String, offices: List[Location.Office]): Company =
@@ -340,6 +341,7 @@ object DirectorySpec extends Properties {
       Company.Name.unsafeFrom(NonBlankString.unsafeFrom(name)),
       Location.Headquarters(Country.Code.unsafeFrom(code), Company.City(NonBlankString("City")), talk2024.some),
       offices,
+      none[EvidenceDate],
     )
 
   private def country(code: String, name: String, continent: Continent): Country =

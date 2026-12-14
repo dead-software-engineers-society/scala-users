@@ -56,7 +56,8 @@ object IndexHtml {
     catalog.country(code).fold(code.render)(_.name.render)
 
   /** A company in one of its locations, as on its card: the place, the country of the headquarters for an office,
-    * and the Scala work with the country of the work when it is in another country.
+    * the Scala work with the country of the work when it is in another country or the city of the team when it is in
+    * another city, and the status that the card shows.
     */
   private def company(catalog: Catalog)(entry: CompanyLocation): Html[Nothing] = {
     val location     = entry.location
@@ -66,12 +67,15 @@ object IndexHtml {
       else s" Headquarters: ${countryName(catalog, entry.company.headquarters.country)}."
     val work         = entry.work.toList.flatMap {
       case (code, found) =>
-        val from     = if (code === location.country) "" else s"Scala work in ${countryName(catalog, code)}: "
+        val team     = found.city.fold("")(city => s"${city.render}, ")
+        val from     =
+          if (code =!= location.country) s"Scala work in $team${countryName(catalog, code)}: "
+          else found.city.fold("")(city => s"Scala team in ${city.render}: ")
         val evidence = s"${EvidenceType.label(found.evidence.kind)}, ${EvidenceDate.label(found.evidence.date)}"
         List(
           escaped(s" $from${found.use.render}. Evidence: "),
           a(href := HtmlText.escape(found.evidence.url.render), rel := "noopener")(escaped(evidence)),
-          escaped(s". Status: ${Status.label(found.status)}."),
+          escaped(s". Status: ${Status.label(entry.status.getOrElse(found.status))}."),
         )
     }
     li(List(strong(escaped(entry.company.name.render)), escaped(s", $place.$headquarters")) ++ work)

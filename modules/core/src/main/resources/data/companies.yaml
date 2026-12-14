@@ -13,6 +13,10 @@
 # - `evidence.type`: engineering-blog, open-source, job-ad, careers-page, talk, case-study or adopter-list.
 # - `evidence.date`: the month of the evidence (yyyy-MM), or the year (yyyy).
 # - `status`: active (evidence from 2022 or later) or old-evidence (the newest evidence is older than 2022).
+# - `team-city`: optional, with the Scala work. The city where the Scala team works, when it is not the city of the
+#   location.
+# - `closed`: optional. The month (yyyy-MM) or the year (yyyy) when the company stopped to exist. The site then shows
+#   the status "Closed" for the company.
 
 countries:
   - code: "ae"
@@ -160,6 +164,11 @@ countries:
     continent: europe
     latitude: 62.0
     longitude: 26.0
+  - code: "fk"
+    name: "Falkland Islands"
+    continent: south-america
+    latitude: -51.8
+    longitude: -59.5
   - code: "fr"
     name: "France"
     continent: europe
@@ -310,6 +319,11 @@ countries:
     continent: europe
     latitude: 35.9
     longitude: 14.4
+  - code: "mu"
+    name: "Mauritius"
+    continent: africa
+    latitude: -20.3
+    longitude: 57.6
   - code: "mx"
     name: "Mexico"
     continent: north-america
@@ -762,6 +776,7 @@ companies:
         type: engineering-blog
         date: "2021-03"
       status: old-evidence
+    closed: "2023-11"
   - name: "Bol.com"
     headquarters:
       country: "nl"
@@ -811,6 +826,7 @@ companies:
         type: job-ad
         date: "2026-12"
       status: active
+      team-city: "New York, NY"
     offices:
       - country: "ca"
       - country: "gb"
@@ -826,6 +842,7 @@ companies:
         type: open-source
         date: "2026-05"
       status: active
+      team-city: "Geneva"
     offices:
       - country: "fr"
   - name: "Chatwork"
@@ -838,6 +855,7 @@ companies:
         type: engineering-blog
         date: "2017-12"
       status: old-evidence
+      team-city: "Osaka"
   - name: "ClearScore"
     headquarters:
       country: "gb"
@@ -1003,6 +1021,7 @@ companies:
         type: open-source
         date: "2026-12"
       status: active
+      team-city: "Tel Aviv"
     offices:
       - country: "de"
       - country: "gb"
@@ -1570,6 +1589,7 @@ companies:
         type: open-source
         date: "2017-11"
       status: old-evidence
+    closed: "2021"
   - name: "HMRC"
     headquarters:
       country: "gb"
@@ -1629,6 +1649,7 @@ companies:
         type: talk
         date: "2016-05"
       status: old-evidence
+      team-city: "New York, NY"
   - name: "ImmobilienScout24"
     headquarters:
       country: "de"
@@ -1645,6 +1666,7 @@ companies:
     headquarters:
       country: "us"
       city: "Seattle"
+    closed: "2019"
     offices:
       - country: "in"
         city: "Chennai"
@@ -1782,6 +1804,7 @@ companies:
         type: open-source
         date: "2023-06"
       status: active
+      team-city: "Seongnam"
   - name: "Kaluza"
     headquarters:
       country: "gb"
@@ -2178,6 +2201,7 @@ companies:
         type: job-ad
         date: "2026-12"
       status: active
+      team-city: "Fort Washington, PA"
     offices:
       - country: "br"
       - country: "gb"
@@ -2228,6 +2252,7 @@ companies:
         type: adopter-list
         date: "2026-12"
       status: active
+      team-city: "London / Bristol"
   - name: "Packlink"
     headquarters:
       country: "es"
@@ -2377,6 +2402,7 @@ companies:
         type: adopter-list
         date: "2026-12"
       status: active
+    closed: "2023-09"
   - name: "Risk Ident"
     headquarters:
       country: "de"
@@ -2608,6 +2634,7 @@ companies:
       - country: "co"
       - country: "de"
       - country: "eg"
+      - country: "fk"
       - country: "fr"
       - country: "hk"
       - country: "id"
@@ -2624,6 +2651,7 @@ companies:
       - country: "ma"
       - country: "mm"
       - country: "mo"
+      - country: "mu"
       - country: "my"
       - country: "ng"
       - country: "np"
@@ -3063,6 +3091,7 @@ companies:
         type: open-source
         date: "2026-08"
       status: active
+      team-city: "San Francisco, CA"
   - name: "Xebia Functional (47 Degrees)"
     headquarters:
       country: "us"

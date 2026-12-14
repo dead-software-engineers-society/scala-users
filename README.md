@@ -34,6 +34,7 @@ Each view and each country has its own address, so a link opens it directly.
 
 - `active`: the evidence is from 2022 or later.
 - `old-evidence`: the newest evidence is older than 2022.
+- Closed: the company does not exist any more. The data gives it with the company field `closed`, not with `status`, and the site shows it for each location of the company.
 
 ## Add or change a company
 
@@ -72,6 +73,8 @@ To add or change a company yourself, change the data. All data is in one file: [
 
    To add an office of a listed company, add it to `offices` of that company.
 
+   With the Scala work, `team-city` names the city where the Scala team works, when it is not the city of the location. For a company that does not exist any more, add `closed` with the month (`yyyy-MM`) or the year (`yyyy`) when it stopped to exist.
+
 2. If the country is not in `countries` yet, add it there with its ISO 3166-1 alpha-2 code in lower case, its name, its continent, and the latitude and longitude of a point in the country for the map marker. Keep the countries in the order of their codes.
 3. Run `sbt test`. The tests decode and validate the file.
 
@@ -83,7 +86,8 @@ The rules that the build checks:
 - `evidence.date` is a month (`yyyy-MM`) or a year (`yyyy`), and it is not in the future.
 - `status` is `active` or `old-evidence`, and it agrees with the evidence date.
 - A company is in `companies` one time only, and has each country one time only: in its headquarters or in one office.
-- A location has `use`, `evidence` and `status` all together, or none of them. Each company has Scala work in at least one location.
+- A location has `use`, `evidence` and `status` all together, or none of them. `team-city` is only with them, and is not the city of the location. Each company has Scala work in at least one location.
+- `closed` is not in the future.
 - Each country of `countries` has the headquarters or an office of at least one company.
 - The `use` text has 100 characters at most, starts with a capital letter and has no full stop at the end.
 

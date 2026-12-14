@@ -25,6 +25,8 @@ object CodecsSpec extends Properties {
     example("a headquarters with no city does not decode", headquartersWithoutCity),
     example("an office with no city, a location with no Scala work and no offices decode", optionalFields),
     example("the encoder writes no city and no Scala work for a location that has none", encodeOptionalFields),
+    example("a closed date and a team city decode, and the encoder writes them", closedAndTeamCity),
+    example("a team city with no Scala work does not decode", teamCityWithoutWork),
     example("a latitude or a longitude outside the range does not decode", invalidCoordinates),
   )
 
@@ -83,9 +85,11 @@ object CodecsSpec extends Properties {
               EvidenceDate.OfYearMonth(EvidenceDate.Year(2024), EvidenceDate.Month(Month(5))),
             ),
             Status.Active,
+            none[Company.City],
           ).some,
         ),
         Nil,
+        none[EvidenceDate],
       )
     ),
   )
@@ -265,5 +269,46 @@ object CodecsSpec extends Properties {
           """"evidence":{"url":"https://example.com/a","type":"talk","date":"2024-05"},"status":"active"},""" +
           """"offices":[{"country":"nz"}]}"""
       )
+    )
+
+  def closedAndTeamCity: Result = {
+    val raw = s"""{
+       |  "countries": [
+       |    { "code": "au", "name": "Australia", "continent": "oceania", "latitude": -25.0, "longitude": 134.0 }
+       |  ],
+       |  "companies": [
+       |    {
+       |      "name": "Scala Shop",
+       |      "headquarters": { "country": "au", "city": "Sydney", $work, "team-city": "Melbourne" },
+       |      "closed": "2023-09"
+       |    }
+       |  ]
+       |}""".stripMargin
+    decode[Catalog](raw).map(_.companies.map { company =>
+      (
+        company.closed,
+        company.headquarters.work.flatMap(_.city).map(_.value.value),
+        company.asJson.noSpaces.contains(""""team-city":"Melbourne""""),
+        company.asJson.noSpaces.contains(""""closed":"2023-09""""),
+      )
+    }) ==== Right(
+      List(
+        (
+          EvidenceDate.OfYearMonth(EvidenceDate.Year(2023), EvidenceDate.Month(Month(9))).some,
+          "Melbourne".some,
+          true,
+          true,
+        )
+      )
+    )
+  }
+
+  def teamCityWithoutWork: Result =
+    failsWith(
+      twoLocations(
+        s"""{ "country": "au", "city": "Sydney", $work }""",
+        """{ "country": "nz", "team-city": "Auckland" }"""
+      ),
+      "A location with `team-city` must have `use`, `evidence` and `status`.",
     )
 }

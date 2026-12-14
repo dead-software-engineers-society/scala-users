@@ -13,6 +13,7 @@ object CompanySpec extends Properties {
     property("the country, the city and the work of a location are its fields", locationFields),
     example("work is the work of the headquarters, or else of the first office that has one", companyWork),
     example("the work of a card is the work of its location, or else the first work of the company", entryWork),
+    example("the status of a card is closed for a closed company, else the status of its work", entryStatus),
   )
 
   private val au = Country.Code("au")
@@ -28,6 +29,7 @@ object CompanySpec extends Properties {
         EvidenceDate.OfYear(EvidenceDate.Year(2024)),
       ),
       Status.Active,
+      none[Company.City],
     )
 
   private def company(headquarters: Option[ScalaWork], offices: List[Location.Office]): Company =
@@ -35,6 +37,7 @@ object CompanySpec extends Properties {
       Company.Name(NonBlankString("Scala Shop")),
       Location.Headquarters(au, Company.City(NonBlankString("Sydney")), headquarters),
       offices,
+      none[EvidenceDate],
     )
 
   private def office(code: Country.Code, work: Option[ScalaWork]): Location.Office =
@@ -76,6 +79,18 @@ object CompanySpec extends Properties {
         CompanyLocation(shop, shop.headquarters).work ==== (au           -> work("A")).some,
         CompanyLocation(shop, office(nz, work("B").some)).work ==== (nz  -> work("B")).some,
         CompanyLocation(shop, office(jp, none[ScalaWork])).work ==== (au -> work("A")).some,
+      )
+    )
+  }
+
+  def entryStatus: Result = {
+    val shop   = company(work("A").some, List(office(nz, none[ScalaWork])))
+    val closed = shop.copy(closed = EvidenceDate.OfYear(EvidenceDate.Year(2023)).some)
+    Result.all(
+      List(
+        CompanyLocation(shop, shop.headquarters).status ==== Status.Active.some,
+        CompanyLocation(closed, closed.headquarters).status ==== Status.Closed.some,
+        CompanyLocation(closed, office(nz, none[ScalaWork])).status ==== Status.Closed.some,
       )
     )
   }

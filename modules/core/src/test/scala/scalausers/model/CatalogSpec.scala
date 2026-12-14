@@ -44,6 +44,7 @@ object CatalogSpec extends Properties {
       Company.ScalaUse(NonBlankString("Payments backend")),
       Evidence(HttpsUrl.unsafeFrom(Uri("https://example.com/blog/scala")), EvidenceType.EngineeringBlog, date),
       status,
+      none[Company.City],
     )
 
   private def company(name: String, code: Country.Code, date: EvidenceDate, status: Status): Company =
@@ -60,6 +61,7 @@ object CatalogSpec extends Properties {
       Company.Name.unsafeFrom(NonBlankString.unsafeFrom(name)),
       Location.Headquarters(code, Company.City(NonBlankString("Sydney")), work(date, status).some),
       offices,
+      none[EvidenceDate],
     )
 
   private def office(code: Country.Code): Location.Office = officeWith(code, none[ScalaWork])
@@ -157,6 +159,7 @@ object CatalogSpec extends Properties {
       Company.Name(NonBlankString("Scala Shop")),
       Location.Headquarters(au, Company.City(NonBlankString("Sydney")), none[ScalaWork]),
       List(office(nz)),
+      none[EvidenceDate],
     )
     Catalog
       .from(List(country(au, "Australia"), country(nz, "New Zealand")), List(bare))
@@ -168,6 +171,7 @@ object CatalogSpec extends Properties {
       Company.Name(NonBlankString("Scala Shop")),
       Location.Headquarters(au, Company.City(NonBlankString("Sydney")), none[ScalaWork]),
       List(officeWith(nz, work(old, Status.OldEvidence).some)),
+      none[EvidenceDate],
     )
     val countries = List(country(au, "Australia"), country(nz, "New Zealand"))
     Catalog.from(countries, List(inOffice)).map(_.companies) ==== Right(List(inOffice))
@@ -175,13 +179,11 @@ object CatalogSpec extends Properties {
 
   def statusMismatch: Property =
     for {
-      date <- Gens.genEvidenceDate.log("date")
+      date  <- Gens.genEvidenceDate.log("date")
+      // `closed` is never the status of a work: a closed company has the company field `closed`.
+      wrong <- Gen.elementUnsafe(Status.all.filterNot(_ === Status.ofDate(date))).log("wrong")
     } yield {
-      val wrong = Status.ofDate(date) match {
-        case Status.Active => Status.OldEvidence
-        case Status.OldEvidence => Status.Active
-      }
-      val bad   = company("Scala Shop", au, date, wrong)
+      val bad = company("Scala Shop", au, date, wrong)
       Catalog.from(List(country(au, "Australia")), List(bad)).leftMap(_.toList) ==== Left(
         List(CatalogError.StatusMismatch(bad.name, au, wrong, date))
       )

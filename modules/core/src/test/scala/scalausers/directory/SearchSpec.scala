@@ -15,7 +15,8 @@ object SearchSpec extends Properties {
     property("the empty query matches each company", emptyQuery),
     property("a part of the name, the city, the use or the country finds the company, in any letter case", textFinds),
     example("the text matches without accents, and each word of the text must match", textExamples),
-    property("the status filter keeps only companies with that status", statusFilter),
+    property("the status filter keeps only companies whose card shows that status", statusFilter),
+    example("a closed company has the status closed, and not the status of its work", closedStatus),
     property("the evidence filter keeps only companies with that kind of evidence", evidenceFilter),
     example("isEmpty is true only for a query with no text and no filter", isEmpty),
     example("hasText is true only when the search text has a word", hasText),
@@ -48,9 +49,11 @@ object SearchSpec extends Properties {
           EvidenceDate.OfYearMonth(EvidenceDate.Year(2026), EvidenceDate.Month(Month(12)))
         ),
         Status.Active,
+        none[Company.City],
       ).some,
     ),
     List(Location.Office(germany.code, none[Company.City], none[ScalaWork])),
+    none[EvidenceDate],
   )
 
   private val company: CompanyLocation = CompanyLocation(virtusLab, virtusLab.headquarters)
@@ -133,9 +136,26 @@ object SearchSpec extends Properties {
     for {
       company <- genEntry("Some Company", poland.code).log("company")
       status  <- Gens.genStatus.log("status")
-    } yield Query.matches(Query("", status.some, none[EvidenceType]), company, poland) ==== workOf(company).exists(
-      _.status === status
+    } yield {
+      val shown = if (company.company.closed.isDefined) Status.Closed.some else workOf(company).map(_.status)
+      Query.matches(Query("", status.some, none[EvidenceType]), company, poland) ==== shown.contains(status)
+    }
+
+  def closedStatus: Result = {
+    val closed = CompanyLocation(
+      virtusLab.copy(closed = EvidenceDate.OfYear(EvidenceDate.Year(2023)).some),
+      virtusLab.headquarters,
     )
+    Result.all(
+      List(
+        closed.status ==== Status.Closed.some,
+        company.status ==== Status.Active.some,
+        Query.matches(Query("", Status.Closed.some, none[EvidenceType]), closed, poland) ==== true,
+        Query.matches(Query("", Status.Active.some, none[EvidenceType]), closed, poland) ==== false,
+        Query.matches(Query("", Status.Closed.some, none[EvidenceType]), company, poland) ==== false,
+      )
+    )
+  }
 
   def evidenceFilter: Property =
     for {

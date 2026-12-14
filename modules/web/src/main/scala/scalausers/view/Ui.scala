@@ -52,6 +52,7 @@ object Ui {
     val mark = value match {
       case Status.Active => "dot active"
       case Status.OldEvidence => "dot old"
+      case Status.Closed => "dot closed"
     }
     span(cls := "status")(
       span(cls := mark, attribute("aria-hidden", "true"))(),

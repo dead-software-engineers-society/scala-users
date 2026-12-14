@@ -852,6 +852,12 @@ select {
   box-shadow: inset 0 0 0 2px var(--old);
 }
 
+/* A closed company: a ring with a line through it, in the color of the second text. */
+.dot.closed {
+  background: linear-gradient(135deg, transparent 42%, var(--text2) 42%, var(--text2) 58%, transparent 58%);
+  box-shadow: inset 0 0 0 2px var(--text2);
+}
+
 .empty {
   padding: 64px 0 96px;
   text-align: center;
