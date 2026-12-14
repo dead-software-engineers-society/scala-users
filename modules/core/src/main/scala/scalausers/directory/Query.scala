@@ -32,12 +32,13 @@ object Query {
         .mkString(" ")
     )
 
-  /** True when the Scala work that the card shows has the chosen status and kind of evidence, and the text of the
+  /** True when the card shows the chosen status (see [[CompanyLocation.status]]), its Scala work has the chosen kind
+    * of evidence, and the text of the
     * card has each word of the search text. `country` is the country of the location.
     */
   def matches(query: Query, entry: CompanyLocation, country: Country): Boolean = {
     val work            = entry.work.map(_._2)
-    val statusMatches   = query.status.forall(status => work.exists(_.status === status))
+    val statusMatches   = query.status.forall(status => entry.status.contains(status))
     val evidenceMatches = query.evidence.forall(kind => work.exists(_.evidence.kind === kind))
     val words           = Search.words(query.text)
     statusMatches && evidenceMatches && (words.isEmpty || {

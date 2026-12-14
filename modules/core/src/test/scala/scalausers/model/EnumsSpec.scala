@@ -8,7 +8,7 @@ object EnumsSpec extends Properties {
 
   override def tests: List[Test] = List(
     property("Status: fromSlug(slug(status)) gives the status back", statusRoundTrip),
-    example("Status has exactly the 2 allowed values", statusValues),
+    example("Status has exactly the 3 values: active, old evidence and closed", statusValues),
     example("Status: an unknown value does not parse", statusInvalid),
     property("Status.ofDate is active from 2022 and old evidence before 2022", statusOfDate),
     property("EvidenceType: fromSlug(slug(kind)) gives the kind back", evidenceTypeRoundTrip),
@@ -26,8 +26,8 @@ object EnumsSpec extends Properties {
   def statusValues: Result =
     Result.all(
       List(
-        Status.all.map(Status.slug) ==== List("active", "old-evidence"),
-        Status.all.map(Status.label) ==== List("Active", "Old evidence"),
+        Status.all.map(Status.slug) ==== List("active", "old-evidence", "closed"),
+        Status.all.map(Status.label) ==== List("Active", "Old evidence", "Closed"),
       )
     )
 

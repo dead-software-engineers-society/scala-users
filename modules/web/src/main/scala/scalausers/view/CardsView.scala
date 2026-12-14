@@ -29,6 +29,8 @@ object CardsView {
 
   /** The card of a company in one of its locations. In an office, the card links the country of the headquarters.
     * When the location has no Scala work, the card shows the first work of the company and the country of that work.
+    * When the Scala team works in another city of the country, the card names it. A closed company has the status
+    * "Closed".
     */
   def card(catalog: Catalog, level: NameLevel)(entry: CompanyLocation): Html[Msg] = {
     val company                       = entry.company
@@ -50,9 +52,15 @@ object CardsView {
         .toList
     val scala: List[Html[Msg]]        = work.toList.flatMap {
       case (code, found) =>
-        Option
-          .when(code =!= location.country)(p(cls := "work-from")(text("Scala work in "), countryLink(catalog, code)))
-          .toList ++ List(
+        val from: Option[Html[Msg]] =
+          if (code =!= location.country)
+            p(cls := "work-from")(
+              text("Scala work in "),
+              text(found.city.fold("")(city => s"${city.render}, ")),
+              countryLink(catalog, code),
+            ).some
+          else found.city.map(city => p(cls := "work-from")(text(s"Scala team in ${city.render}")))
+        from.toList ++ List(
           p(cls := "use")(text(found.use.render)),
           p(cls := "ev")(
             Ui.externalLink(
@@ -72,7 +80,7 @@ object CardsView {
             span(cls := "place")(
               location.city.toList.map(city => text(s"${city.render}, ")) :+ countryLink(catalog, location.country)
             ),
-          ) ++ work.map { case (_, found) => Ui.status(found.status) }.toList
+          ) ++ entry.status.map(Ui.status).toList
         ),
         name,
       ) ++ headquarters ++ scala

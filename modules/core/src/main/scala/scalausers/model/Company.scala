@@ -22,10 +22,11 @@ object Evidence {
     Codec.forProduct3("url", "type", "date")(Evidence.apply)(evidence => (evidence.url, evidence.kind, evidence.date))
 }
 
-/** The Scala work of a company in one of its locations: what it uses Scala for, the public page that shows it, and
-  * how new that page is.
+/** The Scala work of a company in one of its locations: what it uses Scala for, the public page that shows it, how
+  * new that page is, and the city where the Scala team works when it is not the city of the location.
   */
-final case class ScalaWork(use: Company.ScalaUse, evidence: Evidence, status: Status) derives Eq
+final case class ScalaWork(use: Company.ScalaUse, evidence: Evidence, status: Status, city: Option[Company.City])
+    derives Eq
 
 /** A country where a company has its headquarters or an office. Each location can have its own Scala work. */
 enum Location derives Eq {
@@ -63,18 +64,23 @@ object Location {
   }
 
   private val WorkFields: String = "A location must have `use`, `evidence` and `status` together, or none of them."
+  private val TeamCity: String   = "A location with `team-city` must have `use`, `evidence` and `status`."
 
-  /** The data file has the Scala work as 3 optional fields of the location, not as one `work` object. */
+  /** The data file has the Scala work as optional fields of the location, not as one `work` object: `use`,
+    * `evidence` and `status` together, and `team-city` only with them.
+    */
   private val workDecoder: Decoder[Option[ScalaWork]] =
     Decoder.instance { cursor =>
       (
         cursor.get[Option[Company.ScalaUse]]("use"),
         cursor.get[Option[Evidence]]("evidence"),
         cursor.get[Option[Status]]("status"),
+        cursor.get[Option[Company.City]]("team-city"),
       ).tupled
         .flatMap {
-          case (Some(use), Some(evidence), Some(status)) => ScalaWork(use, evidence, status).some.asRight
-          case (None, None, None) => none[ScalaWork].asRight
+          case (Some(use), Some(evidence), Some(status), city) => ScalaWork(use, evidence, status, city).some.asRight
+          case (None, None, None, None) => none[ScalaWork].asRight
+          case (None, None, None, Some(_)) => DecodingFailure(TeamCity, cursor.history).asLeft
           case _ => DecodingFailure(WorkFields, cursor.history).asLeft
         }
     }
@@ -83,7 +89,8 @@ object Location {
     work
       .toList
       .flatMap(work =>
-        List("use" -> work.use.asJson, "evidence" -> work.evidence.asJson, "status" -> work.status.asJson)
+        List("use" -> work.use.asJson, "evidence" -> work.evidence.asJson, "status" -> work.status.asJson) ++
+          work.city.toList.map(city => "team-city" -> city.asJson)
       )
 
   given headquartersCodec: Codec[Location.Headquarters] =
@@ -115,9 +122,15 @@ object Location {
     )
 }
 
-/** A company with its headquarters and its other offices. The data file has each company one time. */
-final case class Company(name: Company.Name, headquarters: Location.Headquarters, offices: List[Location.Office])
-    derives Eq
+/** A company with its headquarters and its other offices. The data file has each company one time. `closed` is the
+  * year or the month when the company stopped to exist, if it did.
+  */
+final case class Company(
+  name: Company.Name,
+  headquarters: Location.Headquarters,
+  offices: List[Location.Office],
+  closed: Option[EvidenceDate],
+) derives Eq
 
 /** A company in one of its locations: one card of the site. */
 final case class CompanyLocation(company: Company, location: Location) derives Eq
@@ -131,6 +144,10 @@ object CompanyLocation {
       */
     def work: Option[(Country.Code, ScalaWork)] =
       entry.location.work.map(work => entry.location.country -> work).orElse(entry.company.work)
+
+    /** The status that the card shows: [[Status.Closed]] for a closed company, else the status of its work. */
+    def status: Option[Status] =
+      entry.company.closed.as(Status.Closed).orElse(entry.work.map(_._2.status))
   }
 }
 
@@ -194,7 +211,9 @@ object Company {
       company.locations.collectFirstSome(location => location.work.map(work => location.country -> work))
   }
 
-  /** The data file can leave out `offices` for a company with no office outside its headquarters country. */
+  /** The data file can leave out `offices` for a company with no office outside its headquarters country, and
+    * `closed` for a company that exists.
+    */
   given companyCodec: Codec[Company] =
     Codec.from(
       Decoder.instance(cursor =>
@@ -202,10 +221,17 @@ object Company {
           cursor.get[Company.Name]("name"),
           cursor.get[Location.Headquarters]("headquarters"),
           cursor.getOrElse[List[Location.Office]]("offices")(Nil),
+          cursor.get[Option[EvidenceDate]]("closed"),
         ).mapN(Company.apply)
       ),
-      Encoder.forProduct3("name", "headquarters", "offices")(company =>
-        (company.name, company.headquarters, company.offices)
+      Encoder.instance(company =>
+        Json.fromFields(
+          List(
+            "name"         -> company.name.asJson,
+            "headquarters" -> company.headquarters.asJson,
+            "offices"      -> company.offices.asJson,
+          ) ++ company.closed.toList.map(date => "closed" -> date.asJson)
+        )
       ),
     )
 }

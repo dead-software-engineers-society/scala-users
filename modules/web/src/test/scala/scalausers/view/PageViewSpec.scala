@@ -31,6 +31,8 @@ object PageViewSpec extends Properties {
       workFromHeadquarters
     ),
     example("a card in an office with its own Scala work shows that work, with no other country", ownOfficeWork),
+    example("a card of a closed company has the status Closed in each location", closedCard),
+    example("a card names the city of the Scala team when it is not the city of the location", teamCityCard),
     example("the map has one marker for each country, with its name and count, as a link to the country", mapMarkers),
     example("the map is one land path and the markers, with a label for screen readers", mapShape),
     example("the index of places has each continent and each country with its count", index),
@@ -380,16 +382,31 @@ object PageViewSpec extends Properties {
     val old = all.copy(query = Query("", Status.OldEvidence.some, none[EvidenceType]))
     Result.all(
       List(
-        statusGroup(all).map(Rendered.textOf) ==== List("All", "Active", "Old evidence"),
+        statusGroup(all).map(Rendered.textOf) ==== List("All", "Active", "Old evidence", "Closed"),
         statusGroup(all)
-          .map(Rendered.attribute(_, "aria-pressed")) ==== List(Some("true"), Some("false"), Some("false")),
+          .map(Rendered.attribute(_, "aria-pressed")) ==== List(
+          Some("true"),
+          Some("false"),
+          Some("false"),
+          Some("false")
+        ),
         statusGroup(old)
-          .map(Rendered.attribute(_, "aria-pressed")) ==== List(Some("false"), Some("false"), Some("true")),
+          .map(Rendered.attribute(_, "aria-pressed")) ==== List(
+          Some("false"),
+          Some("false"),
+          Some("true"),
+          Some("false")
+        ),
         statusGroup(all).map(Rendered.click) ==== List(
           Some(Msg.StatusChosen(None)),
           Some(Msg.StatusChosen(Some(Status.Active))),
           Some(Msg.StatusChosen(Some(Status.OldEvidence))),
+          Some(Msg.StatusChosen(Some(Status.Closed))),
         ),
+        statusGroup(all)
+          .flatMap(Rendered.elements)
+          .filter(Rendered.hasClass(_, "dot"))
+          .map(Rendered.attribute(_, "class")) ==== List(Some("dot active"), Some("dot old"), Some("dot closed")),
         Rendered.all(all).filter(Rendered.hasClass(_, "seg")).map(Rendered.attribute(_, "aria-label")) ==== List(
           Some("Status")
         ),
@@ -811,6 +828,64 @@ object PageViewSpec extends Properties {
         Result.assert(!text.contains("Scala work in")).log(text),
         Result.assert(!text.contains("Scala consultancy")).log(text),
         links ==== List(Some("#/country/au"), Some("#/country/pl"), Some("https://delta.example.com/jobs/1")),
+      )
+    )
+  }
+
+  private def modelOf(catalog: Catalog, route: Route): Model =
+    Model(Page.Known(route), Arrival.LaterPage, DataState.Ready(catalog), Query.empty, Theme.Light)
+
+  private def withCompany(name: String)(change: Company => Company): Catalog =
+    Catalog
+      .from(
+        WebGens.officeCatalog.countries,
+        WebGens
+          .officeCatalog
+          .companies
+          .map(company => if (company.name.value.value === name) change(company) else company),
+      )
+      .fold(errors => sys.error(errors.toList.mkString(", ")), identity)
+
+  def closedCard: Result = {
+    val catalog = withCompany("Alpha")(_.copy(closed = EvidenceDate.OfYear(EvidenceDate.Year(2023)).some))
+    def alpha(route: Route): List[Tag[Msg]]               =
+      cards(modelOf(catalog, route)).filter(card => cardNames(card).contains("Alpha"))
+    def dots(found: List[Tag[Msg]]): List[Option[String]] =
+      found.flatMap(Rendered.elements).filter(Rendered.hasClass(_, "dot")).map(Rendered.attribute(_, "class"))
+    Result.all(
+      List(
+        dots(alpha(Route.CountryOf(WebGens.au))) ==== List(Some("dot closed")),
+        dots(alpha(Route.CountryOf(WebGens.jp))) ==== List(Some("dot closed")),
+        Result
+          .assert(alpha(Route.CountryOf(WebGens.jp)).map(Rendered.textOf).mkString.contains("Status: Closed"))
+          .log("status text"),
+        cardNames(
+          modelOf(catalog, Route.All).copy(query = Query("", Status.Closed.some, none[EvidenceType]))
+        ) ==== List("Alpha"),
+      )
+    )
+  }
+
+  def teamCityCard: Result = {
+    val melbourne                  = Company.City(NonBlankString("Melbourne")).some
+    val catalog                    = withCompany("Alpha") { company =>
+      company.copy(headquarters =
+        company.headquarters.copy(work = company.headquarters.work.map(_.copy(city = melbourne)))
+      )
+    }
+    def text(route: Route): String =
+      cards(modelOf(catalog, route)).filter(card => cardNames(card).contains("Alpha")).map(Rendered.textOf).mkString
+    Result.all(
+      List(
+        Result
+          .assert(text(Route.CountryOf(WebGens.au)).contains("Sydney, Australia"))
+          .log(text(Route.CountryOf(WebGens.au))),
+        Result
+          .assert(text(Route.CountryOf(WebGens.au)).contains("Scala team in Melbourne"))
+          .log(text(Route.CountryOf(WebGens.au))),
+        Result
+          .assert(text(Route.CountryOf(WebGens.jp)).contains("Scala work in Melbourne, Australia"))
+          .log(text(Route.CountryOf(WebGens.jp))),
       )
     )
   }

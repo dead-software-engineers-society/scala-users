@@ -51,6 +51,11 @@ object FiltersView {
           span(cls := "dot old", attribute("aria-hidden", "true"))(),
           text(Status.label(Status.OldEvidence))
         )
+      case Some(Status.Closed) =>
+        List[Elem[Msg]](
+          span(cls := "dot closed", attribute("aria-hidden", "true"))(),
+          text(Status.label(Status.Closed))
+        )
       case None =>
         List[Elem[Msg]](text("All"))
     }

@@ -21,6 +21,7 @@ object CompaniesDataSpec extends Properties {
     example("no company is in the data two times, and no company has 2 locations in one country", noDuplicates),
     example("each location has a country of the list, and each country has a location", countries),
     example("each company has Scala work in at least one location", scalaWork),
+    example("a closed date is not in the future, and a team city is not the city of its location", closedAndTeamCity),
     example("each evidence type is an accepted kind of evidence", evidenceTypes),
     example("no evidence date is in the future", dates),
     example("each text is short, and has no code marks and no full stop at the end", texts),
@@ -224,5 +225,40 @@ object CompaniesDataSpec extends Properties {
         val codes = company.offices.map(_.country.value)
         (codes ==== codes.sorted).log(s"${company.name.value.value}: the offices must be in the order of their codes")
       })
+    }
+
+  def closedAndTeamCity: Result =
+    withCatalog { catalog =>
+      val now    = YearMonth.now()
+      val closed = catalog
+        .companies
+        .flatMap(company =>
+          company
+            .closed
+            .map(date =>
+              Result
+                .assert(EvidenceDate.year(date).value <= now.getYear)
+                .log(s"${company.name.value.value}: closed in ${date.render}, in the future")
+            )
+        )
+      val cities = catalog
+        .companies
+        .flatMap(company =>
+          company
+            .locations
+            .flatMap(location =>
+              location
+                .work
+                .flatMap(_.city)
+                .map(team =>
+                  Result
+                    .assert(
+                      !location.city.exists(city => Search.fold(city.value.value) === Search.fold(team.value.value))
+                    )
+                    .log(s"${named(company, location)}: the team city is the city of the location")
+                )
+            )
+        )
+      Result.all(closed ++ cities)
     }
 }

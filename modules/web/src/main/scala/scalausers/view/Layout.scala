@@ -118,6 +118,7 @@ object Layout {
           text(
             s"${Status.label(Status.Active)}: the evidence is from ${Status.FirstActiveYear.toString} or later. " +
               s"${Status.label(Status.OldEvidence)}: the newest evidence is older than ${Status.FirstActiveYear.toString}. " +
+              s"${Status.label(Status.Closed)}: the company does not exist any more. " +
               "The map has one marker for each country, and a larger marker means more companies."
           )
         ),

@@ -119,11 +119,14 @@ object IndexHtmlSpec extends Properties {
       if (location.isHeadquarters) "" else s" Headquarters: ${name(catalog, entry.company.headquarters.country)}."
     val work         = entry.work.fold("") {
       case (code, found) =>
-        val from     = if (code === location.country) "" else s"Scala work in ${name(catalog, code)}: "
+        val team     = found.city.fold("")(city => s"${city.value.value}, ")
+        val from     =
+          if (code =!= location.country) s"Scala work in $team${name(catalog, code)}: "
+          else found.city.fold("")(city => s"Scala team in ${city.value.value}: ")
         val evidence = s"${EvidenceType.label(found.evidence.kind)}, ${EvidenceDate.label(found.evidence.date)}"
         s" $from${found.use.value.value}. " +
           s"""Evidence: <a href="${found.evidence.url.value.value}" rel="noopener">$evidence</a>. """ +
-          s"Status: ${Status.label(found.status)}."
+          s"Status: ${Status.label(entry.status.getOrElse(found.status))}."
     }
     s"<li><strong>${entry.company.name.value.value}</strong>, $place.$headquarters$work</li>"
   }
@@ -158,11 +161,13 @@ object IndexHtmlSpec extends Properties {
         EvidenceDate.OfYear(EvidenceDate.Year(2024)),
       ),
       Status.Active,
+      none[Company.City],
     )
     val company                                      = Company(
       Company.Name(NonBlankString("Scala Shop")),
       Location.Headquarters(Country.Code("au"), Company.City(NonBlankString("Sydney")), work.some),
       List(Location.Office(Country.Code("nz"), none[Company.City], none[ScalaWork])),
+      none[EvidenceDate],
     )
     Catalog.from(List(country("au", "Australia"), country("nz", "New Zealand")), List(company)) match {
       case Right(catalog) =>
@@ -245,9 +250,11 @@ object IndexHtmlSpec extends Properties {
             EvidenceDate.OfYearMonth(EvidenceDate.Year(2024), EvidenceDate.Month(Month(5))),
           ),
           Status.Active,
+          none[Company.City],
         ).some,
       ),
       Nil,
+      none[EvidenceDate],
     )
     Catalog.from(List(country), List(company)) match {
       case Right(catalog) =>

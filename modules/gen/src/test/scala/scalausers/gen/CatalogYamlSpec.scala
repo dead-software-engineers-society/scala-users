@@ -19,6 +19,7 @@ object CatalogYamlSpec extends Properties {
     example("a URL with http gives an error", httpUrl),
     example("the same company two times gives an error", duplicate),
     example("an office with a city and its own Scala work decodes", officeWithWork),
+    example("a closed date and a team city decode", closedAndTeamCity),
   )
 
   private def yaml(code: String, status: String, url: String, date: String): String =
@@ -95,10 +96,12 @@ object CatalogYamlSpec extends Properties {
                       EvidenceDate.OfYearMonth(EvidenceDate.Year(2026), EvidenceDate.Month(Month(12)))
                     ),
                     Status.Active,
+                    None,
                   )
                 ),
               ),
               List(Location.Office(Country.Code("se"), None, None)),
+              None,
             )
           ),
         )
@@ -168,5 +171,15 @@ object CatalogYamlSpec extends Properties {
       .decode(raw)
       .map(_.companies.flatMap(_.offices).map(o => (o.city.map(_.value.value), o.work.map(_.use.value.value)))) ====
       Right(List((Some("Stockholm"), Some("Data pipelines"))))
+  }
+
+  def closedAndTeamCity: Result = {
+    val raw = yaml("\"no\"", "active", url, "\"2026-12\"")
+      .replace("      status: active\n", "      status: active\n      team-city: \"Trondheim\"\n")
+      .replace("    offices:\n", "    closed: \"2026\"\n    offices:\n")
+    CatalogYaml
+      .decode(raw)
+      .map(_.companies.map(c => (c.closed, c.headquarters.work.flatMap(_.city).map(_.value.value)))) ====
+      Right(List((Some(EvidenceDate.OfYear(EvidenceDate.Year(2026))), Some("Trondheim"))))
   }
 }

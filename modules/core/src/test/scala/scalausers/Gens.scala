@@ -56,10 +56,12 @@ object Gens {
     for {
       use      <- genWords(8)
       evidence <- genEvidence
+      city     <- genCity.option
     } yield ScalaWork(
       Company.ScalaUse.unsafeFrom(NonBlankString.unsafeFrom(use)),
       evidence,
       Status.ofDate(evidence.date),
+      city,
     )
 
   def genOffice(country: Country.Code): Gen[Location.Office] =
@@ -69,7 +71,7 @@ object Gens {
     } yield Location.Office(country, city, work)
 
   /** A company with its headquarters in `headquarters` and an office in each of `offices`. Each location can have
-    * Scala work, and at least one has some.
+    * Scala work, and at least one has some. The company can be closed.
     */
   def genCompany(name: String, headquarters: Country.Code, offices: List[Country.Code]): Gen[Company] =
     for {
@@ -77,12 +79,14 @@ object Gens {
       work     <- genScalaWork.option
       others   <- traverse(offices)(genOffice)
       fallback <- genScalaWork
+      closed   <- genEvidenceDate.option
     } yield {
       val hasWork = work.isDefined || others.exists(_.work.isDefined)
       Company(
         Company.Name.unsafeFrom(NonBlankString.unsafeFrom(name)),
         Location.Headquarters(headquarters, city, if (hasWork) work else fallback.some),
         others,
+        closed,
       )
     }
 

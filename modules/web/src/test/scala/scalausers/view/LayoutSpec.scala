@@ -24,7 +24,7 @@ object LayoutSpec extends Properties {
     property("each link to another site opens in a new tab, says so, and has rel noopener noreferrer", externalLinks),
     property("each link with no target is a link of the site", internalLinks),
     property("each image has an alt attribute", images),
-    property("the footer explains the 2 statuses and links the repository", footer),
+    property("the footer explains the 3 statuses and links the repository", footer),
     property(
       "the header has the badge after the name of the site, as a link to the page about how the site is built",
       badge
@@ -231,6 +231,7 @@ object LayoutSpec extends Properties {
         List(
           Result.assert(text.contains("Active: the evidence is from 2022 or later.")).log(text),
           Result.assert(text.contains("Old evidence: the newest evidence is older than 2022.")).log(text),
+          Result.assert(text.contains("Closed: the company does not exist any more.")).log(text),
           links.map(Rendered.attribute(_, "href")).headOption ==== Some(Some(Site.RepositoryUrl.value)),
         )
       )

@@ -39,6 +39,9 @@ object WorldMapSpec extends Properties {
         WorldLand.isLand(-25.0, 135.0) ==== true,
         WorldLand.isLand(-10.0, -52.5) ==== true,
         WorldLand.isLand(40.0, -100.0) ==== true,
+        // Small islands with an office of a company of the data: the Falkland Islands and Mauritius
+        WorldLand.isLand(-51.8, -59.5) ==== true,
+        WorldLand.isLand(-20.3, 57.6) ==== true,
         // the Pacific Ocean, the Atlantic Ocean, the Indian Ocean
         WorldLand.isLand(0.0, -140.0) ==== false,
         WorldLand.isLand(30.0, -45.0) ==== false,
