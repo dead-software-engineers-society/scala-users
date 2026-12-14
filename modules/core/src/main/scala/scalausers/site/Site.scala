@@ -1,5 +1,6 @@
 package scalausers.site
 
+import refined4s.types.all.*
 import scalausers.model.CountryCode
 
 /** Facts about the site that the generator and the web app share. */
@@ -7,18 +8,26 @@ object Site {
 
   val Title: String = "Scala Users"
 
-  val Url: String = "https://scala-users.dses.io/"
+  /* The addresses are literals, so `Uri` checks them at compile time. `ThemeSpec` checks that the addresses in the
+   * repository start with `RepositoryUrl`, and that `AddCompanyUrl` has `IssueFormFile`.
+   */
 
-  val RepositoryUrl: String = "https://github.com/dead-software-engineers-society/scala-users"
+  val Url: Uri = Uri("https://scala-users.dses.io/")
+
+  val RepositoryUrl: Uri = Uri("https://github.com/dead-software-engineers-society/scala-users")
 
   /** The data file in the repository, for the link on the page that shows when the data did not load. */
-  val DataFileUrl: String = s"$RepositoryUrl/blob/main/modules/core/src/main/resources/data/companies.yaml"
+  val DataFileUrl: Uri =
+    Uri(
+      "https://github.com/dead-software-engineers-society/scala-users/blob/main/modules/core/src/main/resources/data/companies.yaml"
+    )
 
   /** The file in `.github/ISSUE_TEMPLATE` that has the form with which a visitor asks for a new company. */
   val IssueFormFile: String = "add-company.yml"
 
   /** A new issue in the repository that starts with the form. */
-  val AddCompanyUrl: String = s"$RepositoryUrl/issues/new?template=$IssueFormFile"
+  val AddCompanyUrl: Uri =
+    Uri("https://github.com/dead-software-engineers-society/scala-users/issues/new?template=add-company.yml")
 
   def description(companies: Int, countries: Int): String =
     s"${companies.toString} companies in ${countries.toString} countries that are known to use Scala. " +

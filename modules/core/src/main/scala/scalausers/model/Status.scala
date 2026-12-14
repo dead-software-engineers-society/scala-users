@@ -23,7 +23,7 @@ object Status {
 
   /** The status that an evidence date gives. The status of each company in the data file must agree with it. */
   def ofDate(date: EvidenceDate): Status =
-    if (EvidenceDate.year(date) >= FirstActiveYear) Status.Active else Status.OldEvidence
+    if (EvidenceDate.year(date).value >= FirstActiveYear) Status.Active else Status.OldEvidence
 
   /** The value in the data file. */
   def slug(status: Status): String = status match {

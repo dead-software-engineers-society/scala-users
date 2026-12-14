@@ -39,7 +39,7 @@ object CardsView {
       p(cls := "ev")(
         Ui.externalLink(
           "ev-link",
-          company.evidence.url.value.value,
+          company.evidence.url.value,
           List(text(evidenceLabel(company.evidence)), Icons.external(13)),
           s"evidence for ${company.name.value.value}",
         )

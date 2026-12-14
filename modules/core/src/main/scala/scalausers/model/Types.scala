@@ -93,3 +93,22 @@ object Longitude extends Refined[Double], CirceRefinedCodec[Double], CatsEqShow[
   override def invalidReason(a: Double): String = expectedMessage("a longitude from -180 to 180")
   override def predicate(a: Double): Boolean    = a >= -180.0 && a <= 180.0
 }
+
+/** The year of an evidence date, from [[EvidenceDate.FirstYear]] to [[EvidenceDate.LastYear]]. */
+type EvidenceYear = EvidenceYear.Type
+
+object EvidenceYear extends Refined[Int], CatsEqShow[Int] {
+
+  override def invalidReason(a: Int): String =
+    expectedMessage(s"a year from ${EvidenceDate.FirstYear.toString} to ${EvidenceDate.LastYear.toString}")
+
+  override def predicate(a: Int): Boolean = a >= EvidenceDate.FirstYear && a <= EvidenceDate.LastYear
+}
+
+/** The month of an evidence date, from 1 (January) to 12 (December). */
+type EvidenceMonth = EvidenceMonth.Type
+
+object EvidenceMonth extends Refined[Int], CatsEqShow[Int] {
+  override def invalidReason(a: Int): String = expectedMessage("a month from 1 to 12")
+  override def predicate(a: Int): Boolean    = a >= 1 && a <= 12
+}

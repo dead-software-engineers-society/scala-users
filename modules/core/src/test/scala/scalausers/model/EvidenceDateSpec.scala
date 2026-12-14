@@ -23,11 +23,17 @@ object EvidenceDateSpec extends Properties {
   def parseExamples: Result =
     Result.all(
       List(
-        EvidenceDate.from("2024") ==== Right(EvidenceDate.OfYear(2024)),
-        EvidenceDate.from("2024-05") ==== Right(EvidenceDate.OfMonth(2024, 5)),
-        EvidenceDate.from("2016-12") ==== Right(EvidenceDate.OfMonth(2016, 12)),
-        EvidenceDate.render(EvidenceDate.OfMonth(2024, 5)) ==== "2024-05",
-        EvidenceDate.render(EvidenceDate.OfYear(2019)) ==== "2019",
+        EvidenceDate.from("2024") ==== Right(EvidenceDate.OfYear(EvidenceYear.unsafeFrom(2024))),
+        EvidenceDate.from("2024-05") ==== Right(
+          EvidenceDate.OfMonth(EvidenceYear.unsafeFrom(2024), EvidenceMonth.unsafeFrom(5))
+        ),
+        EvidenceDate.from("2016-12") ==== Right(
+          EvidenceDate.OfMonth(EvidenceYear.unsafeFrom(2016), EvidenceMonth.unsafeFrom(12))
+        ),
+        EvidenceDate.render(
+          EvidenceDate.OfMonth(EvidenceYear.unsafeFrom(2024), EvidenceMonth.unsafeFrom(5))
+        ) ==== "2024-05",
+        EvidenceDate.render(EvidenceDate.OfYear(EvidenceYear.unsafeFrom(2019))) ==== "2019",
       )
     )
 
@@ -53,17 +59,23 @@ object EvidenceDateSpec extends Properties {
   def labels: Result =
     Result.all(
       List(
-        EvidenceDate.label(EvidenceDate.OfMonth(2024, 1)) ==== "Jan 2024",
-        EvidenceDate.label(EvidenceDate.OfMonth(2018, 9)) ==== "Sep 2018",
-        EvidenceDate.label(EvidenceDate.OfMonth(2026, 12)) ==== "Dec 2026",
-        EvidenceDate.label(EvidenceDate.OfYear(2016)) ==== "2016",
+        EvidenceDate.label(
+          EvidenceDate.OfMonth(EvidenceYear.unsafeFrom(2024), EvidenceMonth.unsafeFrom(1))
+        ) ==== "Jan 2024",
+        EvidenceDate.label(
+          EvidenceDate.OfMonth(EvidenceYear.unsafeFrom(2018), EvidenceMonth.unsafeFrom(9))
+        ) ==== "Sep 2018",
+        EvidenceDate.label(
+          EvidenceDate.OfMonth(EvidenceYear.unsafeFrom(2026), EvidenceMonth.unsafeFrom(12))
+        ) ==== "Dec 2026",
+        EvidenceDate.label(EvidenceDate.OfYear(EvidenceYear.unsafeFrom(2016))) ==== "2016",
       )
     )
 
   def yearOf: Property =
     for {
       year  <- Gens.genYear.log("year")
-      month <- Gen.int(Range.linear(1, 12)).log("month")
+      month <- Gens.genMonth.log("month")
     } yield Result.all(
       List(
         EvidenceDate.year(EvidenceDate.OfYear(year)) ==== year,
@@ -77,8 +89,8 @@ object EvidenceDateSpec extends Properties {
       b <- Gens.genEvidenceDate.log("b")
     } yield {
       def key(date: EvidenceDate): (Int, Int) = date match {
-        case EvidenceDate.OfYear(year) => (year, 0)
-        case EvidenceDate.OfMonth(year, month) => (year, month)
+        case EvidenceDate.OfYear(year) => (year.value, 0)
+        case EvidenceDate.OfMonth(year, month) => (year.value, month.value)
       }
       val expected                            = Ordering[(Int, Int)].compare(key(a), key(b))
       Integer.signum(EvidenceDate.ordering.compare(a, b)) ==== Integer.signum(expected)

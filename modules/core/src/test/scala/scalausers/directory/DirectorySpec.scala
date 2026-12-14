@@ -246,7 +246,11 @@ object DirectorySpec extends Properties {
         CountryCode.unsafeFrom(code),
         City.unsafeFrom(NonBlankString("City")),
         ScalaUse.unsafeFrom(NonBlankString("Backend services")),
-        Evidence(HttpsUrl.unsafeFrom(Uri("https://example.com/a")), EvidenceType.Talk, EvidenceDate.OfMonth(2024, 1)),
+        Evidence(
+          HttpsUrl.unsafeFrom(Uri("https://example.com/a")),
+          EvidenceType.Talk,
+          EvidenceDate.OfMonth(EvidenceYear.unsafeFrom(2024), EvidenceMonth.unsafeFrom(1))
+        ),
         Status.Active,
       )
     val result                                                             = Catalog.from(

@@ -44,8 +44,8 @@ object CatalogSpec extends Properties {
       status,
     )
 
-  private val recent = EvidenceDate.OfMonth(2024, 5)
-  private val old    = EvidenceDate.OfMonth(2019, 3)
+  private val recent = EvidenceDate.OfMonth(EvidenceYear.unsafeFrom(2024), EvidenceMonth.unsafeFrom(5))
+  private val old    = EvidenceDate.OfMonth(EvidenceYear.unsafeFrom(2019), EvidenceMonth.unsafeFrom(3))
 
   def valid: Property =
     for {

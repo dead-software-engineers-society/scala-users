@@ -36,7 +36,7 @@ object SearchSpec extends Properties {
     Evidence(
       HttpsUrl.unsafeFrom(Uri("https://github.com/VirtusLab/scala-cli")),
       EvidenceType.OpenSource,
-      EvidenceDate.OfMonth(2026, 12)
+      EvidenceDate.OfMonth(EvidenceYear.unsafeFrom(2026), EvidenceMonth.unsafeFrom(12))
     ),
     Status.Active,
   )

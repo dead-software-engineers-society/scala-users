@@ -79,7 +79,7 @@ object TechStack {
   /** The source of the site, as the last card of the tech stack. */
   val Source: Tool = Tool(
     ToolName(NonBlankString("Scala Users on GitHub")),
-    Uri("https://github.com/dead-software-engineers-society/scala-users"),
+    Site.RepositoryUrl,
     ToolPurpose(NonBlankString("All the code and the data of this site.")),
   )
 
