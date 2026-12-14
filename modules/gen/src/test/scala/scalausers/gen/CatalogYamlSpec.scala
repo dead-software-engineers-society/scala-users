@@ -17,7 +17,8 @@ object CatalogYamlSpec extends Properties {
     example("YAML that is not valid gives an error", notYaml),
     example("a status that is not allowed gives an error that names the value", invalidStatus),
     example("a URL with http gives an error", httpUrl),
-    example("the same company two times in one country gives an error", duplicate),
+    example("the same company two times gives an error", duplicate),
+    example("an office with a city and its own Scala work decodes", officeWithWork),
   )
 
   private def yaml(code: String, status: String, url: String, date: String): String =
@@ -28,18 +29,25 @@ object CatalogYamlSpec extends Properties {
        |    continent: europe
        |    latitude: 61.0
        |    longitude: 9.0
+       |  - code: "se"
+       |    name: "Sweden"
+       |    continent: europe
+       |    latitude: 62.0
+       |    longitude: 15.0
        |
        |companies:
-       |  # Norway
        |  - name: "Cognite"
-       |    country: $code
-       |    city: "Oslo"
-       |    use: "Industrial data platform and its Scala SDK"
-       |    evidence:
-       |      url: "$url"
-       |      type: open-source
-       |      date: $date
-       |    status: $status
+       |    headquarters:
+       |      country: $code
+       |      city: "Oslo"
+       |      use: "Industrial data platform and its Scala SDK"
+       |      evidence:
+       |        url: "$url"
+       |        type: open-source
+       |        date: $date
+       |      status: $status
+       |    offices:
+       |      - country: "se"
        |""".stripMargin
 
   private val url = "https://github.com/cognitedata/cognite-sdk-scala"
@@ -64,20 +72,33 @@ object CatalogYamlSpec extends Properties {
               Country.Name(NonBlankString("Norway")),
               Continent.Europe,
               GeoPoint(GeoPoint.Latitude(61.0), GeoPoint.Longitude(9.0)),
-            )
+            ),
+            Country(
+              Country.Code("se"),
+              Country.Name(NonBlankString("Sweden")),
+              Continent.Europe,
+              GeoPoint(GeoPoint.Latitude(62.0), GeoPoint.Longitude(15.0)),
+            ),
           ),
           List(
             Company(
               Company.Name(NonBlankString("Cognite")),
-              Country.Code("no"),
-              Company.City(NonBlankString("Oslo")),
-              Company.ScalaUse(NonBlankString("Industrial data platform and its Scala SDK")),
-              Evidence(
-                HttpsUrl.unsafeFrom(Uri.unsafeFrom(url)),
-                EvidenceType.OpenSource,
-                EvidenceDate.OfYearMonth(EvidenceDate.Year(2026), EvidenceDate.Month(Month(12)))
+              Location.Headquarters(
+                Country.Code("no"),
+                Company.City(NonBlankString("Oslo")),
+                Some(
+                  ScalaWork(
+                    Company.ScalaUse(NonBlankString("Industrial data platform and its Scala SDK")),
+                    Evidence(
+                      HttpsUrl.unsafeFrom(Uri.unsafeFrom(url)),
+                      EvidenceType.OpenSource,
+                      EvidenceDate.OfYearMonth(EvidenceDate.Year(2026), EvidenceDate.Month(Month(12)))
+                    ),
+                    Status.Active,
+                  )
+                ),
               ),
-              Status.Active,
+              List(Location.Office(Country.Code("se"), None, None)),
             )
           ),
         )
@@ -88,14 +109,16 @@ object CatalogYamlSpec extends Properties {
       List("\"no\"", "no").map { code =>
         CatalogYaml
           .decode(yaml(code, "active", url, "\"2026-12\""))
-          .map(_.companies.map(_.country.value)) ==== Right(
+          .map(_.companies.map(_.headquarters.country.value)) ==== Right(
           List("no")
         )
       }
     )
 
   def yearAsNumber: Result =
-    CatalogYaml.decode(yaml("\"no\"", "old-evidence", url, "2016")).map(_.companies.map(_.evidence.date)) ====
+    CatalogYaml
+      .decode(yaml("\"no\"", "old-evidence", url, "2016"))
+      .map(_.companies.flatMap(_.work.map(_._2.evidence.date))) ====
       Right(List(EvidenceDate.OfYear(EvidenceDate.Year(2016))))
 
   def jsonIsYaml: Property =
@@ -126,6 +149,24 @@ object CatalogYamlSpec extends Properties {
   def duplicate: Result = {
     val one   = yaml("\"no\"", "active", url, "\"2026-12\"")
     val entry = one.substring(one.indexOf("  - name:"))
-    failsWith(one + entry, "The company `Cognite` is in the country `no` more than one time.")
+    failsWith(one + entry, "The company `Cognite` is in `companies` more than one time.")
+  }
+
+  def officeWithWork: Result = {
+    val office =
+      s"""      - country: "se"
+         |        city: "Stockholm"
+         |        use: "Data pipelines"
+         |        evidence:
+         |          url: "https://example.com/jobs/1"
+         |          type: job-ad
+         |          date: "2025-03"
+         |        status: active
+         |""".stripMargin
+    val raw    = yaml("\"no\"", "active", url, "\"2026-12\"").replace("      - country: \"se\"\n", office)
+    CatalogYaml
+      .decode(raw)
+      .map(_.companies.flatMap(_.offices).map(o => (o.city.map(_.value.value), o.work.map(_.use.value.value)))) ====
+      Right(List((Some("Stockholm"), Some("Data pipelines"))))
   }
 }

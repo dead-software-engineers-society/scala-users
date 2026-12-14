@@ -2,6 +2,7 @@ package scalausers.model
 
 import hedgehog.*
 import hedgehog.runner.*
+import cats.syntax.all.*
 import io.circe.parser.decode
 import io.circe.syntax.*
 import refined4s.types.all.*
@@ -20,6 +21,10 @@ object CodecsSpec extends Properties {
     example("an unknown continent does not decode", invalidContinent),
     example("a date decodes from a string and from a number, and a wrong date does not decode", dates),
     example("the errors of the catalog rules are in the decoding error", catalogErrors),
+    example("a location with only some of use, evidence and status does not decode", partialWork),
+    example("a headquarters with no city does not decode", headquartersWithoutCity),
+    example("an office with no city, a location with no Scala work and no offices decode", optionalFields),
+    example("the encoder writes no city and no Scala work for a location that has none", encodeOptionalFields),
     example("a latitude or a longitude outside the range does not decode", invalidCoordinates),
   )
 
@@ -40,11 +45,14 @@ object CodecsSpec extends Properties {
        |  "companies": [
        |    {
        |      "name": "Scala Shop",
-       |      "country": "$companyCountry",
-       |      "city": "Sydney",
-       |      "use": "Payments backend with Cats Effect",
-       |      "evidence": { "url": "$url", "type": "$kind", "date": $date },
-       |      "status": "$status"
+       |      "headquarters": {
+       |        "country": "$companyCountry",
+       |        "city": "Sydney",
+       |        "use": "Payments backend with Cats Effect",
+       |        "evidence": { "url": "$url", "type": "$kind", "date": $date },
+       |        "status": "$status"
+       |      },
+       |      "offices": []
        |    }
        |  ]
        |}""".stripMargin
@@ -64,15 +72,20 @@ object CodecsSpec extends Properties {
     List(
       Company(
         Company.Name(NonBlankString("Scala Shop")),
-        Country.Code("au"),
-        Company.City(NonBlankString("Sydney")),
-        Company.ScalaUse(NonBlankString("Payments backend with Cats Effect")),
-        Evidence(
-          HttpsUrl.unsafeFrom(Uri("https://example.com/blog/scala")),
-          EvidenceType.EngineeringBlog,
-          EvidenceDate.OfYearMonth(EvidenceDate.Year(2024), EvidenceDate.Month(Month(5))),
+        Location.Headquarters(
+          Country.Code("au"),
+          Company.City(NonBlankString("Sydney")),
+          ScalaWork(
+            Company.ScalaUse(NonBlankString("Payments backend with Cats Effect")),
+            Evidence(
+              HttpsUrl.unsafeFrom(Uri("https://example.com/blog/scala")),
+              EvidenceType.EngineeringBlog,
+              EvidenceDate.OfYearMonth(EvidenceDate.Year(2024), EvidenceDate.Month(Month(5))),
+            ),
+            Status.Active,
+          ).some,
         ),
-        Status.Active,
+        Nil,
       )
     ),
   )
@@ -143,7 +156,7 @@ object CodecsSpec extends Properties {
   def dates: Result = {
     def decoded(date: String, status: String): Either[String, List[EvidenceDate]] =
       decode[Catalog](json("au", status, "https://example.com/a", "talk", date, "oceania", "-25.0", "au"))
-        .map(_.companies.map(_.evidence.date))
+        .map(_.companies.flatMap(_.work.map(_._2.evidence.date)))
         .left
         .map(_.getMessage)
     Result.all(
@@ -186,5 +199,71 @@ object CodecsSpec extends Properties {
           "latitude"
         )
       }
+    )
+
+  /** The data file with Australia and New Zealand, and the company `Scala Shop` with these 2 locations. */
+  private def twoLocations(headquarters: String, office: String): String =
+    s"""{
+       |  "countries": [
+       |    { "code": "au", "name": "Australia", "continent": "oceania", "latitude": -25.0, "longitude": 134.0 },
+       |    { "code": "nz", "name": "New Zealand", "continent": "oceania", "latitude": -41.0, "longitude": 174.0 }
+       |  ],
+       |  "companies": [
+       |    { "name": "Scala Shop", "headquarters": $headquarters, "offices": [$office] }
+       |  ]
+       |}""".stripMargin
+
+  private val work: String =
+    """"use": "Payments backend", "evidence": { "url": "https://example.com/a", "type": "talk", "date": "2024-05" }, "status": "active""""
+
+  def partialWork: Result =
+    Result.all(
+      List(
+        """"use": "Payments backend"""",
+        """"status": "active"""",
+        """"use": "Payments backend", "evidence": { "url": "https://example.com/a", "type": "talk", "date": "2024-05" }""",
+      ).flatMap { fields =>
+        List(
+          failsWith(
+            twoLocations(s"""{ "country": "au", "city": "Sydney", $fields }""", s"""{ "country": "nz", $work }"""),
+            "A location must have `use`, `evidence` and `status` together, or none of them.",
+          ),
+          failsWith(
+            twoLocations(s"""{ "country": "au", "city": "Sydney", $work }""", s"""{ "country": "nz", $fields }"""),
+            "A location must have `use`, `evidence` and `status` together, or none of them.",
+          ),
+        )
+      }
+    )
+
+  def headquartersWithoutCity: Result =
+    failsWith(twoLocations(s"""{ "country": "au", $work }""", """{ "country": "nz" }"""), "city")
+
+  def optionalFields: Result = {
+    val noOffices = s"""{
+       |  "countries": [
+       |    { "code": "au", "name": "Australia", "continent": "oceania", "latitude": -25.0, "longitude": 134.0 }
+       |  ],
+       |  "companies": [ { "name": "Scala Shop", "headquarters": { "country": "au", "city": "Sydney", $work } } ]
+       |}""".stripMargin
+    Result.all(
+      List(
+        decode[Catalog](twoLocations(s"""{ "country": "au", "city": "Sydney" }""", s"""{ "country": "nz", $work }"""))
+          .map(_.companies.map(company => (company.headquarters.work.isEmpty, company.offices.map(_.city)))) ==== Right(
+          List((true, List(none[Company.City])))
+        ),
+        decode[Catalog](noOffices).map(_.companies.map(_.offices)) ==== Right(List(Nil)),
+      )
+    )
+  }
+
+  def encodeOptionalFields: Result =
+    decode[Catalog](twoLocations(s"""{ "country": "au", "city": "Sydney", $work }""", """{ "country": "nz" }"""))
+      .map(_.companies.map(_.asJson.noSpaces)) ==== Right(
+      List(
+        """{"name":"Scala Shop","headquarters":{"country":"au","city":"Sydney","use":"Payments backend",""" +
+          """"evidence":{"url":"https://example.com/a","type":"talk","date":"2024-05"},"status":"active"},""" +
+          """"offices":[{"country":"nz"}]}"""
+      )
     )
 }

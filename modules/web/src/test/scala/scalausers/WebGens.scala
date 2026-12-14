@@ -1,5 +1,6 @@
 package scalausers
 
+import cats.syntax.all.*
 import refined4s.types.all.*
 import hedgehog.*
 import scalausers.app.{Arrival, DataState, LoadError, Model, Page}
@@ -79,8 +80,16 @@ object WebGens {
   ): Company =
     Company(
       Company.Name.unsafeFrom(NonBlankString.unsafeFrom(name)),
-      Country.Code.unsafeFrom(code),
-      Company.City.unsafeFrom(NonBlankString.unsafeFrom(city)),
+      Location.Headquarters(
+        Country.Code.unsafeFrom(code),
+        Company.City.unsafeFrom(NonBlankString.unsafeFrom(city)),
+        work(use, url, kind, date).some,
+      ),
+      Nil,
+    )
+
+  def work(use: String, url: String, kind: EvidenceType, date: EvidenceDate): ScalaWork =
+    ScalaWork(
       Company.ScalaUse.unsafeFrom(NonBlankString.unsafeFrom(use)),
       Evidence(HttpsUrl.unsafeFrom(Uri.unsafeFrom(url)), kind, date),
       Status.ofDate(date),
@@ -132,15 +141,44 @@ object WebGens {
     ),
   )
 
+  val sampleCountries: List[Country] = List(
+    country("au", "Australia", Continent.Oceania, -25.0, 134.0),
+    country("jp", "Japan", Continent.Asia, 36.0, 138.0),
+    country("pl", "Poland", Continent.Europe, 52.0, 19.5),
+  )
+
   val sampleCatalog: Catalog =
+    Catalog.from(sampleCountries, sampleCompanies).fold(errors => sys.error(errors.toList.mkString(", ")), identity)
+
+  /** The sample companies, with 2 offices: Alpha in Japan with no Scala work and no city, and Delta in Australia in
+    * Perth with its own Scala work.
+    */
+  val officeCatalog: Catalog =
     Catalog
       .from(
-        List(
-          country("au", "Australia", Continent.Oceania, -25.0, 134.0),
-          country("jp", "Japan", Continent.Asia, 36.0, 138.0),
-          country("pl", "Poland", Continent.Europe, 52.0, 19.5),
-        ),
-        sampleCompanies,
+        sampleCountries,
+        sampleCompanies.map { company =>
+          company.name.value.value match {
+            case "Alpha" =>
+              company.copy(offices = List(Location.Office(jp, none[Company.City], none[ScalaWork])))
+            case "Delta" =>
+              company.copy(offices =
+                List(
+                  Location.Office(
+                    au,
+                    Company.City(NonBlankString("Perth")).some,
+                    work(
+                      "Data pipelines",
+                      "https://delta.example.com/jobs/1",
+                      EvidenceType.JobAd,
+                      EvidenceDate.OfYearMonth(EvidenceDate.Year(2025), EvidenceDate.Month(Month(3))),
+                    ).some,
+                  )
+                )
+              )
+            case _ => company
+          }
+        },
       )
       .fold(errors => sys.error(errors.toList.mkString(", ")), identity)
 

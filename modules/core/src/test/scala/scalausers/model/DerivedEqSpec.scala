@@ -33,8 +33,8 @@ object DerivedEqSpec extends Properties {
   def companyAgrees: Property =
     for {
       code <- Gens.genCountryCode.log("code")
-      a    <- Gens.genCompany("Alpha", code).log("a")
-      b    <- Gen.choice1(Gen.constant(a), Gens.genCompany("Alpha", code)).log("b")
+      a    <- Gens.genCompany("Alpha", code, List(Country.Code("aq"))).log("a")
+      b    <- Gen.choice1(Gen.constant(a), Gens.genCompany("Alpha", code, List(Country.Code("aq")))).log("b")
     } yield agrees(a, b)
 
   def evidenceDateAgrees: Property =

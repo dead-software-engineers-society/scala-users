@@ -1,7 +1,8 @@
 package scalausers
 
-import refined4s.types.all.*
+import cats.syntax.all.*
 import hedgehog.*
+import refined4s.types.all.*
 import scalausers.model.*
 
 /** Generators of valid model values for the tests. */
@@ -48,20 +49,46 @@ object Gens {
       date <- genEvidenceDate
     } yield Evidence(url, kind, date)
 
-  /** A company whose status agrees with its evidence date. */
-  def genCompany(name: String, country: Country.Code): Gen[Company] =
+  def genCity: Gen[Company.City] = genWords(2).map(city => Company.City.unsafeFrom(NonBlankString.unsafeFrom(city)))
+
+  /** Scala work whose status agrees with its evidence date. */
+  val genScalaWork: Gen[ScalaWork] =
     for {
-      city     <- genWords(2)
       use      <- genWords(8)
       evidence <- genEvidence
-    } yield Company(
-      Company.Name.unsafeFrom(NonBlankString.unsafeFrom(name)),
-      country,
-      Company.City.unsafeFrom(NonBlankString.unsafeFrom(city)),
+    } yield ScalaWork(
       Company.ScalaUse.unsafeFrom(NonBlankString.unsafeFrom(use)),
       evidence,
       Status.ofDate(evidence.date),
     )
+
+  def genOffice(country: Country.Code): Gen[Location.Office] =
+    for {
+      city <- genCity.option
+      work <- genScalaWork.option
+    } yield Location.Office(country, city, work)
+
+  /** A company with its headquarters in `headquarters` and an office in each of `offices`. Each location can have
+    * Scala work, and at least one has some.
+    */
+  def genCompany(name: String, headquarters: Country.Code, offices: List[Country.Code]): Gen[Company] =
+    for {
+      city     <- genCity
+      work     <- genScalaWork.option
+      others   <- traverse(offices)(genOffice)
+      fallback <- genScalaWork
+    } yield {
+      val hasWork = work.isDefined || others.exists(_.work.isDefined)
+      Company(
+        Company.Name.unsafeFrom(NonBlankString.unsafeFrom(name)),
+        Location.Headquarters(headquarters, city, if (hasWork) work else fallback.some),
+        others,
+      )
+    }
+
+  /** Some of `values`, in the same order. */
+  def genSubset[A](values: List[A]): Gen[List[A]] =
+    traverse(values)(value => Gen.boolean.map(Option.when(_)(value))).map(_.flatten)
 
   def genCountry(code: Country.Code): Gen[Country] =
     for {
@@ -76,15 +103,22 @@ object Gens {
       GeoPoint(GeoPoint.Latitude.unsafeFrom(latitude), GeoPoint.Longitude.unsafeFrom(longitude)),
     )
 
-  /** Countries with different codes, and 1 to 4 companies with different names in each country. */
+  /** Countries with different codes, and 1 to 4 companies with different names and their headquarters in each
+    * country. Each company has offices in some of the other countries. The parts never have `aq` (Antarctica), so
+    * that a test can use it as a country that is not in the list.
+    */
   val genParts: Gen[(List[Country], List[Company])] =
     for {
-      codes     <- genCountryCode.list(Range.linear(1, 6)).map(_.distinct)
+      codes     <- genCountryCode.filter(_.value =!= "aq").list(Range.linear(1, 6)).map(_.distinct)
       countries <- traverse(codes)(genCountry)
       companies <- traverse(codes) { code =>
                      Gen.int(Range.linear(1, 4)).flatMap { count =>
                        traverse((1 to count).toList) { index =>
-                         genWords(2).flatMap(name => genCompany(s"$name ${code.value} ${index.toString}", code))
+                         for {
+                           name    <- genWords(2)
+                           offices <- genSubset(codes.filterNot(_ === code))
+                           company <- genCompany(s"$name ${code.value} ${index.toString}", code, offices)
+                         } yield company
                        }
                      }
                    }

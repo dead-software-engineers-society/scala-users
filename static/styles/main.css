@@ -778,6 +778,36 @@ select {
   font-weight: 600;
 }
 
+/* In an office, the card links the country of the headquarters. */
+.card .hq {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--text2);
+}
+
+/* When the office has no Scala work, the card says in which country the work that it shows is. */
+.card .work-from {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--text2);
+}
+
+.card .hq a:hover,
+.card .work-from a:hover {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.card .work-from + .use {
+  margin-top: 2px;
+}
+
 .card .use {
   margin: 8px 0 16px;
   font-size: 14px;

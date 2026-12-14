@@ -9,6 +9,8 @@ body:
         The site lists a company only when a public source of the company shows its Scala work. The accepted sources are an engineering blog post, an open source repository, a job ad on the job board of the company, a careers page, a conference talk, a case study by a vendor, and the adopter lists of ZIO and Typelevel Cats.
 
         A job aggregator, a forum post, a personal page and the home page of a company are not accepted.
+
+        The site lists the company under the country of its headquarters and under each country where it has an office. To add an office of a company that the site lists already, use the form [Add an office](https://github.com/dead-software-engineers-society/scala-users/issues/new?template=add-office.yml).
   - type: input
     id: name
     attributes:
@@ -16,17 +18,33 @@ body:
     validations:
       required: true
   - type: input
+    id: headquarters-country
+    attributes:
+      label: "Headquarters country"
+      description: "The country of the main office of the company"
+      placeholder: "Australia"
+    validations:
+      required: true
+  - type: input
+    id: headquarters-city
+    attributes:
+      label: "Headquarters city"
+      description: "The city of the main office of the company"
+      placeholder: "Sydney"
+    validations:
+      required: true
+  - type: input
     id: country
     attributes:
-      label: "Country"
-      description: "The country where the Scala team works. Open one issue for each country."
+      label: "Country of the Scala work"
+      description: "The country where the Scala team works. It can be the headquarters country."
       placeholder: "Australia"
     validations:
       required: true
   - type: input
     id: city
     attributes:
-      label: "City"
+      label: "City of the Scala work"
       description: "The city where the Scala team works"
       placeholder: "Sydney"
     validations:
@@ -69,6 +87,14 @@ body:
       placeholder: "2026-05"
     validations:
       required: true
+  - type: textarea
+    id: offices
+    attributes:
+      label: "Other offices"
+      description: "Other countries where the company has an office, with a link to a page that shows each office, for example the offices page of the company or a job ad in that country"
+      placeholder: "New Zealand: https://example.com/offices"
+    validations:
+      required: false
   - type: textarea
     id: notes
     attributes:

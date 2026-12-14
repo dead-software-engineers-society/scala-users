@@ -112,7 +112,10 @@ object PageView {
         ),
         pageTitle(List(Ui.flag(country.code), text(country.name.render))),
         p(cls := "lede")(
-          text(s"${Ui.companies(count)} with public evidence of Scala work in ${country.name.render}")
+          text(
+            s"${Ui.companies(count)} with public evidence of Scala work, and with the headquarters or an office in " +
+              country.name.render
+          )
         ),
       )
     )

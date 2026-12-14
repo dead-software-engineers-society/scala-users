@@ -7,30 +7,48 @@ import extras.render.syntax.*
 import scalausers.model.*
 import scalausers.router.Route
 
-/** A country with the number of its companies. */
+/** A country with the number of the companies that have a location in it. */
 final case class CountryCount(country: Country, count: Int) derives Eq
 
-/** A continent with the number of its companies, and its countries in the order of their names. */
+/** A continent with the number of the companies that have a location in it, and its countries in the order of their
+  * names. A company with locations in 2 countries of the continent counts one time for the continent.
+  */
 final case class ContinentCount(continent: Continent, count: Int, countries: List[CountryCount]) derives Eq
 
 /** A group of companies with a heading: a continent or a country. `route` is the page of the group. */
-final case class CompanyGroup(title: String, route: Route, country: Option[Country], companies: List[Company])
+final case class CompanyGroup(title: String, route: Route, country: Option[Country], companies: List[CompanyLocation])
     derives Eq
 
 /** The companies of a page: one list, or groups with headings. */
 enum Listing derives Eq {
-  case Flat(companies: List[Company])
+  case Flat(companies: List[CompanyLocation])
   case Grouped(groups: List[CompanyGroup])
 }
 
 /** The pure logic of the pages: which companies a page shows, in which groups, and the counts. */
 object Directory {
 
+  /** Each company in each of its locations. */
+  def entries(catalog: Catalog): List[CompanyLocation] =
+    catalog.companies.flatMap(company => company.locations.map(CompanyLocation(company, _)))
+
+  private def continentOf(catalog: Catalog): Map[Country.Code, Continent] =
+    catalog.countries.map(country => country.code -> country.continent).toMap
+
+  /** Each company one time in each continent where it has a location: in the first of its locations there. */
+  private def byContinent(catalog: Catalog): List[(Continent, CompanyLocation)] = {
+    val continents = continentOf(catalog)
+    entries(catalog)
+      .flatMap(entry => continents.get(entry.location.country).map(_ -> entry))
+      .distinctBy { case (continent, entry) => (continent, entry.company.name.value.value) }
+  }
+
   /** The index of places: each continent that has countries, with the most companies first, and its
     * countries in the order of their names. The counts ignore the search and the filters.
     */
   def places(catalog: Catalog): List[ContinentCount] = {
-    val counts = catalog.companies.groupMapReduce(_.country)(_ => 1)(_ + _)
+    val counts     = entries(catalog).groupMapReduce(_.location.country)(_ => 1)(_ + _)
+    val continents = byContinent(catalog).groupMapReduce(_._1)(_ => 1)(_ + _)
     Continent
       .all
       .flatMap { continent =>
@@ -39,52 +57,58 @@ object Directory {
           .filter(_.continent === continent)
           .sortBy(_.name.value.value)
           .map(country => CountryCount(country, counts.getOrElse(country.code, 0)))
-        Option.when(countries.nonEmpty)(ContinentCount(continent, countries.map(_.count).sum, countries))
+        Option.when(countries.nonEmpty)(ContinentCount(continent, continents.getOrElse(continent, 0), countries))
       }
       .sortBy(place => -place.count)
   }
 
-  /** The companies that belong to a page, before the search and the filters. */
-  def inScope(catalog: Catalog, route: Route): List[Company] = route match {
-    case Route.All | Route.Continents | Route.Countries =>
-      catalog.companies
+  /** The companies that belong to a page, before the search and the filters. The page of all companies has each
+    * company one time, in its headquarters. The continents view has each company one time in each continent.
+    */
+  def inScope(catalog: Catalog, route: Route): List[CompanyLocation] = route match {
+    case Route.All =>
+      catalog.companies.map(company => CompanyLocation(company, company.headquarters))
+    case Route.Continents =>
+      byContinent(catalog).map(_._2)
+    case Route.Countries =>
+      entries(catalog)
     case Route.ContinentOf(continent) =>
       val codes = catalog.countries.filter(_.continent === continent).map(_.code).toSet
-      catalog.companies.filter(company => codes.contains(company.country))
+      entries(catalog).filter(entry => codes.contains(entry.location.country))
     case Route.CountryOf(code) =>
-      catalog.companies.filter(_.country === code)
+      entries(catalog).filter(_.location.country === code)
     // The page about the site lists no companies.
     case Route.BuiltWithScala =>
       Nil
   }
 
-  /** The companies of `companies` that match the query. */
-  private def matching(catalog: Catalog, companies: List[Company], query: Query): List[Company] = {
+  /** The entries of `companies` that match the query. */
+  private def matching(catalog: Catalog, companies: List[CompanyLocation], query: Query): List[CompanyLocation] = {
     val countryOf = catalog.countries.map(country => country.code -> country).toMap
-    companies.filter(company =>
-      countryOf.get(company.country).exists(country => Query.matches(query, company, country))
+    companies.filter(entry =>
+      countryOf.get(entry.location.country).exists(country => Query.matches(query, entry, country))
     )
   }
 
-  /** The number of companies of each country that match the query, from all companies of the catalog.
-    * A country with no company that matches is not in the result.
+  /** The number of companies with a location in each country that match the query, from all locations of the
+    * catalog. A country with no company that matches is not in the result.
     */
   def matchCounts(catalog: Catalog, query: Query): Map[Country.Code, Int] =
-    matching(catalog, catalog.companies, query).groupMapReduce(_.country)(_ => 1)(_ + _)
+    matching(catalog, entries(catalog), query).groupMapReduce(_.location.country)(_ => 1)(_ + _)
 
-  private def sorted(companies: List[Company]): List[Company] =
-    companies.sortBy(company => (Search.fold(company.name.value.value), company.country.value))
+  private def sorted(companies: List[CompanyLocation]): List[CompanyLocation] =
+    companies.sortBy(entry => (Search.fold(entry.company.name.value.value), entry.location.country.value))
 
   /** The companies of a page that match the query, in the order of their names. A group with no company
     * that matches is not in the result.
     */
   def listing(catalog: Catalog, route: Route, query: Query): Listing = {
-    val countryOf = catalog.countries.map(country => country.code -> country).toMap
-    val matching  = sorted(Directory.matching(catalog, inScope(catalog, route), query))
+    val continents = continentOf(catalog)
+    val matching   = sorted(Directory.matching(catalog, inScope(catalog, route), query))
 
     def byCountry(countries: List[Country]): List[CompanyGroup] =
       countries.sortBy(_.name.value.value).flatMap { country =>
-        val companies = matching.filter(_.country === country.code)
+        val companies = matching.filter(_.location.country === country.code)
         Option.when(companies.nonEmpty)(
           CompanyGroup(country.name.render, Route.CountryOf(country.code), country.some, companies)
         )
@@ -95,8 +119,7 @@ object Directory {
         Listing.Flat(matching)
       case Route.Continents =>
         Listing.Grouped(places(catalog).flatMap { place =>
-          val companies =
-            matching.filter(company => countryOf.get(company.country).exists(_.continent === place.continent))
+          val companies = matching.filter(entry => continents.get(entry.location.country).contains(place.continent))
           Option.when(companies.nonEmpty)(
             CompanyGroup(Continent.name(place.continent), Route.ContinentOf(place.continent), none[Country], companies)
           )

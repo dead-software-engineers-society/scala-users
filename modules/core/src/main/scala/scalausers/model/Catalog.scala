@@ -32,19 +32,33 @@ object Catalog {
     val codes = countries.map(_.code).toSet
 
     val duplicateCountries = duplicates(countries)(_.code).map(country => CatalogError.DuplicateCountry(country.code))
-    val unknownCountries   = companies
-      .filterNot(company => codes.contains(company.country))
-      .map(company => CatalogError.UnknownCountry(company.name, company.country))
-    val duplicateCompanies = duplicates(companies)(company => (nameKey(company.name), company.country))
-      .map(company => CatalogError.DuplicateCompany(company.name, company.country))
-    val statusMismatches   = companies
-      .filter(company => company.status =!= Status.ofDate(company.evidence.date))
-      .map(company => CatalogError.StatusMismatch(company.name, company.country, company.status, company.evidence.date))
-    val used               = companies.map(_.country).toSet
+    val duplicateCompanies =
+      duplicates(companies)(company => nameKey(company.name)).map(company =>
+        CatalogError.DuplicateCompany(company.name)
+      )
+    val companyErrors      = companies.flatMap { company =>
+      val locations = company.locations
+      val unknown   = locations
+        .map(_.country)
+        .distinct
+        .filterNot(codes.contains)
+        .map(country => CatalogError.UnknownCountry(company.name, country))
+      val repeated  =
+        duplicates(locations)(_.country).map(location => CatalogError.DuplicateLocation(company.name, location.country))
+      val noWork    = Option.when(company.work.isEmpty)(CatalogError.NoScalaWork(company.name)).toList
+      val mismatch  = locations.flatMap(location =>
+        location
+          .work
+          .filter(work => work.status =!= Status.ofDate(work.evidence.date))
+          .map(work => CatalogError.StatusMismatch(company.name, location.country, work.status, work.evidence.date))
+      )
+      unknown ++ repeated ++ noWork ++ mismatch
+    }
+    val used               = companies.flatMap(_.locations.map(_.country)).toSet
     val unusedCountries = countries.map(_.code).distinct.filterNot(used.contains).map(CatalogError.UnusedCountry.apply)
 
     NonEmptyList
-      .fromList(duplicateCountries ++ unknownCountries ++ duplicateCompanies ++ statusMismatches ++ unusedCountries)
+      .fromList(duplicateCountries ++ duplicateCompanies ++ companyErrors ++ unusedCountries)
       .toLeft(Catalog(countries, companies))
   }
 
@@ -74,16 +88,22 @@ enum CatalogError derives Eq {
   /** The same country code is in the list of countries more than one time. */
   case DuplicateCountry(country: Country.Code)
 
-  /** A company has a country that is not in the list of countries. */
+  /** A location of a company has a country that is not in the list of countries. */
   case UnknownCountry(company: Company.Name, country: Country.Code)
 
-  /** The same company is in one country more than one time. */
-  case DuplicateCompany(company: Company.Name, country: Country.Code)
+  /** The same company is in the list of companies more than one time. */
+  case DuplicateCompany(company: Company.Name)
+
+  /** A company has 2 locations in the same country. */
+  case DuplicateLocation(company: Company.Name, country: Country.Code)
+
+  /** No location of a company has Scala work. */
+  case NoScalaWork(company: Company.Name)
 
   /** The status does not agree with the evidence date (see [[Status.ofDate]]). */
   case StatusMismatch(company: Company.Name, country: Country.Code, status: Status, date: EvidenceDate)
 
-  /** A country of the list has no company. */
+  /** No company has a location in a country of the list. */
   case UnusedCountry(country: Country.Code)
 }
 
@@ -94,8 +114,12 @@ object CatalogError {
       render"The country `$country` is in `countries` more than one time."
     case CatalogError.UnknownCountry(company, country) =>
       render"The company `$company` has the country `$country`, which is not in `countries`."
-    case CatalogError.DuplicateCompany(company, country) =>
-      render"The company `$company` is in the country `$country` more than one time."
+    case CatalogError.DuplicateCompany(company) =>
+      render"The company `$company` is in `companies` more than one time."
+    case CatalogError.DuplicateLocation(company, country) =>
+      render"The company `$company` has more than one location in the country `$country`."
+    case CatalogError.NoScalaWork(company) =>
+      render"The company `$company` has no location with `use`, `evidence` and `status`."
     case CatalogError.StatusMismatch(company, country, status, date) =>
       s"The company `${company.render}` (`${country.render}`) has the status `${Status.slug(status)}`, but its evidence date " +
         s"${date.render} needs the status `${Status.slug(Status.ofDate(date))}`."

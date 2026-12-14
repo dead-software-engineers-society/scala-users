@@ -1,5 +1,6 @@
 package scalausers.gen
 
+import cats.syntax.all.*
 import extras.render.syntax.*
 import scalausers.directory.{ContinentCount, CountryCount, Directory, Listing, Query}
 import scalausers.html.HtmlText
@@ -51,15 +52,29 @@ object IndexHtml {
   private def metaProperty(key: String, value: String): Html[Nothing] =
     meta(attribute("property", key), content := HtmlText.escape(value))
 
-  private def company(catalog: Catalog)(company: Company): Html[Nothing] = {
-    val country  = catalog.country(company.country).fold(company.country.render)(_.name.render)
-    val evidence = s"${EvidenceType.label(company.evidence.kind)}, ${EvidenceDate.label(company.evidence.date)}"
-    li(
-      strong(escaped(company.name.render)),
-      escaped(s", ${company.city.render}, $country. ${company.use.render}. Evidence: "),
-      a(href := HtmlText.escape(company.evidence.url.render), rel := "noopener")(escaped(evidence)),
-      escaped(s". Status: ${Status.label(company.status)}."),
-    )
+  private def countryName(catalog: Catalog, code: Country.Code): String =
+    catalog.country(code).fold(code.render)(_.name.render)
+
+  /** A company in one of its locations, as on its card: the place, the country of the headquarters for an office,
+    * and the Scala work with the country of the work when it is in another country.
+    */
+  private def company(catalog: Catalog)(entry: CompanyLocation): Html[Nothing] = {
+    val location     = entry.location
+    val place        = (location.city.map(_.render).toList :+ countryName(catalog, location.country)).mkString(", ")
+    val headquarters =
+      if (location.isHeadquarters) ""
+      else s" Headquarters: ${countryName(catalog, entry.company.headquarters.country)}."
+    val work         = entry.work.toList.flatMap {
+      case (code, found) =>
+        val from     = if (code === location.country) "" else s"Scala work in ${countryName(catalog, code)}: "
+        val evidence = s"${EvidenceType.label(found.evidence.kind)}, ${EvidenceDate.label(found.evidence.date)}"
+        List(
+          escaped(s" $from${found.use.render}. Evidence: "),
+          a(href := HtmlText.escape(found.evidence.url.render), rel := "noopener")(escaped(evidence)),
+          escaped(s". Status: ${Status.label(found.status)}."),
+        )
+    }
+    li(List(strong(escaped(entry.company.name.render)), escaped(s", $place.$headquarters")) ++ work)
   }
 
   private def countrySection(catalog: Catalog)(place: CountryCount): List[Html[Nothing]] = {

@@ -1,5 +1,6 @@
 package scalausers.view
 
+import cats.syntax.all.*
 import extras.render.syntax.*
 import scalausers.app.Msg
 import scalausers.directory.{CompanyGroup, Listing}
@@ -20,31 +21,61 @@ object CardsView {
   def evidenceLabel(evidence: Evidence): String =
     s"${EvidenceType.label(evidence.kind)}, ${EvidenceDate.label(evidence.date)}"
 
-  def card(catalog: Catalog, level: NameLevel)(company: Company): Html[Msg] = {
-    val countryName = catalog.country(company.country).fold(company.country.render.toUpperCase)(_.name.render)
-    val name        = level match {
+  private def countryName(catalog: Catalog, code: Country.Code): String =
+    catalog.country(code).fold(code.render.toUpperCase)(_.name.render)
+
+  private def countryLink(catalog: Catalog, code: Country.Code): Html[Msg] =
+    a(href := Route.render(Route.CountryOf(code)))(text(countryName(catalog, code)))
+
+  /** The card of a company in one of its locations. In an office, the card links the country of the headquarters.
+    * When the location has no Scala work, the card shows the first work of the company and the country of that work.
+    */
+  def card(catalog: Catalog, level: NameLevel)(entry: CompanyLocation): Html[Msg] = {
+    val company                       = entry.company
+    val location                      = entry.location
+    val work                          = entry.work
+    val name                          = level match {
       case NameLevel.Three => h3(cls := "card-name")(text(company.name.render))
       case NameLevel.Four => h4(cls := "card-name")(text(company.name.render))
     }
-    li(cls := "card")(
-      div(cls := "meta")(
-        Ui.flag(company.country),
-        span(cls := "place")(
-          text(s"${company.city.render}, "),
-          a(href := Route.render(Route.CountryOf(company.country)))(text(countryName)),
-        ),
-        Ui.status(company.status),
-      ),
-      name,
-      p(cls := "use")(text(company.use.render)),
-      p(cls := "ev")(
-        Ui.externalLink(
-          "ev-link",
-          company.evidence.url.value,
-          List(text(evidenceLabel(company.evidence)), Icons.external(13)),
-          s"evidence for ${company.name.render}",
+    val headquarters: List[Html[Msg]] =
+      Option
+        .when(!location.isHeadquarters)(
+          p(cls := "hq")(
+            text("Headquarters: "),
+            Ui.flag(company.headquarters.country),
+            countryLink(catalog, company.headquarters.country),
+          )
         )
-      ),
+        .toList
+    val scala: List[Html[Msg]]        = work.toList.flatMap {
+      case (code, found) =>
+        Option
+          .when(code =!= location.country)(p(cls := "work-from")(text("Scala work in "), countryLink(catalog, code)))
+          .toList ++ List(
+          p(cls := "use")(text(found.use.render)),
+          p(cls := "ev")(
+            Ui.externalLink(
+              "ev-link",
+              found.evidence.url.value,
+              List(text(evidenceLabel(found.evidence)), Icons.external(13)),
+              s"evidence for ${company.name.render}",
+            )
+          ),
+        )
+    }
+    li(cls := "card")(
+      List[Html[Msg]](
+        div(cls := "meta")(
+          List[Html[Msg]](
+            Ui.flag(location.country),
+            span(cls := "place")(
+              location.city.toList.map(city => text(s"${city.render}, ")) :+ countryLink(catalog, location.country)
+            ),
+          ) ++ work.map { case (_, found) => Ui.status(found.status) }.toList
+        ),
+        name,
+      ) ++ headquarters ++ scala
     )
   }
 

@@ -11,17 +11,18 @@ import scalausers.router.Route
 object DirectorySpec extends Properties {
 
   override def tests: List[Test] = List(
-    property("places has each country one time, with the number of its companies", placesCounts),
+    property("places has each country one time, with the number of the companies with a location in it", placesCounts),
     property("places has the continent with the most companies first, and the countries by name", placesOrder),
-    property("the count of a continent is the sum of the counts of its countries", continentSums),
+    property("the count of a continent is the number of the companies with a location in it", continentCounts),
     property("with no filter, the listing of each view has each company of the view one time", listingComplete),
-    property("the page of all companies is one list, sorted by company name", allIsSorted),
+    property("the page of all companies is one list of each company in its headquarters, sorted by name", allIsSorted),
+    property("the continents view has each company one time in each continent where it has a location", continentsOnce),
     property("the continents view has one group for each continent, with a link to the continent", continentsGroups),
     property(
       "a continent page and the countries view have one group for each country, with its flag country",
       countryGroups
     ),
-    property("a country page is one list with the companies of that country only", countryPage),
+    property("a country page is one list with each company that has a location in that country", countryPage),
     property("a country with no company in the data gives an empty list", unknownCountry),
     property("the page about the site has no companies", builtWithScala),
     property("the listing has only the companies that match the query, and no empty group", filtered),
@@ -29,9 +30,10 @@ object DirectorySpec extends Properties {
     property("matchCounts has the number of matching companies of each country that has a match", matchCounts),
     property("with no search and no filter, matchCounts has the count of each country", matchCountsOfEmptyQuery),
     example("the text of the query finds a company by its name in each view", textExample),
+    example("a company is in the views of its headquarters and of each of its offices", officeExample),
   )
 
-  private def companiesOf(listing: Listing): List[Company] = listing match {
+  private def companiesOf(listing: Listing): List[CompanyLocation] = listing match {
     case Listing.Flat(companies) => companies
     case Listing.Grouped(groups) => groups.flatMap(_.companies)
   }
@@ -40,7 +42,17 @@ object DirectorySpec extends Properties {
     List(Route.All, Route.Continents, Route.Countries) ++
       Continent.all.map(Route.ContinentOf.apply) ++ catalog.countries.map(c => Route.CountryOf(c.code))
 
-  private def key(company: Company): (String, String) = (company.name.value.value, company.country.value)
+  private def key(entry: CompanyLocation): (String, String) =
+    (entry.company.name.value.value, entry.location.country.value)
+
+  /** True when the Scala work that the card of the entry shows has the status and the kind. */
+  private def workMatches(entry: CompanyLocation, status: Option[Status], kind: Option[EvidenceType]): Boolean =
+    entry.work.exists {
+      case (_, work) => status.forall(_ === work.status) && kind.forall(_ === work.evidence.kind)
+    }
+
+  private def continentOf(catalog: Catalog, code: Country.Code): Option[String] =
+    catalog.country(code).map(country => Continent.name(country.continent))
 
   def placesCounts: Property =
     for {
@@ -50,8 +62,10 @@ object DirectorySpec extends Properties {
       Result.all(
         List(
           counts.map(_.country.code.value).sorted ==== catalog.countries.map(_.code.value).sorted,
-          Result.all(counts.map(c => c.count ==== catalog.companies.count(_.country === c.country.code))),
-          counts.map(_.count).sum ==== catalog.companies.length,
+          Result.all(
+            counts.map(c => c.count ==== catalog.companies.count(_.locations.exists(_.country === c.country.code)))
+          ),
+          counts.map(_.count).sum ==== Directory.entries(catalog).length,
         )
       )
     }
@@ -75,10 +89,36 @@ object DirectorySpec extends Properties {
       )
     }
 
-  def continentSums: Property =
+  def continentCounts: Property =
     for {
       catalog <- Gens.genCatalog.log("catalog")
-    } yield Result.all(Directory.places(catalog).map(p => p.count ==== p.countries.map(_.count).sum))
+    } yield Result.all(Directory.places(catalog).map { place =>
+      val expected =
+        catalog
+          .companies
+          .count(
+            _.locations
+              .exists(location => continentOf(catalog, location.country).contains(Continent.name(place.continent)))
+          )
+      Result.all(
+        List(place.count ==== expected, Result.assert(place.count <= place.countries.map(_.count).sum))
+      )
+    })
+
+  def continentsOnce: Property =
+    for {
+      catalog <- Gens.genCatalog.log("catalog")
+    } yield {
+      val pairs    = Directory
+        .inScope(catalog, Route.Continents)
+        .map(entry => (continentOf(catalog, entry.location.country), entry.company.name.value.value))
+      val expected = catalog
+        .companies
+        .flatMap(company =>
+          company.locations.map(location => (continentOf(catalog, location.country), company.name.value.value)).distinct
+        )
+      pairs.sorted ==== expected.sorted
+    }
 
   def listingComplete: Property =
     for {
@@ -93,8 +133,14 @@ object DirectorySpec extends Properties {
       catalog <- Gens.genCatalog.log("catalog")
     } yield Directory.listing(catalog, Route.All, Query.empty) match {
       case Listing.Flat(companies) =>
-        val names = companies.map(c => Search.fold(c.name.value.value))
-        Result.all(List(names ==== names.sorted, companies.length ==== catalog.companies.length))
+        val names = companies.map(c => Search.fold(c.company.name.value.value))
+        Result.all(
+          List(
+            names ==== names.sorted,
+            companies.length ==== catalog.companies.length,
+            Result.assert(companies.forall(_.location.isHeadquarters)).log("an entry that is not a headquarters"),
+          )
+        )
       case Listing.Grouped(_) => Result.failure.log("The page of all companies must be one list")
     }
 
@@ -131,7 +177,8 @@ object DirectorySpec extends Properties {
                   groups.map(_.title) ==== sorted.map(_.name.value.value),
                   groups.map(_.route) ==== sorted.map(c => Route.CountryOf(c.code)),
                   Result.all(
-                    groups.map(g => Result.assert(g.companies.forall(c => g.country.exists(_.code === c.country))))
+                    groups
+                      .map(g => Result.assert(g.companies.forall(c => g.country.exists(_.code === c.location.country))))
                   ),
                 )
               )
@@ -154,8 +201,8 @@ object DirectorySpec extends Properties {
       case Listing.Flat(companies) =>
         Result.all(
           List(
-            Result.assert(companies.forall(_.country === country.code)),
-            companies.length ==== catalog.companies.count(_.country === country.code),
+            Result.assert(companies.forall(_.location.country === country.code)),
+            companies.length ==== catalog.companies.count(_.locations.exists(_.country === country.code)),
           )
         )
       case Listing.Grouped(_) => Result.failure.log("A country page must be one list")
@@ -183,7 +230,7 @@ object DirectorySpec extends Properties {
         val listing  = Directory.listing(catalog, route, query)
         val expected = Directory
           .inScope(catalog, route)
-          .filter(c => status.forall(_ === c.status) && kind.forall(_ === c.evidence.kind))
+          .filter(workMatches(_, status, kind))
           .map(key)
           .sorted
         val noEmpty  = listing match {
@@ -210,10 +257,10 @@ object DirectorySpec extends Properties {
       kind    <- Gens.genEvidenceType.option.log("kind")
     } yield {
       val counts   = Directory.matchCounts(catalog, Query("", status, kind))
-      val expected = catalog
-        .companies
-        .filter(c => status.forall(_ === c.status) && kind.forall(_ === c.evidence.kind))
-        .groupBy(_.country.value)
+      val expected = Directory
+        .entries(catalog)
+        .filter(workMatches(_, status, kind))
+        .groupBy(_.location.country.value)
         .map { case (code, companies) => code -> companies.length }
       Result.all(
         List(
@@ -233,27 +280,8 @@ object DirectorySpec extends Properties {
     }
 
   def textExample: Result = {
-    def country(code: String, name: String, continent: Continent): Country =
-      Country(
-        Country.Code.unsafeFrom(code),
-        Country.Name.unsafeFrom(NonBlankString.unsafeFrom(name)),
-        continent,
-        GeoPoint(GeoPoint.Latitude(10.0), GeoPoint.Longitude(10.0)),
-      )
-
     def company(name: String, code: String): Company =
-      Company(
-        Company.Name.unsafeFrom(NonBlankString.unsafeFrom(name)),
-        Country.Code.unsafeFrom(code),
-        Company.City(NonBlankString("City")),
-        Company.ScalaUse(NonBlankString("Backend services")),
-        Evidence(
-          HttpsUrl.unsafeFrom(Uri("https://example.com/a")),
-          EvidenceType.Talk,
-          EvidenceDate.OfYearMonth(EvidenceDate.Year(2024), EvidenceDate.Month(Month(1)))
-        ),
-        Status.Active,
-      )
+      DirectorySpec.company(name, code, Nil)
 
     val result = Catalog.from(
       List(country("au", "Australia", Continent.Oceania), country("jp", "Japan", Continent.Asia)),
@@ -265,7 +293,7 @@ object DirectorySpec extends Properties {
         Result.all(
           List(Route.All, Route.Continents, Route.Countries).map { route =>
             companiesOf(Directory.listing(catalog, route, Query("gam", none[Status], none[EvidenceType])))
-              .map(_.name.value.value) ==== List(
+              .map(_.company.name.value.value) ==== List(
               "Gamma"
             )
           } ++ List(
@@ -277,7 +305,7 @@ object DirectorySpec extends Properties {
               )
             ) ==== Nil,
             companiesOf(Directory.listing(catalog, Route.All, Query("japan", none[Status], none[EvidenceType])))
-              .map(_.name.value.value) ==== List(
+              .map(_.company.name.value.value) ==== List(
               "Gamma"
             ),
           )
@@ -295,4 +323,80 @@ object DirectorySpec extends Properties {
         Directory.listing(catalog, Route.BuiltWithScala, Query.empty) ==== Listing.Flat(Nil),
       )
     )
+
+  private val talk2024 =
+    ScalaWork(
+      Company.ScalaUse(NonBlankString("Backend services")),
+      Evidence(
+        HttpsUrl.unsafeFrom(Uri("https://example.com/a")),
+        EvidenceType.Talk,
+        EvidenceDate.OfYearMonth(EvidenceDate.Year(2024), EvidenceDate.Month(Month(1))),
+      ),
+      Status.Active,
+    )
+
+  private def company(name: String, code: String, offices: List[Location.Office]): Company =
+    Company(
+      Company.Name.unsafeFrom(NonBlankString.unsafeFrom(name)),
+      Location.Headquarters(Country.Code.unsafeFrom(code), Company.City(NonBlankString("City")), talk2024.some),
+      offices,
+    )
+
+  private def country(code: String, name: String, continent: Continent): Country =
+    Country(
+      Country.Code.unsafeFrom(code),
+      Country.Name.unsafeFrom(NonBlankString.unsafeFrom(name)),
+      continent,
+      GeoPoint(GeoPoint.Latitude(10.0), GeoPoint.Longitude(10.0)),
+    )
+
+  def officeExample: Result = {
+    val jp     = Country.Code("jp")
+    val alpha  = company("Alpha", "au", List(Location.Office(jp, none[Company.City], none[ScalaWork])))
+    val result = Catalog.from(
+      List(country("au", "Australia", Continent.Oceania), country("jp", "Japan", Continent.Asia)),
+      List(alpha, company("Beta", "au", Nil), company("Gamma", "jp", Nil)),
+    )
+
+    result match {
+      case Right(catalog) =>
+        def names(route: Route, query: Query): List[(String, String)] =
+          companiesOf(Directory.listing(catalog, route, query)).map(key)
+        val places                                                    = Directory.places(catalog)
+        Result.all(
+          List(
+            names(Route.CountryOf(jp), Query.empty) ==== List("Alpha" -> "jp", "Gamma" -> "jp"),
+            names(Route.All, Query.empty) ==== List("Alpha" -> "au", "Beta" -> "au", "Gamma" -> "jp"),
+            // Asia and Oceania have 2 companies each, so they are in the order of `Continent.all`.
+            names(Route.Continents, Query.empty) ==== List(
+              "Alpha" -> "jp",
+              "Gamma" -> "jp",
+              "Alpha" -> "au",
+              "Beta"  -> "au",
+            ),
+            names(Route.Countries, Query.empty) ==== List(
+              "Alpha" -> "au",
+              "Beta"  -> "au",
+              "Alpha" -> "jp",
+              "Gamma" -> "jp",
+            ),
+            // The office in Japan has no Scala work, so its card shows the work of the headquarters in Australia.
+            names(Route.CountryOf(jp), Query("talk", Status.Active.some, EvidenceType.Talk.some)) ==== List(
+              "Alpha" -> "jp",
+              "Gamma" -> "jp",
+            ),
+            places.map(place => (place.continent, place.count)) ==== List(Continent.Asia -> 2, Continent.Oceania -> 2),
+            places.flatMap(_.countries).map(place => place.country.code.value -> place.count) ==== List(
+              "jp" -> 2,
+              "au" -> 2,
+            ),
+            Directory.matchCounts(catalog, Query("alpha", none[Status], none[EvidenceType])) ==== Map(
+              Country.Code("au") -> 1,
+              jp                 -> 1,
+            ),
+          )
+        )
+      case Left(errors) => Result.failure.log(errors.toList.mkString(", "))
+    }
+  }
 }
