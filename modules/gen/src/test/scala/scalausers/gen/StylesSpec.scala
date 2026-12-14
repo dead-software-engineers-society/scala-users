@@ -13,7 +13,10 @@ object StylesSpec extends Properties {
 
   override def tests: List[Test] = List(
     example("the dark colors are for the dark theme, and for the system theme when the system is dark", darkColors),
-    example("the Built with Scala 3 badge shows on a wide screen and hides on a narrow screen", badge),
+    example(
+      "the Built with Scala 3 badge shows its text on a wide screen, and the Scala logo on the right of the first row on a narrow screen",
+      badge
+    ),
   )
 
   /** The root folder of the repository: the first folder, from the working folder up, that has `static/styles`. */
@@ -72,14 +75,41 @@ object StylesSpec extends Properties {
     }
   }
 
+  /** The declarations of the rule that has only the selector `name`, with the indentation `indent`, if there is one. */
+  private def declarations(css: String, indent: String, name: String): Option[String] = {
+    val head  = s"\n$indent$name {\n"
+    val start = css.indexOf(head)
+    Option.when(start >= 0) {
+      val body = start + head.length
+      css.substring(body, css.indexOf(s"\n$indent}", body))
+    }
+  }
+
+  private def has(rule: Option[String], declaration: String): Result =
+    Result.assert(rule.exists(_.contains(declaration))).log(s"$declaration in $rule")
+
   def badge: Result =
     styles match {
       case Right(css) =>
-        val narrow = narrowScreen(css)
+        val narrow                = narrowScreen(css)
+        def wide(name: String)    = declarations(css, "", name)
+        def onPhone(name: String) = declarations(narrow, "  ", name)
         Result.all(
           List(
-            Result.assert(css.contains(".built-with {\n  display: inline-flex;")).log("the badge shows"),
-            Result.assert(narrow.contains(".built-with {\n    display: none;")).log(narrow),
+            has(wide(".built-with"), "display: inline-flex;"),
+            has(wide(".built-with-logo"), "display: none;"),
+            Result.assert(!narrow.contains(".built-with {\n    display: none;")).log(narrow),
+            has(onPhone(".built-with"), "width: 28px;"),
+            has(onPhone(".built-with"), "height: 28px;"),
+            has(onPhone(".built-with"), "margin-left: auto;"),
+            has(onPhone(".built-with"), "background: var(--accent);"),
+            has(onPhone(".built-with .built-with-mark"), "display: none;"),
+            has(onPhone(".built-with-logo"), "display: block;"),
+            has(onPhone(".built-with-text"), "clip-path: inset(50%);"),
+            has(onPhone(".top-right"), "margin-left: 0;"),
+            has(onPhone(".top .wrap"), "gap: 4px 8px;"),
+            has(onPhone(".brand"), "gap: 8px;"),
+            has(onPhone(".theme-btn"), "width: 30px;"),
           )
         )
       case Left(error) => Result.failure.log(error)

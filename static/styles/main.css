@@ -245,6 +245,11 @@ h1:focus {
   background: var(--raised);
 }
 
+/* The Scala logo of the badge shows only on a narrow screen (see the end of this file). */
+.built-with-logo {
+  display: none;
+}
+
 /* The red dot of the badge and of the heading of the "Built with Scala" section. */
 .built-with-mark {
   width: 8px;
@@ -1123,12 +1128,68 @@ select {
     padding: 0 16px;
   }
 
+  /* The gaps are 8px and the theme buttons are 30px wide, so that the first row has space for the badge at a width
+     of 320px: 132px for the name of the site, 28px for the badge and 106px for the theme buttons. */
   .top .wrap {
     height: auto;
     flex-wrap: wrap;
-    gap: 4px 16px;
+    gap: 4px 8px;
     padding-top: 8px;
     padding-bottom: 4px;
+  }
+
+  .brand {
+    gap: 8px;
+  }
+
+  .theme-btn {
+    width: 30px;
+  }
+
+  /* The sentence of the badge is too long for a phone, so the badge is a red circle with the Scala logo, on the right
+     of the first row, before the theme buttons. The sentence stays for a screen reader. */
+  .built-with {
+    width: 28px;
+    height: 28px;
+    margin-left: auto;
+    padding: 0;
+    justify-content: center;
+    border: 0;
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+
+  .built-with:hover {
+    background: var(--accent);
+  }
+
+  .built-with[aria-current] {
+    background: var(--accent);
+    box-shadow:
+      0 0 0 2px var(--bg),
+      0 0 0 4px var(--accent);
+  }
+
+  .built-with .built-with-mark {
+    display: none;
+  }
+
+  .built-with-logo {
+    display: block;
+  }
+
+  .built-with-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .top-right {
+    margin-left: 0;
   }
 
   .views {
@@ -1143,8 +1204,7 @@ select {
     white-space: nowrap;
   }
 
-  .gh,
-  .built-with {
+  .gh {
     display: none;
   }
 
