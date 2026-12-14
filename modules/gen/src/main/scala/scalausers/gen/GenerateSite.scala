@@ -2,7 +2,6 @@ package scalausers.gen
 
 import cats.syntax.all.*
 import io.circe.syntax.*
-import scalausers.data.CatalogCodecs.given
 import scalausers.model.Catalog
 import scalausers.site.Site
 

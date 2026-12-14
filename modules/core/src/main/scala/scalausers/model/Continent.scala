@@ -3,6 +3,8 @@ package scalausers.model
 import cats.Eq
 import cats.derived.*
 import cats.syntax.all.*
+import io.circe.Codec
+import scalausers.data.CatalogCodecs
 
 enum Continent derives Eq {
   case Europe
@@ -24,6 +26,9 @@ object Continent {
       Continent.Oceania,
       Continent.Africa
     )
+
+  given continentCodec: Codec[Continent] =
+    CatalogCodecs.slugCodec("continent", Continent.all)(Continent.slug, Continent.fromSlug)
 
   def name(continent: Continent): String = continent match {
     case Continent.Europe => "Europe"

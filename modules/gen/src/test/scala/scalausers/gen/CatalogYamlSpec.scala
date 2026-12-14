@@ -5,7 +5,6 @@ import hedgehog.*
 import hedgehog.runner.*
 import io.circe.syntax.*
 import scalausers.Gens
-import scalausers.data.CatalogCodecs.given
 import scalausers.model.*
 
 object CatalogYamlSpec extends Properties {

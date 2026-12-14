@@ -5,7 +5,6 @@ import cats.syntax.all.*
 import io.circe.parser.decode
 import org.scalajs.dom
 import scalausers.app.LoadError
-import scalausers.data.CatalogCodecs.given
 import scalausers.model.Catalog
 import scalausers.site.Site
 
