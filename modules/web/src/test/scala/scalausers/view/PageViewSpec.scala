@@ -688,10 +688,12 @@ object PageViewSpec extends Properties {
         cards.flatMap(Rendered.elements).filter(_.name === "h3").map(Rendered.textOf) ==== (TechStack
           .groups
           .map(TechStack.label) :+ "Source"),
-        links.map(Rendered.attribute(_, "href")) ==== tools.map(tool => Some(tool.url)),
+        links.map(Rendered.attribute(_, "href")) ==== tools.map(tool => Some(tool.url.value)),
         links.map(Rendered.attribute(_, "target")) ==== tools.map(_ => Some("_blank")),
-        terms.map(term => Rendered.textOf(term).takeWhile(_ =!= '(').trim) ==== tools.map(_.name),
-        cards.flatMap(Rendered.elements).filter(_.name === "dd").map(Rendered.textOf) ==== tools.map(_.purpose),
+        terms.map(term => Rendered.textOf(term).takeWhile(_ =!= '(').trim) ==== tools.map(_.name.toValue),
+        cards.flatMap(Rendered.elements).filter(_.name === "dd").map(Rendered.textOf) ==== tools.map(
+          _.purpose.toValue
+        ),
       )
     )
   }
@@ -703,8 +705,8 @@ object PageViewSpec extends Properties {
       List(
         items.map(item => Rendered.elements(item).filter(_.name === "strong").map(Rendered.textOf)) ==== TechStack
           .parts
-          .map(part => List(part.name)),
-        items.map(Rendered.textOf) ==== TechStack.parts.map(part => part.name + part.does),
+          .map(part => List(part.name.toValue)),
+        items.map(Rendered.textOf) ==== TechStack.parts.map(part => part.name.toValue + part.does.toValue),
       )
     )
   }

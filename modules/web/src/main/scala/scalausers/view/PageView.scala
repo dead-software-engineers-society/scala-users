@@ -209,7 +209,10 @@ object PageView {
   def content(model: Model): List[Html[Msg]] = model.page match {
     // The page about the site needs no company data.
     case Page.Known(Route.BuiltWithScala) => BuiltWithView.page
-    case Page.Known(_) | Page.NotFound(_) =>
+    // Each route is named, so that the compiler asks about a new route: does its page need the data?
+    case Page.Known(
+          Route.All | Route.Continents | Route.Countries | Route.ContinentOf(_) | Route.CountryOf(_)
+        ) | Page.NotFound(_) =>
       model.data match {
         case DataState.Loading => loading
         case DataState.Failed(error) => failed(LoadError.message(error))

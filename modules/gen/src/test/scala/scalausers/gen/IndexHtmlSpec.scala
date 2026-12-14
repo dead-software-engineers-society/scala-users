@@ -152,7 +152,7 @@ object IndexHtmlSpec extends Properties {
       val groups  = TechStack.groups.map { group =>
         val links = TechStack
           .tools(group)
-          .map(tool => s"""<a href="${tool.url}" rel="noopener">${tool.name}</a>""")
+          .map(tool => s"""<a href="${tool.url.value}" rel="noopener">${tool.name.toValue}</a>""")
           .mkString(", ")
         s"<p><strong>${TechStack.label(group)}</strong>: $links</p>"
       }
