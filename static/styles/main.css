@@ -1278,6 +1278,45 @@ select {
   }
 }
 
+/* The header needs about 1074px for one row. From 641px to 1120px (with space for a font that is a little wider in a
+   different browser), it has two rows: the name of the site, the badge and the theme buttons, then the views and the
+   link to add a company. */
+@media (min-width: 641px) and (max-width: 1120px) {
+  .top .wrap {
+    height: auto;
+    flex-wrap: wrap;
+    gap: 0 24px;
+    padding-top: 12px;
+  }
+
+  /* An empty item with the full width, so that the views start the second row. */
+  .top .wrap::before {
+    content: "";
+    order: 2;
+    flex-basis: 100%;
+    height: 4px;
+  }
+
+  /* The link and the theme buttons are items of the header, so that each one can go on a different row. */
+  .top-right {
+    display: contents;
+  }
+
+  .theme-switch {
+    order: 1;
+    margin-left: auto;
+  }
+
+  .views {
+    order: 3;
+  }
+
+  .gh {
+    order: 4;
+    margin-left: auto;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;

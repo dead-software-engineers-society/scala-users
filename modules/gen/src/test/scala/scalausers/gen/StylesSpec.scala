@@ -17,6 +17,10 @@ object StylesSpec extends Properties {
       "the Built with Scala 3 badge shows its text on a wide screen, and the Scala logo on the right of the first row on a narrow screen",
       badge
     ),
+    example(
+      "the header has two rows from 641px to 1120px: the name, the badge and the theme buttons, then the views and the link to add a company",
+      tabletHeader
+    ),
   )
 
   /** The root folder of the repository: the first folder, from the working folder up, that has `static/styles`. */
@@ -64,9 +68,8 @@ object StylesSpec extends Properties {
       case Left(error) => Result.failure.log(error)
     }
 
-  /** The text of the media query for the narrow screen, up to the next media query. */
-  private def narrowScreen(css: String): String = {
-    val media = "@media (max-width: 640px) {"
+  /** The text of the media query `media`, up to the next media query, or "" when there is no such media query. */
+  private def mediaBlock(css: String, media: String): String = {
     val start = css.indexOf(media)
     if (start < 0) ""
     else {
@@ -74,6 +77,12 @@ object StylesSpec extends Properties {
       css.substring(start, if (next < 0) css.length else next)
     }
   }
+
+  /** The text of the media query for the narrow screen, up to the next media query. */
+  private def narrowScreen(css: String): String = mediaBlock(css, "@media (max-width: 640px) {")
+
+  /** The text of the media query for a tablet or a narrow window, up to the next media query. */
+  private def tabletScreen(css: String): String = mediaBlock(css, "@media (min-width: 641px) and (max-width: 1120px) {")
 
   /** The declarations of the rule that has only the selector `name`, with the indentation `indent`, if there is one. */
   private def declarations(css: String, indent: String, name: String): Option[String] = {
@@ -110,6 +119,28 @@ object StylesSpec extends Properties {
             has(onPhone(".top .wrap"), "gap: 4px 8px;"),
             has(onPhone(".brand"), "gap: 8px;"),
             has(onPhone(".theme-btn"), "width: 30px;"),
+          )
+        )
+      case Left(error) => Result.failure.log(error)
+    }
+
+  def tabletHeader: Result =
+    styles match {
+      case Right(css) =>
+        def onTablet(name: String) = declarations(tabletScreen(css), "  ", name)
+        Result.all(
+          List(
+            has(onTablet(".top .wrap"), "height: auto;"),
+            has(onTablet(".top .wrap"), "flex-wrap: wrap;"),
+            has(onTablet(".top .wrap::before"), "order: 2;"),
+            has(onTablet(".top .wrap::before"), "flex-basis: 100%;"),
+            has(onTablet(".top-right"), "display: contents;"),
+            has(onTablet(".theme-switch"), "order: 1;"),
+            has(onTablet(".theme-switch"), "margin-left: auto;"),
+            has(onTablet(".views"), "order: 3;"),
+            has(onTablet(".gh"), "order: 4;"),
+            has(onTablet(".gh"), "margin-left: auto;"),
+            Result.assert(!tabletScreen(css).contains(".built-with")).log("the badge keeps its sentence on a tablet"),
           )
         )
       case Left(error) => Result.failure.log(error)
