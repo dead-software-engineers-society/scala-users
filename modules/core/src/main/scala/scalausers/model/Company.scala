@@ -34,33 +34,48 @@ object Company {
 
   type Name = Name.Type
   object Name
-      extends Refined[NonBlankString],
+      extends InlinedRefined[NonBlankString],
         CirceRefinedCodec[NonBlankString],
         CatsEqShow[NonBlankString],
         ExtrasRender[NonBlankString] {
     override def invalidReason(a: NonBlankString): String = expectedMessage(Text.Expected)
-    override def predicate(a: NonBlankString): Boolean    = Text.isTrimmed(a)
+    override def predicate(a: NonBlankString): Boolean    = CompanyMacros.isValidText(a.value)
+
+    override inline def inlinedExpectedValue = Text.Expected
+
+    override inline def inlinedPredicate(inline a: NonBlankString): Boolean =
+      ${ CompanyMacros.isValidNameLiteral('a) }
   }
 
   type City = City.Type
   object City
-      extends Refined[NonBlankString],
+      extends InlinedRefined[NonBlankString],
         CirceRefinedCodec[NonBlankString],
         CatsEqShow[NonBlankString],
         ExtrasRender[NonBlankString] {
     override def invalidReason(a: NonBlankString): String = expectedMessage(Text.Expected)
-    override def predicate(a: NonBlankString): Boolean    = Text.isTrimmed(a)
+    override def predicate(a: NonBlankString): Boolean    = CompanyMacros.isValidText(a.value)
+
+    override inline def inlinedExpectedValue = Text.Expected
+
+    override inline def inlinedPredicate(inline a: NonBlankString): Boolean =
+      ${ CompanyMacros.isValidCityLiteral('a) }
   }
 
   /** What the company uses Scala for, as one short text. */
   type ScalaUse = ScalaUse.Type
   object ScalaUse
-      extends Refined[NonBlankString],
+      extends InlinedRefined[NonBlankString],
         CirceRefinedCodec[NonBlankString],
         CatsEqShow[NonBlankString],
         ExtrasRender[NonBlankString] {
     override def invalidReason(a: NonBlankString): String = expectedMessage(Text.Expected)
-    override def predicate(a: NonBlankString): Boolean    = Text.isTrimmed(a)
+    override def predicate(a: NonBlankString): Boolean    = CompanyMacros.isValidText(a.value)
+
+    override inline def inlinedExpectedValue = Text.Expected
+
+    override inline def inlinedPredicate(inline a: NonBlankString): Boolean =
+      ${ CompanyMacros.isValidScalaUseLiteral('a) }
   }
 
   given companyCodec: Codec[Company] =

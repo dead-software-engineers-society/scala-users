@@ -86,9 +86,9 @@ object WebGens {
       Status.ofDate(date),
     )
 
-  val au: Country.Code = Country.Code.unsafeFrom("au")
-  val jp: Country.Code = Country.Code.unsafeFrom("jp")
-  val pl: Country.Code = Country.Code.unsafeFrom("pl")
+  val au: Country.Code = Country.Code("au")
+  val jp: Country.Code = Country.Code("jp")
+  val pl: Country.Code = Country.Code("pl")
 
   /** 4 companies in 3 countries on 3 continents. Oceania has the most companies. Europe and Asia have 1 each,
     * so they are in the order of `Continent.all`: Europe and then Asia.

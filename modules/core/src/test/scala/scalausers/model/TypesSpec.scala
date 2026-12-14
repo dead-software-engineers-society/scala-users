@@ -11,7 +11,12 @@ import scala.compiletime.testing.typeChecks
 object TypesSpec extends Properties {
 
   override def tests: List[Test] = List(
-    property("a country code is 2 lower-case letters", countryCodeValid),
+    property("each ISO 3166-1 alpha-2 code in lower case is a valid country code", countryCodeValid),
+    property(
+      "2 lower-case letters that are not an ISO 3166-1 alpha-2 code are not a valid country code",
+      countryCodeNotIso
+    ),
+    example("the ISO 3166-1 alpha-2 codes are 249 codes of 2 lower-case letters", isoCountryCodes),
     property("a country code with another length is not valid", countryCodeLength),
     example("a country code in upper case, with a digit or with a space is not valid", countryCodeInvalid),
     property("an https URL with a host is valid", httpsUrlValid),
@@ -27,13 +32,27 @@ object TypesSpec extends Properties {
     ),
     property("a latitude is from -90 to 90, and a longitude is from -180 to 180", coordinates),
     property("an evidence year is from 2003 to 2100, and an evidence month is from 1 to 12", evidenceYearAndMonth),
-    example("a literal year, latitude or longitude is checked at compile time", literalsAtCompileTime),
+    example(
+      "a literal year, latitude, longitude, country code, country name or company text is checked at compile time",
+      literalsAtCompileTime
+    ),
   )
 
   def countryCodeValid: Property =
     for {
-      code <- Gen.string(Gen.lower, Range.singleton(2)).log("code")
+      code <- Gen.elementUnsafe(IsoCountryCodes.All.toList.sorted).log("code")
     } yield Country.Code.from(code).map(_.value) ==== Right(code)
+
+  def countryCodeNotIso: Property =
+    for {
+      code <- Gen.string(Gen.lower, Range.singleton(2)).filter(code => !IsoCountryCodes.All.contains(code)).log("code")
+    } yield Result.assert(Country.Code.from(code).isLeft)
+
+  def isoCountryCodes: Result =
+    Result.all(
+      (IsoCountryCodes.All.size ==== 249) ::
+        IsoCountryCodes.All.toList.sorted.map(code => Result.assert(code.matches("[a-z]{2}")).log(code))
+    )
 
   def countryCodeLength: Property =
     for {
@@ -151,6 +170,63 @@ object TypesSpec extends Properties {
         Result.assert(!typeChecks("GeoPoint.Latitude(90.5)")).log("GeoPoint.Latitude(90.5)"),
         Result.assert(typeChecks("GeoPoint.Longitude(180.0)")).log("GeoPoint.Longitude(180.0)"),
         Result.assert(!typeChecks("GeoPoint.Longitude(-180.5)")).log("GeoPoint.Longitude(-180.5)"),
+        Result.assert(typeChecks("""Country.Code("au")""")).log("""Country.Code("au")"""),
+        Result.assert(!typeChecks("""Country.Code("AU")""")).log("""Country.Code("AU")"""),
+        Result.assert(!typeChecks("""Country.Code("aus")""")).log("""Country.Code("aus")"""),
+        Result.assert(!typeChecks("""Country.Code("")""")).log("""Country.Code("")"""),
+        Result.assert(!typeChecks("""Country.Code("zz")""")).log("""Country.Code("zz")"""),
+        Result.assert(!typeChecks("""Country.Code("xk")""")).log("""Country.Code("xk")"""),
+        Result
+          .assert(typeChecks("""Country.Name(NonBlankString("Australia"))"""))
+          .log("""Country.Name(NonBlankString("Australia"))"""),
+        Result
+          .assert(typeChecks("""Country.Name(NonBlankString("New Zealand"))"""))
+          .log("""Country.Name(NonBlankString("New Zealand"))"""),
+        Result
+          .assert(!typeChecks("""Country.Name(NonBlankString(" Australia"))"""))
+          .log("""Country.Name(NonBlankString(" Australia"))"""),
+        Result
+          .assert(!typeChecks("""Country.Name(NonBlankString("Australia\t"))"""))
+          .log("""Country.Name(NonBlankString("Australia\t"))"""),
+        Result
+          .assert(!typeChecks("""{ val name = NonBlankString("Australia"); Country.Name(name) }"""))
+          .log("a Country.Name of a value that is not a literal"),
+        Result
+          .assert(typeChecks("""Company.Name(NonBlankString("Acme"))"""))
+          .log("""Company.Name(NonBlankString("Acme"))"""),
+        Result
+          .assert(!typeChecks("""Company.Name(NonBlankString(" Acme"))"""))
+          .log("""Company.Name(NonBlankString(" Acme"))"""),
+        Result
+          .assert(!typeChecks("""Company.Name(NonBlankString("Acme\t"))"""))
+          .log("""Company.Name(NonBlankString("Acme\t"))"""),
+        Result
+          .assert(!typeChecks("""{ val text = NonBlankString("Acme"); Company.Name(text) }"""))
+          .log("a Company.Name of a value that is not a literal"),
+        Result
+          .assert(typeChecks("""Company.City(NonBlankString("Sydney"))"""))
+          .log("""Company.City(NonBlankString("Sydney"))"""),
+        Result
+          .assert(!typeChecks("""Company.City(NonBlankString(" Sydney"))"""))
+          .log("""Company.City(NonBlankString(" Sydney"))"""),
+        Result
+          .assert(!typeChecks("""Company.City(NonBlankString("Sydney\t"))"""))
+          .log("""Company.City(NonBlankString("Sydney\t"))"""),
+        Result
+          .assert(!typeChecks("""{ val text = NonBlankString("Sydney"); Company.City(text) }"""))
+          .log("a Company.City of a value that is not a literal"),
+        Result
+          .assert(typeChecks("""Company.ScalaUse(NonBlankString("Backend services"))"""))
+          .log("""Company.ScalaUse(NonBlankString("Backend services"))"""),
+        Result
+          .assert(!typeChecks("""Company.ScalaUse(NonBlankString(" Backend services"))"""))
+          .log("""Company.ScalaUse(NonBlankString(" Backend services"))"""),
+        Result
+          .assert(!typeChecks("""Company.ScalaUse(NonBlankString("Backend services\t"))"""))
+          .log("""Company.ScalaUse(NonBlankString("Backend services\t"))"""),
+        Result
+          .assert(!typeChecks("""{ val text = NonBlankString("Backend services"); Company.ScalaUse(text) }"""))
+          .log("a Company.ScalaUse of a value that is not a literal"),
       )
     )
 }

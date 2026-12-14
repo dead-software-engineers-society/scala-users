@@ -144,9 +144,9 @@ object UpdateSpec extends Properties {
           DataState.Failed(LoadError.RequestFailed("x"))
         ) ==== "AU - Scala Users",
         Update.title(
-          Page.Known(Route.CountryOf(Country.Code.unsafeFrom("zz"))),
+          Page.Known(Route.CountryOf(Country.Code("aq"))),
           ready
-        ) ==== "ZZ - Scala Users",
+        ) ==== "AQ - Scala Users",
         Update.title(Page.NotFound("#/x"), ready) ==== "Page not found - Scala Users",
         Update.title(Page.Known(Route.BuiltWithScala), ready) ==== "This site is built with Scala - Scala Users",
         Update.title(

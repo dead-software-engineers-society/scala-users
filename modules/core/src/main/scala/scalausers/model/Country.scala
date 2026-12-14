@@ -53,27 +53,35 @@ object Country {
 
   /** An ISO 3166-1 alpha-2 country code in lower case, for example `au`.
     *
-    * The type checks only the shape. `CountriesSpec` in the `gen` module checks each code of the data file
-    * against the ISO list of the JDK.
+    * The type accepts only the codes in [[IsoCountryCodes.All]], and `apply` checks a literal at compile time.
     */
   type Code = Code.Type
-  object Code extends Refined[String], CirceRefinedCodec[String], CatsEqShow[String], ExtrasRender[String] {
+  object Code extends InlinedRefined[String], CirceRefinedCodec[String], CatsEqShow[String], ExtrasRender[String] {
 
     override def invalidReason(a: String): String =
       expectedMessage("an ISO 3166-1 alpha-2 country code in lower case, for example `au`")
 
-    override def predicate(a: String): Boolean =
-      a.matches("[a-z]{2}")
+    override def predicate(a: String): Boolean = CountryMacros.isValidCode(a)
+
+    override inline def inlinedExpectedValue = "an ISO 3166-1 alpha-2 country code in lower case, for example `au`"
+
+    override inline def inlinedPredicate(inline a: String): Boolean =
+      ${ CountryMacros.isValidCodeLiteral('a) }
   }
 
   type Name = Name.Type
   object Name
-      extends Refined[NonBlankString],
+      extends InlinedRefined[NonBlankString],
         CirceRefinedCodec[NonBlankString],
         CatsEqShow[NonBlankString],
         ExtrasRender[NonBlankString] {
     override def invalidReason(a: NonBlankString): String = expectedMessage(Text.Expected)
-    override def predicate(a: NonBlankString): Boolean    = Text.isTrimmed(a)
+    override def predicate(a: NonBlankString): Boolean    = CountryMacros.isValidName(a.value)
+
+    override inline def inlinedExpectedValue = Text.Expected
+
+    override inline def inlinedPredicate(inline a: NonBlankString): Boolean =
+      ${ CountryMacros.isValidNameLiteral('a) }
   }
 
   /** The data file has the latitude and the longitude as fields of the country, not as one `position` object. */
