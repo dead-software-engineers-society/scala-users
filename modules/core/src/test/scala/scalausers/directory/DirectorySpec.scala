@@ -250,7 +250,7 @@ object DirectorySpec extends Properties {
         Evidence(
           HttpsUrl.unsafeFrom(Uri("https://example.com/a")),
           EvidenceType.Talk,
-          EvidenceDate.OfMonth(EvidenceDate.EvidenceYear.unsafeFrom(2024), EvidenceDate.EvidenceMonth(Month(1)))
+          EvidenceDate.OfMonth(EvidenceDate.Year.unsafeFrom(2024), EvidenceDate.Month(Month(1)))
         ),
         Status.Active,
       )

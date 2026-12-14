@@ -112,7 +112,7 @@ object CompaniesDataSpec extends Properties {
   def dates: Result =
     withCatalog { catalog =>
       val now = YearMonth.now()
-      (EvidenceDate.EvidenceYear.from(now.getYear), now.getMonthValue.refinedNewtype[EvidenceDate.EvidenceMonth])
+      (EvidenceDate.Year.from(now.getYear), now.getMonthValue.refinedNewtype[EvidenceDate.Month])
         .mapN(EvidenceDate.OfMonth.apply) match {
         case Right(today) =>
           Result.all(

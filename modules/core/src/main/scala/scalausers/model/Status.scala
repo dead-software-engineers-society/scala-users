@@ -4,7 +4,6 @@ import cats.Eq
 import cats.derived.*
 import cats.syntax.all.*
 import io.circe.Codec
-import scalausers.data.CatalogCodecs
 
 /** How new the evidence of a company is. */
 enum Status derives Eq {
@@ -23,7 +22,7 @@ object Status {
   /** Evidence from this year or later gives the status [[Status.Active]]. */
   val FirstActiveYear: Int = 2022
 
-  given statusCodec: Codec[Status] = CatalogCodecs.slugCodec("status", Status.all)(Status.slug, Status.fromSlug)
+  given statusCodec: Codec[Status] = slugCodec("status", Status.all)(Status.slug, Status.fromSlug)
 
   /** The status that an evidence date gives. The status of each company in the data file must agree with it. */
   def ofDate(date: EvidenceDate): Status =

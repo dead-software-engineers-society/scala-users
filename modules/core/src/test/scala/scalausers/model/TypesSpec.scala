@@ -130,8 +130,8 @@ object TypesSpec extends Properties {
       value <- Gen.int(Range.linear(-10, 2200)).log("value")
     } yield Result.all(
       List(
-        EvidenceDate.EvidenceYear.from(value).isRight ==== (value >= 2003 && value <= 2100),
-        value.refinedNewtype[EvidenceDate.EvidenceMonth].isRight ==== (value >= 1 && value <= 12),
+        EvidenceDate.Year.from(value).isRight ==== (value >= 2003 && value <= 2100),
+        value.refinedNewtype[EvidenceDate.Month].isRight ==== (value >= 1 && value <= 12),
       )
     )
 }
