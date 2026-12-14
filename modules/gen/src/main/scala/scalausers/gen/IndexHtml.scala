@@ -1,5 +1,6 @@
 package scalausers.gen
 
+import extras.render.syntax.*
 import scalausers.directory.{ContinentCount, CountryCount, Directory, Listing, Query}
 import scalausers.html.HtmlText
 import scalausers.model.*
@@ -51,12 +52,12 @@ object IndexHtml {
     meta(attribute("property", key), content := HtmlText.escape(value))
 
   private def company(catalog: Catalog)(company: Company): Html[Nothing] = {
-    val country  = catalog.country(company.country).fold(company.country.value)(_.name.value.value)
+    val country  = catalog.country(company.country).fold(company.country.render)(_.name.render)
     val evidence = s"${EvidenceType.label(company.evidence.kind)}, ${EvidenceDate.label(company.evidence.date)}"
     li(
-      strong(escaped(company.name.value.value)),
-      escaped(s", ${company.city.value.value}, $country. ${company.use.value.value}. Evidence: "),
-      a(href := HtmlText.escape(company.evidence.url.value.value), rel := "noopener")(escaped(evidence)),
+      strong(escaped(company.name.render)),
+      escaped(s", ${company.city.render}, $country. ${company.use.render}. Evidence: "),
+      a(href := HtmlText.escape(company.evidence.url.render), rel := "noopener")(escaped(evidence)),
       escaped(s". Status: ${Status.label(company.status)}."),
     )
   }
@@ -66,7 +67,7 @@ object IndexHtml {
       case Listing.Flat(found) => found
       case Listing.Grouped(groups) => groups.flatMap(_.companies)
     }
-    List(h3(escaped(place.country.name.value.value)), ul(companies.map(company(catalog))))
+    List(h3(escaped(place.country.name.render)), ul(companies.map(company(catalog))))
   }
 
   private def continentSection(catalog: Catalog)(place: ContinentCount): Html[Nothing] =
@@ -76,7 +77,7 @@ object IndexHtml {
   private def stackGroup(group: ToolGroup): Html[Nothing] = {
     val links     = TechStack
       .tools(group)
-      .map(tool => a(href := HtmlText.escape(tool.url.value), rel := "noopener")(escaped(tool.name.toValue)))
+      .map(tool => a(href := HtmlText.escape(tool.url.value), rel := "noopener")(escaped(tool.name.render)))
     val separated = links.flatMap(link => List(escaped(", "), link)).drop(1)
     p(strong(escaped(TechStack.label(group))) :: escaped(": ") :: separated)
   }

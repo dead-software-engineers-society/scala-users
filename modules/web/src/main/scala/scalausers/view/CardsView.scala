@@ -1,5 +1,6 @@
 package scalausers.view
 
+import extras.render.syntax.*
 import scalausers.app.Msg
 import scalausers.directory.{CompanyGroup, Listing}
 import scalausers.model.*
@@ -20,28 +21,28 @@ object CardsView {
     s"${EvidenceType.label(evidence.kind)}, ${EvidenceDate.label(evidence.date)}"
 
   def card(catalog: Catalog, level: NameLevel)(company: Company): Html[Msg] = {
-    val countryName = catalog.country(company.country).fold(company.country.value.toUpperCase)(_.name.value.value)
+    val countryName = catalog.country(company.country).fold(company.country.render.toUpperCase)(_.name.render)
     val name        = level match {
-      case NameLevel.Three => h3(cls := "card-name")(text(company.name.value.value))
-      case NameLevel.Four => h4(cls := "card-name")(text(company.name.value.value))
+      case NameLevel.Three => h3(cls := "card-name")(text(company.name.render))
+      case NameLevel.Four => h4(cls := "card-name")(text(company.name.render))
     }
     li(cls := "card")(
       div(cls := "meta")(
         Ui.flag(company.country),
         span(cls := "place")(
-          text(s"${company.city.value.value}, "),
+          text(s"${company.city.render}, "),
           a(href := Route.render(Route.CountryOf(company.country)))(text(countryName)),
         ),
         Ui.status(company.status),
       ),
       name,
-      p(cls := "use")(text(company.use.value.value)),
+      p(cls := "use")(text(company.use.render)),
       p(cls := "ev")(
         Ui.externalLink(
           "ev-link",
           company.evidence.url.value,
           List(text(evidenceLabel(company.evidence)), Icons.external(13)),
-          s"evidence for ${company.name.value.value}",
+          s"evidence for ${company.name.render}",
         )
       ),
     )

@@ -1,5 +1,6 @@
 package scalausers.gen
 
+import extras.render.syntax.*
 import scalausers.model.Country
 
 import java.nio.file.Path
@@ -38,7 +39,7 @@ object GenError {
     case GenError.UnreadableResource(path, reason) =>
       s"Cannot read $path: $reason"
     case GenError.MissingFlags(source, codes) =>
-      s"No flag file in ${source.toString} for: ${codes.map(_.value).mkString(", ")}. " +
+      s"No flag file in ${source.toString} for: ${codes.map(_.render).mkString(", ")}. " +
         "Run `npm install` first, which installs the package `flag-icons`. " +
         "If the package has no flag for a country code, the code is not valid."
     case GenError.FlagCopyFailed(target, reason) =>

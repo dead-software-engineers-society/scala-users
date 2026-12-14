@@ -58,7 +58,7 @@ object CodecsSpec extends Properties {
         Country.Code.unsafeFrom("au"),
         Country.Name.unsafeFrom(NonBlankString("Australia")),
         Continent.Oceania,
-        GeoPoint(GeoPoint.Latitude.unsafeFrom(-25.0), GeoPoint.Longitude.unsafeFrom(134.0)),
+        GeoPoint(GeoPoint.Latitude(-25.0), GeoPoint.Longitude(134.0)),
       )
     ),
     List(
@@ -70,7 +70,7 @@ object CodecsSpec extends Properties {
         Evidence(
           HttpsUrl.unsafeFrom(Uri("https://example.com/blog/scala")),
           EvidenceType.EngineeringBlog,
-          EvidenceDate.OfMonth(EvidenceDate.Year.unsafeFrom(2024), EvidenceDate.Month(Month(5))),
+          EvidenceDate.OfMonth(EvidenceDate.Year(2024), EvidenceDate.Month(Month(5))),
         ),
         Status.Active,
       )
@@ -149,13 +149,13 @@ object CodecsSpec extends Properties {
     Result.all(
       List(
         decoded("\"2024-05\"", "active") ==== Right(
-          List(EvidenceDate.OfMonth(EvidenceDate.Year.unsafeFrom(2024), EvidenceDate.Month(Month(5))))
+          List(EvidenceDate.OfMonth(EvidenceDate.Year(2024), EvidenceDate.Month(Month(5))))
         ),
         decoded("\"2016\"", "old-evidence") ==== Right(
-          List(EvidenceDate.OfYear(EvidenceDate.Year.unsafeFrom(2016)))
+          List(EvidenceDate.OfYear(EvidenceDate.Year(2016)))
         ),
         decoded("2016", "old-evidence") ==== Right(
-          List(EvidenceDate.OfYear(EvidenceDate.Year.unsafeFrom(2016)))
+          List(EvidenceDate.OfYear(EvidenceDate.Year(2016)))
         ),
         Result.assert(decoded("\"2024-13\"", "active").isLeft),
         Result.assert(decoded("\"May 2024\"", "active").isLeft),

@@ -3,6 +3,7 @@ package scalausers.directory
 import cats.Eq
 import cats.derived.*
 import cats.syntax.all.*
+import extras.render.syntax.*
 import scalausers.model.*
 import scalausers.router.Route
 
@@ -85,7 +86,7 @@ object Directory {
       countries.sortBy(_.name.value.value).flatMap { country =>
         val companies = matching.filter(_.country === country.code)
         Option.when(companies.nonEmpty)(
-          CompanyGroup(country.name.value.value, Route.CountryOf(country.code), country.some, companies)
+          CompanyGroup(country.name.render, Route.CountryOf(country.code), country.some, companies)
         )
       }
 

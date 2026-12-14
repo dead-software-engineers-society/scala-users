@@ -173,7 +173,7 @@ object IndexHtmlSpec extends Properties {
       au,
       Country.Name.unsafeFrom(NonBlankString("Aus<tralia>")),
       Continent.Oceania,
-      GeoPoint(GeoPoint.Latitude.unsafeFrom(-25.0), GeoPoint.Longitude.unsafeFrom(134.0)),
+      GeoPoint(GeoPoint.Latitude(-25.0), GeoPoint.Longitude(134.0)),
     )
     val company = Company(
       Company.Name.unsafeFrom(NonBlankString("""Fish & <Chips> "Ltd"""")),
@@ -183,7 +183,7 @@ object IndexHtmlSpec extends Properties {
       Evidence(
         HttpsUrl.unsafeFrom(Uri("https://example.com/a?b=1&c='2'")),
         EvidenceType.EngineeringBlog,
-        EvidenceDate.OfMonth(EvidenceDate.Year.unsafeFrom(2024), EvidenceDate.Month(Month(5))),
+        EvidenceDate.OfMonth(EvidenceDate.Year(2024), EvidenceDate.Month(Month(5))),
       ),
       Status.Active,
     )

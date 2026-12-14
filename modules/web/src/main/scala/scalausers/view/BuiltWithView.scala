@@ -1,5 +1,6 @@
 package scalausers.view
 
+import extras.render.syntax.*
 import scalausers.app.Msg
 import scalausers.site.{TechStack, Tool}
 import tyrian.*
@@ -16,8 +17,8 @@ object BuiltWithView {
       dl(
         tools.flatMap(tool =>
           List(
-            dt(Ui.externalLink("stack-link", tool.url, List(text(tool.name.toValue)), spoken)),
-            dd(text(tool.purpose.toValue)),
+            dt(Ui.externalLink("stack-link", tool.url, List(text(tool.name.render)), spoken)),
+            dd(text(tool.purpose.render)),
           )
         )
       ),
@@ -47,7 +48,7 @@ object BuiltWithView {
     section(cls := "about-sec")(
       h2(cls := "sec")(text(TechStack.PartsHeading)),
       ol(cls := "flow")(
-        TechStack.parts.map(part => li(strong(text(part.name.toValue)), p(text(part.does.toValue))))
+        TechStack.parts.map(part => li(strong(text(part.name.render)), p(text(part.does.render))))
       ),
     )
 

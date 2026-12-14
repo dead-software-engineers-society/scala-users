@@ -238,7 +238,7 @@ object DirectorySpec extends Properties {
         Country.Code.unsafeFrom(code),
         Country.Name.unsafeFrom(NonBlankString.unsafeFrom(name)),
         continent,
-        GeoPoint(GeoPoint.Latitude.unsafeFrom(10.0), GeoPoint.Longitude.unsafeFrom(10.0)),
+        GeoPoint(GeoPoint.Latitude(10.0), GeoPoint.Longitude(10.0)),
       )
 
     def company(name: String, code: String): Company =
@@ -250,7 +250,7 @@ object DirectorySpec extends Properties {
         Evidence(
           HttpsUrl.unsafeFrom(Uri("https://example.com/a")),
           EvidenceType.Talk,
-          EvidenceDate.OfMonth(EvidenceDate.Year.unsafeFrom(2024), EvidenceDate.Month(Month(1)))
+          EvidenceDate.OfMonth(EvidenceDate.Year(2024), EvidenceDate.Month(Month(1)))
         ),
         Status.Active,
       )

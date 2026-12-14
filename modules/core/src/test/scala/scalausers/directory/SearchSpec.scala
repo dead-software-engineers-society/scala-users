@@ -25,7 +25,7 @@ object SearchSpec extends Properties {
     Country.Code.unsafeFrom("pl"),
     Country.Name.unsafeFrom(NonBlankString("Poland")),
     Continent.Europe,
-    GeoPoint(GeoPoint.Latitude.unsafeFrom(52.0), GeoPoint.Longitude.unsafeFrom(19.5)),
+    GeoPoint(GeoPoint.Latitude(52.0), GeoPoint.Longitude(19.5)),
   )
 
   private val company: Company = Company(
@@ -36,7 +36,7 @@ object SearchSpec extends Properties {
     Evidence(
       HttpsUrl.unsafeFrom(Uri("https://github.com/VirtusLab/scala-cli")),
       EvidenceType.OpenSource,
-      EvidenceDate.OfMonth(EvidenceDate.Year.unsafeFrom(2026), EvidenceDate.Month(Month(12)))
+      EvidenceDate.OfMonth(EvidenceDate.Year(2026), EvidenceDate.Month(Month(12)))
     ),
     Status.Active,
   )

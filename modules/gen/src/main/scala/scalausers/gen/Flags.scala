@@ -1,6 +1,7 @@
 package scalausers.gen
 
 import cats.syntax.all.*
+import extras.render.syntax.*
 import scalausers.model.Country
 
 import java.nio.file.{Files, Path, StandardCopyOption}
@@ -10,7 +11,7 @@ import scala.util.Using
 /** The flags of the countries. The SVG files come from the npm package `flag-icons`. */
 object Flags {
 
-  private def fileName(code: Country.Code): String = s"${code.value}.svg"
+  private def fileName(code: Country.Code): String = s"${code.render}.svg"
 
   /** Copies the flag of each country from `source` to `target`, and removes the other `.svg` files of `target`,
     * so that the site has the flags of the countries of the data and no others. It copies nothing when a

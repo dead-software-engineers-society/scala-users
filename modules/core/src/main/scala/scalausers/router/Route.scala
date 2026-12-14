@@ -3,6 +3,7 @@ package scalausers.router
 import cats.Eq
 import cats.derived.*
 import cats.syntax.all.*
+import extras.render.syntax.*
 import scalausers.model.{Continent, Country}
 
 /** The pages of the site. Each one has its own hash, so that a link opens it directly. */
@@ -34,7 +35,7 @@ object Route {
     case Route.Continents => "#/continents"
     case Route.ContinentOf(continent) => s"#/continent/${Continent.slug(continent)}"
     case Route.Countries => "#/countries"
-    case Route.CountryOf(country) => s"#/country/${country.value}"
+    case Route.CountryOf(country) => s"#/country/${country.render}"
     case Route.BuiltWithScala => "#/built-with-scala"
   }
 

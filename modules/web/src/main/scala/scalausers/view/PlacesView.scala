@@ -1,5 +1,6 @@
 package scalausers.view
 
+import extras.render.syntax.*
 import scalausers.app.Msg
 import scalausers.directory.{ContinentCount, CountryCount}
 import scalausers.model.Continent
@@ -20,7 +21,7 @@ object PlacesView {
     li(
       Ui.leader(
         Route.CountryOf(place.country.code),
-        List(Ui.flag(place.country.code), span(cls := "name")(text(place.country.name.value.value))),
+        List(Ui.flag(place.country.code), span(cls := "name")(text(place.country.name.render))),
         place.count,
       )
     )

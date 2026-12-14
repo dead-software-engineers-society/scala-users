@@ -4,6 +4,8 @@ import cats.Eq
 import cats.derived.*
 import refined4s.*
 import refined4s.modules.cats.derivation.*
+import refined4s.modules.extras.derivation.*
+import refined4s.modules.extras.derivation.types.all.given
 import refined4s.types.all.*
 
 /* The texts and the address of each tool and part are literals, so `NonBlankString` and `Uri` check them at compile
@@ -19,11 +21,11 @@ object Tool {
 
   /** The name of a tool, for example `Scala 3`. */
   type Name = Name.Type
-  object Name extends Newtype[NonBlankString], CatsEqShow[NonBlankString]
+  object Name extends Newtype[NonBlankString], CatsEqShow[NonBlankString], ExtrasRender[NonBlankString]
 
   /** What a tool does in this site, as one sentence. */
   type Purpose = Purpose.Type
-  object Purpose extends Newtype[NonBlankString], CatsEqShow[NonBlankString]
+  object Purpose extends Newtype[NonBlankString], CatsEqShow[NonBlankString], ExtrasRender[NonBlankString]
 }
 
 /** A part of the site in "How the parts fit", in the order in which the data goes through them. */
@@ -33,11 +35,11 @@ object Part {
 
   /** The name of a part of the site, for example `gen`. */
   type Name = Name.Type
-  object Name extends Newtype[NonBlankString], CatsEqShow[NonBlankString]
+  object Name extends Newtype[NonBlankString], CatsEqShow[NonBlankString], ExtrasRender[NonBlankString]
 
   /** What a part of the site does. */
   type Description = Description.Type
-  object Description extends Newtype[NonBlankString], CatsEqShow[NonBlankString]
+  object Description extends Newtype[NonBlankString], CatsEqShow[NonBlankString], ExtrasRender[NonBlankString]
 }
 
 /** The groups of the tech stack, in the order in which the site shows them. */
