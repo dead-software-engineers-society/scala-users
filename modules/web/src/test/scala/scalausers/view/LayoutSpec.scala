@@ -35,6 +35,10 @@ object LayoutSpec extends Properties {
     ),
     property("the footer says that this website is built with Scala 3, and links the page about it", builtWith),
     property("the header link to add a company opens the issue form on GitHub", addCompanyLink),
+    property(
+      "the header link to add a company has a plus icon before its text and an arrow after it, hidden from a screen reader",
+      addCompanyIcons
+    ),
     example("while the data loads, the page says so", loading),
     example("when the data did not load, the page shows the reason as an alert", failed),
   )
@@ -186,6 +190,33 @@ object LayoutSpec extends Properties {
         List(
           links.map(Rendered.attribute(_, "href")) ==== List(Some(Site.AddCompanyUrl.value)),
           links.map(Rendered.textOf) ==== List("Add a company on GitHub (a form for a new issue, opens in a new tab)"),
+        )
+      )
+    }
+
+  def addCompanyIcons: Property =
+    for {
+      model <- WebGens.genModel.log("model")
+    } yield {
+      val links = Rendered.named(model, "a").filter(Rendered.hasClass(_, "gh"))
+      val icons = links.flatMap(Rendered.elements).filter(_.name === "svg")
+      val page  = Rendered.html(model)
+      val start = page.indexOf("class=\"gh\"")
+      val html  = if (start < 0) "" else page.substring(start, page.indexOf("</a>", start))
+      Result.all(
+        List(
+          icons.map(Rendered.attribute(_, "aria-hidden")) ==== List(Some("true"), Some("true")),
+          icons.map(Rendered.textOf) ==== List("", ""),
+          icons.map(Rendered.elements(_).filter(_.name === "path").map(Rendered.attribute(_, "d"))) ==== List(
+            List(Some("M5 12h14"), Some("M12 5v14")),
+            List(Some("M7 7h10v10"), Some("M7 17 17 7")),
+          ),
+          Result
+            .assert(
+              html.indexOf("M5 12h14") < html.indexOf("Add a company on GitHub") &&
+                html.indexOf("Add a company on GitHub") < html.indexOf("M7 17 17 7")
+            )
+            .log(html),
         )
       )
     }

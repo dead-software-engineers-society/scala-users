@@ -43,6 +43,9 @@ object Icons {
   /** An arrow that points up and to the right: the link opens another site. */
   def external(size: Int): Html[Nothing] = icon(size, List("M7 7h10v10", "M7 17 17 7"))
 
+  /** A plus sign: add something. */
+  def plus(size: Int): Html[Nothing] = icon(size, List("M5 12h14", "M12 5v14"))
+
   def chevron(size: Int): Html[Nothing] = icon(size, List("m9 18 6-6-6-6"))
 
   /** The 3 stacked, slanted bars of the Scala logo, filled with the color of the text. The class is `className`. */

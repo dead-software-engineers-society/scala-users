@@ -21,6 +21,10 @@ object StylesSpec extends Properties {
       "the header has two rows from 641px to 1120px: the name, the badge and the theme buttons, then the views and the link to add a company",
       tabletHeader
     ),
+    example(
+      "on a phone, the link to add a company is an outlined button with the full width in the third row of the header, and its icons show only on a phone",
+      phoneAddCompany
+    ),
   )
 
   /** The root folder of the repository: the first folder, from the working folder up, that has `static/styles`. */
@@ -115,7 +119,7 @@ object StylesSpec extends Properties {
             has(onPhone(".built-with .built-with-mark"), "display: none;"),
             has(onPhone(".built-with-logo"), "display: block;"),
             has(onPhone(".built-with-text"), "clip-path: inset(50%);"),
-            has(onPhone(".top-right"), "margin-left: 0;"),
+            has(onPhone(".top-right"), "display: contents;"),
             has(onPhone(".top .wrap"), "gap: 4px 8px;"),
             has(onPhone(".brand"), "gap: 8px;"),
             has(onPhone(".theme-btn"), "width: 30px;"),
@@ -141,6 +145,30 @@ object StylesSpec extends Properties {
             has(onTablet(".gh"), "order: 4;"),
             has(onTablet(".gh"), "margin-left: auto;"),
             Result.assert(!tabletScreen(css).contains(".built-with")).log("the badge keeps its sentence on a tablet"),
+          )
+        )
+      case Left(error) => Result.failure.log(error)
+    }
+
+  def phoneAddCompany: Result =
+    styles match {
+      case Right(css) =>
+        val narrow                = narrowScreen(css)
+        def wide(name: String)    = declarations(css, "", name)
+        def onPhone(name: String) = declarations(narrow, "  ", name)
+        Result.all(
+          List(
+            has(wide(".gh .icon"), "display: none;"),
+            Result.assert(!onPhone(".gh").exists(_.contains("display: none;"))).log(onPhone(".gh").toString),
+            has(onPhone(".top-right"), "display: contents;"),
+            has(onPhone(".gh"), "order: 4;"),
+            has(onPhone(".gh"), "flex: 1 1 100%;"),
+            has(onPhone(".gh"), "display: flex;"),
+            has(onPhone(".gh"), "height: 40px;"),
+            has(onPhone(".gh"), "border: 1.5px solid var(--accent);"),
+            has(onPhone(".gh"), "color: var(--accent-ink);"),
+            has(onPhone(".gh .icon"), "display: block;"),
+            has(onPhone(".views"), "order: 3;"),
           )
         )
       case Left(error) => Result.failure.log(error)

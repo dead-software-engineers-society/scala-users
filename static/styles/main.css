@@ -300,6 +300,11 @@ h1:focus {
   text-underline-offset: 3px;
 }
 
+/* The icons of the link to add a company show only on a phone (see the end of this file). */
+.gh .icon {
+  display: none;
+}
+
 .theme-switch {
   display: flex;
   gap: 4px;
@@ -1135,7 +1140,7 @@ select {
     flex-wrap: wrap;
     gap: 4px 8px;
     padding-top: 8px;
-    padding-bottom: 4px;
+    padding-bottom: 8px;
   }
 
   .brand {
@@ -1188,8 +1193,10 @@ select {
     white-space: nowrap;
   }
 
+  /* The link to add a company and the theme buttons are items of the header, so that each one can go on a different
+     row. */
   .top-right {
-    margin-left: 0;
+    display: contents;
   }
 
   .views {
@@ -1204,8 +1211,34 @@ select {
     white-space: nowrap;
   }
 
+  /* The link to add a company is a button with the full width in a third row, so that a phone user sees it and sees
+     that it is a button. */
   .gh {
-    display: none;
+    order: 4;
+    flex: 1 1 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 40px;
+    margin-top: 6px;
+    border: 1.5px solid var(--accent);
+    border-radius: 10px;
+    color: var(--accent-ink);
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .gh:hover {
+    background: var(--raised);
+    color: var(--accent-ink);
+    text-decoration: none;
+  }
+
+  .gh .icon {
+    display: block;
+    flex: none;
+    stroke-width: 2;
   }
 
   .stack-cards {

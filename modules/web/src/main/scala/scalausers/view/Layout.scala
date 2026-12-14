@@ -90,7 +90,13 @@ object Layout {
           List(View.AllCompanies, View.Continents, View.Countries).map(viewLink(model.page))
         ),
         div(cls := "top-right")(
-          Ui.externalLink("gh", Site.AddCompanyUrl, List(text("Add a company on GitHub")), "a form for a new issue"),
+          // A phone shows the icons, and the link is a button in its own row (see `main.css`).
+          Ui.externalLink(
+            "gh",
+            Site.AddCompanyUrl,
+            List(Icons.plus(16), text("Add a company on GitHub"), Icons.external(14)),
+            "a form for a new issue",
+          ),
           themeButtons(model.theme),
         ),
       )
