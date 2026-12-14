@@ -1,4 +1,4 @@
-package scalausers.data
+package scalausers.model
 
 import hedgehog.*
 import hedgehog.runner.*
@@ -6,9 +6,8 @@ import io.circe.parser.decode
 import io.circe.syntax.*
 import refined4s.types.all.*
 import scalausers.Gens
-import scalausers.model.*
 
-object CatalogCodecsSpec extends Properties {
+object CodecsSpec extends Properties {
 
   override def tests: List[Test] = List(
     property("decode(encode(catalog)) gives the catalog back", roundTrip),
@@ -71,7 +70,7 @@ object CatalogCodecsSpec extends Properties {
         Evidence(
           HttpsUrl.unsafeFrom(Uri("https://example.com/blog/scala")),
           EvidenceType.EngineeringBlog,
-          EvidenceDate.OfMonth(EvidenceDate.EvidenceYear.unsafeFrom(2024), EvidenceDate.EvidenceMonth(Month(5))),
+          EvidenceDate.OfMonth(EvidenceDate.Year.unsafeFrom(2024), EvidenceDate.Month(Month(5))),
         ),
         Status.Active,
       )
@@ -150,13 +149,13 @@ object CatalogCodecsSpec extends Properties {
     Result.all(
       List(
         decoded("\"2024-05\"", "active") ==== Right(
-          List(EvidenceDate.OfMonth(EvidenceDate.EvidenceYear.unsafeFrom(2024), EvidenceDate.EvidenceMonth(Month(5))))
+          List(EvidenceDate.OfMonth(EvidenceDate.Year.unsafeFrom(2024), EvidenceDate.Month(Month(5))))
         ),
         decoded("\"2016\"", "old-evidence") ==== Right(
-          List(EvidenceDate.OfYear(EvidenceDate.EvidenceYear.unsafeFrom(2016)))
+          List(EvidenceDate.OfYear(EvidenceDate.Year.unsafeFrom(2016)))
         ),
         decoded("2016", "old-evidence") ==== Right(
-          List(EvidenceDate.OfYear(EvidenceDate.EvidenceYear.unsafeFrom(2016)))
+          List(EvidenceDate.OfYear(EvidenceDate.Year.unsafeFrom(2016)))
         ),
         Result.assert(decoded("\"2024-13\"", "active").isLeft),
         Result.assert(decoded("\"May 2024\"", "active").isLeft),

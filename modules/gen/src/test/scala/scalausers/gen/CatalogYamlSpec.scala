@@ -75,7 +75,7 @@ object CatalogYamlSpec extends Properties {
               Evidence(
                 HttpsUrl.unsafeFrom(Uri.unsafeFrom(url)),
                 EvidenceType.OpenSource,
-                EvidenceDate.OfMonth(EvidenceDate.EvidenceYear.unsafeFrom(2026), EvidenceDate.EvidenceMonth(Month(12)))
+                EvidenceDate.OfMonth(EvidenceDate.Year.unsafeFrom(2026), EvidenceDate.Month(Month(12)))
               ),
               Status.Active,
             )
@@ -96,7 +96,7 @@ object CatalogYamlSpec extends Properties {
 
   def yearAsNumber: Result =
     CatalogYaml.decode(yaml("\"no\"", "old-evidence", url, "2016")).map(_.companies.map(_.evidence.date)) ====
-      Right(List(EvidenceDate.OfYear(EvidenceDate.EvidenceYear.unsafeFrom(2016))))
+      Right(List(EvidenceDate.OfYear(EvidenceDate.Year.unsafeFrom(2016))))
 
   def jsonIsYaml: Property =
     for {

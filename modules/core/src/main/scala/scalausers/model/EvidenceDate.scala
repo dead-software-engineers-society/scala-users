@@ -14,15 +14,15 @@ import refined4s.{InlinedRefined, Newtype}
 
 /** The date of the evidence: a year, or a year with a month. */
 enum EvidenceDate derives Eq {
-  case OfYear(year: EvidenceDate.EvidenceYear)
-  case OfMonth(year: EvidenceDate.EvidenceYear, month: EvidenceDate.EvidenceMonth)
+  case OfYear(year: EvidenceDate.Year)
+  case OfMonth(year: EvidenceDate.Year, month: EvidenceDate.Month)
 }
 
 object EvidenceDate {
 
   /** The year of an evidence date, from [[EvidenceDate.FirstYear]] to [[EvidenceDate.LastYear]]. */
-  type EvidenceYear = EvidenceYear.Type
-  object EvidenceYear extends InlinedRefined[Int], CatsEqShow[Int], CatsOrder[Int], ExtrasRender[Int] {
+  type Year = Year.Type
+  object Year extends InlinedRefined[Int], CatsEqShow[Int], CatsOrder[Int], ExtrasRender[Int] {
 
     override def invalidReason(a: Int): String =
       expectedMessage(s"a year from ${EvidenceDate.FirstYear.toString} to ${EvidenceDate.LastYear.toString}")
@@ -38,8 +38,8 @@ object EvidenceDate {
   }
 
   /** The month of an evidence date, from 1 (January) to 12 (December). */
-  type EvidenceMonth = EvidenceMonth.Type
-  object EvidenceMonth extends Newtype[RMonth], CatsEqShow[RMonth], CatsOrder[RMonth], ExtrasRender[RMonth]
+  type Month = Month.Type
+  object Month extends Newtype[RMonth], CatsEqShow[RMonth], CatsOrder[RMonth], ExtrasRender[RMonth]
 
   /** The year of the first public release of Scala. No evidence is older. */
   val FirstYear: Int = 2003
@@ -75,11 +75,11 @@ object EvidenceDate {
   def from(raw: String): Either[String, EvidenceDate] = {
     val parsed = raw match {
       case YearPattern(year) =>
-        year.toIntOption.flatMap(EvidenceYear.from(_).toOption).map(EvidenceDate.OfYear.apply)
+        year.toIntOption.flatMap(Year.from(_).toOption).map(EvidenceDate.OfYear.apply)
       case MonthPattern(year, month) =>
         for {
-          y <- year.toIntOption.flatMap(EvidenceYear.from(_).toOption)
-          m <- month.toIntOption.flatMap(_.refinedNewtype[EvidenceDate.EvidenceMonth].toOption)
+          y <- year.toIntOption.flatMap(Year.from(_).toOption)
+          m <- month.toIntOption.flatMap(_.refinedNewtype[EvidenceDate.Month].toOption)
         } yield EvidenceDate.OfMonth(y, m)
       case _ =>
         none[EvidenceDate]
@@ -96,7 +96,7 @@ object EvidenceDate {
       render"$year-${if (month.toValue < 10) "0" else ""}$month"
   }
 
-  def year(date: EvidenceDate): EvidenceYear = date match {
+  def year(date: EvidenceDate): Year = date match {
     case EvidenceDate.OfYear(year) => year
     case EvidenceDate.OfMonth(year, _) => year
   }
