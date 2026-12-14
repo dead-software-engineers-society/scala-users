@@ -192,6 +192,11 @@ object TechStack {
           Uri("https://refined4s.kevinly.dev/"),
           Tool.Purpose(NonBlankString("Types that reject data that is not valid."))
         ),
+        Tool(
+          Tool.Name(NonBlankString("extras")),
+          Uri("https://extras.kevinly.dev/"),
+          Tool.Purpose(NonBlankString("Turns the typed values into the text on the page, with the Render type class."))
+        ),
       )
     case ToolGroup.Tests =>
       List(
