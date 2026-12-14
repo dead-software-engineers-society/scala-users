@@ -10,18 +10,13 @@ import scalausers.model.*
   */
 object CatalogCodecs {
 
-  private def slugCodec[A](what: String, all: List[A])(slug: A => String, fromSlug: String => Option[A]): Codec[A] =
+  def slugCodec[A](what: String, all: List[A])(slug: A => String, fromSlug: String => Option[A]): Codec[A] =
     Codec.from(
       Decoder[String].emap { raw =>
         fromSlug(raw).toRight(s"Unknown $what: [$raw]. The allowed values are: ${all.map(slug).mkString(", ")}.")
       },
       Encoder[String].contramap(slug),
     )
-
-  given statusCodec: Codec[Status] = slugCodec("status", Status.all)(Status.slug, Status.fromSlug)
-
-  given evidenceTypeCodec: Codec[EvidenceType] =
-    slugCodec("evidence type", EvidenceType.all)(EvidenceType.slug, EvidenceType.fromSlug)
 
   given continentCodec: Codec[Continent] = slugCodec("continent", Continent.all)(Continent.slug, Continent.fromSlug)
 

@@ -1,9 +1,9 @@
 package scalausers.directory
 
-import refined4s.types.all.*
 import cats.syntax.all.*
 import hedgehog.*
 import hedgehog.runner.*
+import refined4s.types.all.*
 import scalausers.Gens
 import scalausers.model.*
 
@@ -36,7 +36,7 @@ object SearchSpec extends Properties {
     Evidence(
       HttpsUrl.unsafeFrom(Uri("https://github.com/VirtusLab/scala-cli")),
       EvidenceType.OpenSource,
-      EvidenceDate.OfMonth(EvidenceYear.unsafeFrom(2026), EvidenceMonth.unsafeFrom(12))
+      EvidenceDate.OfMonth(EvidenceDate.EvidenceYear.unsafeFrom(2026), EvidenceDate.EvidenceMonth(Month(12)))
     ),
     Status.Active,
   )

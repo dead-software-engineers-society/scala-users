@@ -16,10 +16,11 @@ object Gens {
 
   val genEvidenceType: Gen[EvidenceType] = Gen.elementUnsafe(EvidenceType.all)
 
-  val genYear: Gen[EvidenceYear] =
-    Gen.int(Range.linear(EvidenceDate.FirstYear, EvidenceDate.LastYear)).map(EvidenceYear.unsafeFrom)
+  val genYear: Gen[EvidenceDate.EvidenceYear] =
+    Gen.int(Range.linear(EvidenceDate.FirstYear, EvidenceDate.LastYear)).map(EvidenceDate.EvidenceYear.unsafeFrom)
 
-  val genMonth: Gen[EvidenceMonth] = Gen.int(Range.linear(1, 12)).map(EvidenceMonth.unsafeFrom)
+  val genMonth: Gen[EvidenceDate.EvidenceMonth] =
+    Gen.int(Range.linear(1, 12)).map(Month.unsafeFrom).map(EvidenceDate.EvidenceMonth(_))
 
   val genEvidenceDate: Gen[EvidenceDate] =
     Gen.choice1(

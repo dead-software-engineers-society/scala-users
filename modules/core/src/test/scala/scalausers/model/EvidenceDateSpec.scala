@@ -2,6 +2,7 @@ package scalausers.model
 
 import hedgehog.*
 import hedgehog.runner.*
+import refined4s.types.all.*
 import scalausers.Gens
 
 object EvidenceDateSpec extends Properties {
@@ -23,17 +24,17 @@ object EvidenceDateSpec extends Properties {
   def parseExamples: Result =
     Result.all(
       List(
-        EvidenceDate.from("2024") ==== Right(EvidenceDate.OfYear(EvidenceYear.unsafeFrom(2024))),
+        EvidenceDate.from("2024") ==== Right(EvidenceDate.OfYear(EvidenceDate.EvidenceYear.unsafeFrom(2024))),
         EvidenceDate.from("2024-05") ==== Right(
-          EvidenceDate.OfMonth(EvidenceYear.unsafeFrom(2024), EvidenceMonth.unsafeFrom(5))
+          EvidenceDate.OfMonth(EvidenceDate.EvidenceYear.unsafeFrom(2024), EvidenceDate.EvidenceMonth(Month(5)))
         ),
         EvidenceDate.from("2016-12") ==== Right(
-          EvidenceDate.OfMonth(EvidenceYear.unsafeFrom(2016), EvidenceMonth.unsafeFrom(12))
+          EvidenceDate.OfMonth(EvidenceDate.EvidenceYear.unsafeFrom(2016), EvidenceDate.EvidenceMonth(Month(12)))
         ),
         EvidenceDate.render(
-          EvidenceDate.OfMonth(EvidenceYear.unsafeFrom(2024), EvidenceMonth.unsafeFrom(5))
+          EvidenceDate.OfMonth(EvidenceDate.EvidenceYear.unsafeFrom(2024), EvidenceDate.EvidenceMonth(Month(5)))
         ) ==== "2024-05",
-        EvidenceDate.render(EvidenceDate.OfYear(EvidenceYear.unsafeFrom(2019))) ==== "2019",
+        EvidenceDate.render(EvidenceDate.OfYear(EvidenceDate.EvidenceYear.unsafeFrom(2019))) ==== "2019",
       )
     )
 
@@ -60,15 +61,15 @@ object EvidenceDateSpec extends Properties {
     Result.all(
       List(
         EvidenceDate.label(
-          EvidenceDate.OfMonth(EvidenceYear.unsafeFrom(2024), EvidenceMonth.unsafeFrom(1))
+          EvidenceDate.OfMonth(EvidenceDate.EvidenceYear.unsafeFrom(2024), EvidenceDate.EvidenceMonth(Month(1)))
         ) ==== "Jan 2024",
         EvidenceDate.label(
-          EvidenceDate.OfMonth(EvidenceYear.unsafeFrom(2018), EvidenceMonth.unsafeFrom(9))
+          EvidenceDate.OfMonth(EvidenceDate.EvidenceYear.unsafeFrom(2018), EvidenceDate.EvidenceMonth(Month(9)))
         ) ==== "Sep 2018",
         EvidenceDate.label(
-          EvidenceDate.OfMonth(EvidenceYear.unsafeFrom(2026), EvidenceMonth.unsafeFrom(12))
+          EvidenceDate.OfMonth(EvidenceDate.EvidenceYear.unsafeFrom(2026), EvidenceDate.EvidenceMonth(Month(12)))
         ) ==== "Dec 2026",
-        EvidenceDate.label(EvidenceDate.OfYear(EvidenceYear.unsafeFrom(2016))) ==== "2016",
+        EvidenceDate.label(EvidenceDate.OfYear(EvidenceDate.EvidenceYear.unsafeFrom(2016))) ==== "2016",
       )
     )
 
@@ -90,7 +91,7 @@ object EvidenceDateSpec extends Properties {
     } yield {
       def key(date: EvidenceDate): (Int, Int) = date match {
         case EvidenceDate.OfYear(year) => (year.value, 0)
-        case EvidenceDate.OfMonth(year, month) => (year.value, month.value)
+        case EvidenceDate.OfMonth(year, month) => (year.value, month.toValue)
       }
       val expected                            = Ordering[(Int, Int)].compare(key(a), key(b))
       Integer.signum(EvidenceDate.ordering.compare(a, b)) ==== Integer.signum(expected)
