@@ -1,5 +1,6 @@
 package scalausers.site
 
+import extras.render.syntax.*
 import refined4s.types.all.*
 import scalausers.model.Country
 
@@ -41,5 +42,5 @@ object Site {
   val DataPath: String = "data/companies.json"
 
   /** The address of the flag of a country, relative to the page. `gen` copies the files. */
-  def flagPath(code: Country.Code): String = s"flags/${code.value}.svg"
+  def flagPath(code: Country.Code): String = s"flags/${code.render}.svg"
 }

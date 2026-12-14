@@ -63,7 +63,7 @@ object CatalogYamlSpec extends Properties {
               Country.Code.unsafeFrom("no"),
               Country.Name.unsafeFrom(NonBlankString("Norway")),
               Continent.Europe,
-              GeoPoint(GeoPoint.Latitude.unsafeFrom(61.0), GeoPoint.Longitude.unsafeFrom(9.0)),
+              GeoPoint(GeoPoint.Latitude(61.0), GeoPoint.Longitude(9.0)),
             )
           ),
           List(
@@ -75,7 +75,7 @@ object CatalogYamlSpec extends Properties {
               Evidence(
                 HttpsUrl.unsafeFrom(Uri.unsafeFrom(url)),
                 EvidenceType.OpenSource,
-                EvidenceDate.OfMonth(EvidenceDate.Year.unsafeFrom(2026), EvidenceDate.Month(Month(12)))
+                EvidenceDate.OfMonth(EvidenceDate.Year(2026), EvidenceDate.Month(Month(12)))
               ),
               Status.Active,
             )
@@ -96,7 +96,7 @@ object CatalogYamlSpec extends Properties {
 
   def yearAsNumber: Result =
     CatalogYaml.decode(yaml("\"no\"", "old-evidence", url, "2016")).map(_.companies.map(_.evidence.date)) ====
-      Right(List(EvidenceDate.OfYear(EvidenceDate.Year.unsafeFrom(2016))))
+      Right(List(EvidenceDate.OfYear(EvidenceDate.Year(2016))))
 
   def jsonIsYaml: Property =
     for {

@@ -24,17 +24,17 @@ object EvidenceDateSpec extends Properties {
   def parseExamples: Result =
     Result.all(
       List(
-        EvidenceDate.from("2024") ==== Right(EvidenceDate.OfYear(EvidenceDate.Year.unsafeFrom(2024))),
+        EvidenceDate.from("2024") ==== Right(EvidenceDate.OfYear(EvidenceDate.Year(2024))),
         EvidenceDate.from("2024-05") ==== Right(
-          EvidenceDate.OfMonth(EvidenceDate.Year.unsafeFrom(2024), EvidenceDate.Month(Month(5)))
+          EvidenceDate.OfMonth(EvidenceDate.Year(2024), EvidenceDate.Month(Month(5)))
         ),
         EvidenceDate.from("2016-12") ==== Right(
-          EvidenceDate.OfMonth(EvidenceDate.Year.unsafeFrom(2016), EvidenceDate.Month(Month(12)))
+          EvidenceDate.OfMonth(EvidenceDate.Year(2016), EvidenceDate.Month(Month(12)))
         ),
         EvidenceDate.render(
-          EvidenceDate.OfMonth(EvidenceDate.Year.unsafeFrom(2024), EvidenceDate.Month(Month(5)))
+          EvidenceDate.OfMonth(EvidenceDate.Year(2024), EvidenceDate.Month(Month(5)))
         ) ==== "2024-05",
-        EvidenceDate.render(EvidenceDate.OfYear(EvidenceDate.Year.unsafeFrom(2019))) ==== "2019",
+        EvidenceDate.render(EvidenceDate.OfYear(EvidenceDate.Year(2019))) ==== "2019",
       )
     )
 
@@ -61,15 +61,15 @@ object EvidenceDateSpec extends Properties {
     Result.all(
       List(
         EvidenceDate.label(
-          EvidenceDate.OfMonth(EvidenceDate.Year.unsafeFrom(2024), EvidenceDate.Month(Month(1)))
+          EvidenceDate.OfMonth(EvidenceDate.Year(2024), EvidenceDate.Month(Month(1)))
         ) ==== "Jan 2024",
         EvidenceDate.label(
-          EvidenceDate.OfMonth(EvidenceDate.Year.unsafeFrom(2018), EvidenceDate.Month(Month(9)))
+          EvidenceDate.OfMonth(EvidenceDate.Year(2018), EvidenceDate.Month(Month(9)))
         ) ==== "Sep 2018",
         EvidenceDate.label(
-          EvidenceDate.OfMonth(EvidenceDate.Year.unsafeFrom(2026), EvidenceDate.Month(Month(12)))
+          EvidenceDate.OfMonth(EvidenceDate.Year(2026), EvidenceDate.Month(Month(12)))
         ) ==== "Dec 2026",
-        EvidenceDate.label(EvidenceDate.OfYear(EvidenceDate.Year.unsafeFrom(2016))) ==== "2016",
+        EvidenceDate.label(EvidenceDate.OfYear(EvidenceDate.Year(2016))) ==== "2016",
       )
     )
 

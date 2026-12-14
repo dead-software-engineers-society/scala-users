@@ -6,6 +6,8 @@ import hedgehog.runner.*
 import refined4s.syntax.*
 import refined4s.types.all.*
 
+import scala.compiletime.testing.typeChecks
+
 object TypesSpec extends Properties {
 
   override def tests: List[Test] = List(
@@ -25,6 +27,7 @@ object TypesSpec extends Properties {
     ),
     property("a latitude is from -90 to 90, and a longitude is from -180 to 180", coordinates),
     property("an evidence year is from 2003 to 2100, and an evidence month is from 1 to 12", evidenceYearAndMonth),
+    example("a literal year, latitude or longitude is checked at compile time", literalsAtCompileTime),
   )
 
   def countryCodeValid: Property =
@@ -134,6 +137,20 @@ object TypesSpec extends Properties {
       List(
         EvidenceDate.Year.from(value).isRight ==== (value >= 2003 && value <= 2100),
         value.refinedNewtype[EvidenceDate.Month].isRight ==== (value >= 1 && value <= 12),
+      )
+    )
+
+  def literalsAtCompileTime: Result =
+    Result.all(
+      List(
+        Result.assert(typeChecks("EvidenceDate.Year(2003)")).log("EvidenceDate.Year(2003)"),
+        Result.assert(typeChecks("EvidenceDate.Year(2100)")).log("EvidenceDate.Year(2100)"),
+        Result.assert(!typeChecks("EvidenceDate.Year(2002)")).log("EvidenceDate.Year(2002)"),
+        Result.assert(!typeChecks("EvidenceDate.Year(2101)")).log("EvidenceDate.Year(2101)"),
+        Result.assert(typeChecks("GeoPoint.Latitude(-90.0)")).log("GeoPoint.Latitude(-90.0)"),
+        Result.assert(!typeChecks("GeoPoint.Latitude(90.5)")).log("GeoPoint.Latitude(90.5)"),
+        Result.assert(typeChecks("GeoPoint.Longitude(180.0)")).log("GeoPoint.Longitude(180.0)"),
+        Result.assert(!typeChecks("GeoPoint.Longitude(-180.5)")).log("GeoPoint.Longitude(-180.5)"),
       )
     )
 }

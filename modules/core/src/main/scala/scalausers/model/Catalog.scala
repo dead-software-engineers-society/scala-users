@@ -4,6 +4,7 @@ import cats.Eq
 import cats.data.{EitherNel, NonEmptyList}
 import cats.derived.*
 import cats.syntax.all.*
+import extras.render.syntax.*
 import io.circe.{Codec, Decoder, Encoder}
 
 /** All countries and companies of the site. [[Catalog.from]] is the only way to make one, so each catalog
@@ -90,15 +91,15 @@ object CatalogError {
 
   def message(error: CatalogError): String = error match {
     case CatalogError.DuplicateCountry(country) =>
-      s"The country `${country.value}` is in `countries` more than one time."
+      s"The country `${country.render}` is in `countries` more than one time."
     case CatalogError.UnknownCountry(company, country) =>
-      s"The company `${company.value.value}` has the country `${country.value}`, which is not in `countries`."
+      s"The company `${company.render}` has the country `${country.render}`, which is not in `countries`."
     case CatalogError.DuplicateCompany(company, country) =>
-      s"The company `${company.value.value}` is in the country `${country.value}` more than one time."
+      s"The company `${company.render}` is in the country `${country.render}` more than one time."
     case CatalogError.StatusMismatch(company, country, status, date) =>
-      s"The company `${company.value.value}` (`${country.value}`) has the status `${Status.slug(status)}`, but its evidence date " +
+      s"The company `${company.render}` (`${country.render}`) has the status `${Status.slug(status)}`, but its evidence date " +
         s"${EvidenceDate.render(date)} needs the status `${Status.slug(Status.ofDate(date))}`."
     case CatalogError.UnusedCountry(country) =>
-      s"The country `${country.value}` has no company."
+      s"The country `${country.render}` has no company."
   }
 }

@@ -1,6 +1,7 @@
 package scalausers.app
 
 import cats.syntax.all.*
+import extras.render.syntax.*
 import scalausers.directory.Query
 import scalausers.model.{Catalog, Continent}
 import scalausers.router.Route
@@ -39,10 +40,10 @@ object Update {
       case Page.Known(Route.ContinentOf(continent)) => Continent.name(continent).some
       case Page.Known(Route.CountryOf(code)) =>
         val country = data match {
-          case DataState.Ready(catalog) => catalog.country(code).map(_.name.value.value)
+          case DataState.Ready(catalog) => catalog.country(code).map(_.name.render)
           case DataState.Loading | DataState.Failed(_) => none[String]
         }
-        country.getOrElse(code.value.toUpperCase).some
+        country.getOrElse(code.render.toUpperCase).some
       case Page.NotFound(_) => "Page not found".some
       case Page.Known(Route.BuiltWithScala) => TechStack.Heading.some
     }

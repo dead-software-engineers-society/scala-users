@@ -1,6 +1,7 @@
 package scalausers.view
 
 import cats.syntax.all.*
+import extras.render.syntax.*
 import scalausers.app.{DataState, LoadError, Model, Msg, Page}
 import scalausers.directory.{ContinentCount, Directory, Query}
 import scalausers.model.*
@@ -109,9 +110,9 @@ object PageView {
             Continent.name(country.continent) -> Route.ContinentOf(country.continent)
           )
         ),
-        pageTitle(List(Ui.flag(country.code), text(country.name.value.value))),
+        pageTitle(List(Ui.flag(country.code), text(country.name.render))),
         p(cls := "lede")(
-          text(s"${Ui.companies(count)} with public evidence of Scala work in ${country.name.value.value}")
+          text(s"${Ui.companies(count)} with public evidence of Scala work in ${country.name.render}")
         ),
       )
     )
@@ -171,7 +172,7 @@ object PageView {
           case None =>
             message(
               "No companies for this country",
-              s"The data has no company in a country with the code ${code.value.toUpperCase}.",
+              s"The data has no company in a country with the code ${code.render.toUpperCase}.",
               "All countries" -> Route.Countries,
             )
         }

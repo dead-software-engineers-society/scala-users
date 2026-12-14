@@ -42,8 +42,8 @@ object EvidenceDate {
   object Month extends Newtype[RMonth], CatsEqShow[RMonth], CatsOrder[RMonth], ExtrasRender[RMonth]
 
   /** The year of the first public release of Scala. No evidence is older. */
-  val FirstYear: Int = 2003
-  val LastYear: Int  = 2100
+  inline val FirstYear = 2003
+  inline val LastYear  = 2100
 
   private val MonthNames: Map[RMonth, String] =
     Map(
@@ -91,7 +91,7 @@ object EvidenceDate {
 
   /** The value in the data file: `yyyy` or `yyyy-MM`. */
   def render(date: EvidenceDate): String = date match {
-    case EvidenceDate.OfYear(year) => year.value.toString
+    case EvidenceDate.OfYear(year) => year.render
     case EvidenceDate.OfMonth(year, month) =>
       render"$year-${if (month.toValue < 10) "0" else ""}$month"
   }
@@ -103,7 +103,7 @@ object EvidenceDate {
 
   /** The text on the page, for example `May 2024` or `2016`. */
   def label(date: EvidenceDate): String = date match {
-    case EvidenceDate.OfYear(year) => year.value.toString
+    case EvidenceDate.OfYear(year) => year.render
     case EvidenceDate.OfMonth(year, month) =>
       render"${MonthNames.getOrElse(month.value, "")} $year".trim
   }

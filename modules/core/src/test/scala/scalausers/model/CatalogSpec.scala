@@ -31,7 +31,7 @@ object CatalogSpec extends Properties {
       code,
       Country.Name.unsafeFrom(NonBlankString.unsafeFrom(name)),
       Continent.Oceania,
-      GeoPoint(GeoPoint.Latitude.unsafeFrom(-25.0), GeoPoint.Longitude.unsafeFrom(134.0)),
+      GeoPoint(GeoPoint.Latitude(-25.0), GeoPoint.Longitude(134.0)),
     )
 
   private def company(name: String, code: Country.Code, date: EvidenceDate, status: Status): Company =
@@ -45,9 +45,9 @@ object CatalogSpec extends Properties {
     )
 
   private val recent =
-    EvidenceDate.OfMonth(EvidenceDate.Year.unsafeFrom(2024), EvidenceDate.Month(Month(5)))
+    EvidenceDate.OfMonth(EvidenceDate.Year(2024), EvidenceDate.Month(Month(5)))
   private val old    =
-    EvidenceDate.OfMonth(EvidenceDate.Year.unsafeFrom(2019), EvidenceDate.Month(Month(3)))
+    EvidenceDate.OfMonth(EvidenceDate.Year(2019), EvidenceDate.Month(Month(3)))
 
   def valid: Property =
     for {

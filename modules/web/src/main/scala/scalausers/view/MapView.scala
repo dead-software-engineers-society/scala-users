@@ -1,6 +1,7 @@
 package scalausers.view
 
 import cats.syntax.all.*
+import extras.render.syntax.*
 import scalausers.app.Msg
 import scalausers.directory.{ContinentCount, CountryCount}
 import scalausers.model.{Continent, Country}
@@ -29,7 +30,7 @@ object MapView {
     * `None` means that there is no search and no filter.
     */
   private def spoken(place: CountryCount, matches: Option[Int]): String = {
-    val name  = place.country.name.value.value
+    val name  = place.country.name.render
     val total = Ui.companies(place.count)
     matches match {
       case Some(0) => s"$name, no match in $total"

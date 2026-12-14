@@ -17,9 +17,18 @@ final case class GeoPoint(latitude: GeoPoint.Latitude, longitude: GeoPoint.Longi
 object GeoPoint {
 
   type Latitude = Latitude.Type
-  object Latitude extends Refined[Double], CirceRefinedCodec[Double], CatsEqShow[Double], ExtrasRender[Double] {
+  object Latitude
+      extends InlinedRefined[Double],
+        CirceRefinedCodec[Double],
+        CatsEqShow[Double],
+        CatsOrder[Double],
+        ExtrasRender[Double] {
     override def invalidReason(a: Double): String = expectedMessage("a latitude from -90 to 90")
     override def predicate(a: Double): Boolean    = a >= -90.0 && a <= 90.0
+
+    override inline def inlinedExpectedValue = "a latitude from -90 to 90"
+
+    override inline def inlinedPredicate(inline a: Double): Boolean = a >= -90.0 && a <= 90.0
   }
 
   type Longitude = Longitude.Type
