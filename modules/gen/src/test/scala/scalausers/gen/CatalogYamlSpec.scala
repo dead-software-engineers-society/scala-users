@@ -60,18 +60,18 @@ object CatalogYamlSpec extends Properties {
         (
           List(
             Country(
-              Country.Code.unsafeFrom("no"),
-              Country.Name.unsafeFrom(NonBlankString("Norway")),
+              Country.Code("no"),
+              Country.Name(NonBlankString("Norway")),
               Continent.Europe,
               GeoPoint(GeoPoint.Latitude(61.0), GeoPoint.Longitude(9.0)),
             )
           ),
           List(
             Company(
-              Company.Name.unsafeFrom(NonBlankString("Cognite")),
-              Country.Code.unsafeFrom("no"),
-              Company.City.unsafeFrom(NonBlankString("Oslo")),
-              Company.ScalaUse.unsafeFrom(NonBlankString("Industrial data platform and its Scala SDK")),
+              Company.Name(NonBlankString("Cognite")),
+              Country.Code("no"),
+              Company.City(NonBlankString("Oslo")),
+              Company.ScalaUse(NonBlankString("Industrial data platform and its Scala SDK")),
               Evidence(
                 HttpsUrl.unsafeFrom(Uri.unsafeFrom(url)),
                 EvidenceType.OpenSource,

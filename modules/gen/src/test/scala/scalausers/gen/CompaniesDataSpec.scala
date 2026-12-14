@@ -15,7 +15,7 @@ object CompaniesDataSpec extends Properties {
 
   override def tests: List[Test] = List(
     example("the data file decodes and follows the rules of the catalog", decodes),
-    example("each country code is an ISO 3166-1 alpha-2 code", isoCountryCodes),
+    example("the ISO 3166-1 alpha-2 codes of the model are the codes of the JDK", isoCountryCodes),
     example("each evidence URL uses https", httpsUrls),
     example("each status is an allowed value and agrees with the evidence date", statuses),
     example("no company is in one country two times", noDuplicates),
@@ -44,19 +44,22 @@ object CompaniesDataSpec extends Properties {
       )
     }
 
-  def isoCountryCodes: Result =
-    withCatalog { catalog =>
-      val iso = java.util.Locale.getISOCountries.toList.map(_.toLowerCase).toSet
-      Result.all(
-        (catalog.countries.map(_.code) ++ catalog.companies.map(_.country))
-          .distinct
-          .map(code =>
-            Result
-              .assert(iso.contains(code.value))
-              .log(s"[${code.value}] is not an ISO 3166-1 alpha-2 code")
-          )
+  /** `Country.Code` accepts only the codes in `IsoCountryCodes.All`, so the data file cannot have another code. If a
+    * new JDK adds or removes a code, this test fails: then update `IsoCountryCodes.All`.
+    */
+  def isoCountryCodes: Result = {
+    val jdk = java.util.Locale.getISOCountries.toList.map(_.toLowerCase).toSet
+    Result.all(
+      List(
+        Result
+          .assert((IsoCountryCodes.All -- jdk).isEmpty)
+          .log(s"Not in the JDK: ${(IsoCountryCodes.All -- jdk).toList.sorted.mkString(", ")}"),
+        Result
+          .assert((jdk -- IsoCountryCodes.All).isEmpty)
+          .log(s"Not in IsoCountryCodes.All: ${(jdk -- IsoCountryCodes.All).toList.sorted.mkString(", ")}"),
       )
-    }
+    )
+  }
 
   def httpsUrls: Result =
     withCatalog { catalog =>

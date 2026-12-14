@@ -60,7 +60,7 @@ object GenerateSiteSpec extends Properties {
       catalog <- Gens.genCatalog.log("catalog")
     } yield {
       val codes      = catalog.countries.map(_.code)
-      val (_, paths) = siteWith(Country.Code.unsafeFrom("zz") :: codes)
+      val (_, paths) = siteWith(Country.Code("aq") :: codes)
       val result     = GenerateSite.generate(catalog.asJson.spaces2, paths)
       Result.all(
         List(
@@ -72,7 +72,7 @@ object GenerateSiteSpec extends Properties {
             codes.map(code => read(paths.flagTarget.resolve(s"${code.value}.svg")) ==== s"<svg>${code.value}</svg>")
           ),
           Result
-            .assert(codes.exists(_.value === "zz") || !Files.exists(paths.flagTarget.resolve("zz.svg")))
+            .assert(codes.exists(_.value === "aq") || !Files.exists(paths.flagTarget.resolve("aq.svg")))
             .log("a flag of a country that is not in the data was copied"),
         )
       )
@@ -115,7 +115,7 @@ object GenerateSiteSpec extends Properties {
     }
 
   def staleFlags: Result = {
-    val au         = Country.Code.unsafeFrom("au")
+    val au         = Country.Code("au")
     val (_, paths) = siteWith(List(au))
     write(paths.flagTarget.resolve("xx.svg"), "<svg>old</svg>")
     write(paths.flagTarget.resolve("notes.txt"), "not a flag")
@@ -142,7 +142,7 @@ object GenerateSiteSpec extends Properties {
         result ==== Right(3),
         copied ==== List("au.svg", "jp.svg", "no.svg"),
         Flags
-          .copy(List(Country.Code.unsafeFrom("qq")), paths.flagSource, paths.flagTarget)
+          .copy(List(Country.Code("aq")), paths.flagSource, paths.flagTarget)
           .isLeft ==== true,
       )
     )

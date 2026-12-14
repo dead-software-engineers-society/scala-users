@@ -60,5 +60,5 @@ object ThemeSpec extends Properties {
       )
     )
 
-  def flagPath: Result = Site.flagPath(Country.Code.unsafeFrom("au")) ==== "flags/au.svg"
+  def flagPath: Result = Site.flagPath(Country.Code("au")) ==== "flags/au.svg"
 }

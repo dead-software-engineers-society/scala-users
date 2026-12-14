@@ -27,11 +27,18 @@ object HttpsUrl extends Refined[Uri], CirceRefinedCodec[Uri], CatsEqShow[Uri], E
   }
 }
 
-private[model] object Text {
+/** The rule of the text types, such as [[Country.Name]] and [[Company.Name]].
+  *
+  * The object is public because `Expected` must be. The `inlinedExpectedValue` of each text type is expanded where
+  * `apply` is called, which can be outside `scalausers.model`. If `Text` were `private[model]`, the compiler would read
+  * `Expected` through an accessor, not as a constant, and refined4s could not put it in the compile error.
+  */
+object Text {
 
-  /** No white space at the start or at the end. [[NonBlankString]] already makes sure that the text is not empty. */
-  def isTrimmed(a: NonBlankString): Boolean =
-    !a.value.charAt(0).isWhitespace && !a.value.charAt(a.value.length - 1).isWhitespace
+  /** No white space at the start or at the end. */
+  private[model] def isTrimmed(value: String): Boolean =
+    !value.charAt(0).isWhitespace && !value.charAt(value.length - 1).isWhitespace
 
-  val Expected: String = "a text that has no white space at the start or at the end"
+  /** An `inline val`, so that the `inlinedExpectedValue` of an `InlinedRefined` type can use it as a constant. */
+  inline val Expected = "a text that has no white space at the start or at the end"
 }

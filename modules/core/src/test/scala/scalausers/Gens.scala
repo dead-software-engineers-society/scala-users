@@ -8,7 +8,7 @@ import scalausers.model.*
 object Gens {
 
   val genCountryCode: Gen[Country.Code] =
-    Gen.string(Gen.lower, Range.singleton(2)).map(Country.Code.unsafeFrom)
+    Gen.elementUnsafe(IsoCountryCodes.All.toList.sorted).map(Country.Code.unsafeFrom)
 
   val genContinent: Gen[Continent] = Gen.elementUnsafe(Continent.all)
 

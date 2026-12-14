@@ -245,8 +245,8 @@ object DirectorySpec extends Properties {
       Company(
         Company.Name.unsafeFrom(NonBlankString.unsafeFrom(name)),
         Country.Code.unsafeFrom(code),
-        Company.City.unsafeFrom(NonBlankString("City")),
-        Company.ScalaUse.unsafeFrom(NonBlankString("Backend services")),
+        Company.City(NonBlankString("City")),
+        Company.ScalaUse(NonBlankString("Backend services")),
         Evidence(
           HttpsUrl.unsafeFrom(Uri("https://example.com/a")),
           EvidenceType.Talk,
@@ -272,7 +272,7 @@ object DirectorySpec extends Properties {
             companiesOf(
               Directory.listing(
                 catalog,
-                Route.CountryOf(Country.Code.unsafeFrom("au")),
+                Route.CountryOf(Country.Code("au")),
                 Query("gam", none[Status], none[EvidenceType])
               )
             ) ==== Nil,
