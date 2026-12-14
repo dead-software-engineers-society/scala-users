@@ -343,7 +343,7 @@ object PageViewSpec extends Properties {
   }
 
   def notFound: Result = {
-    val unknown = WebGens.sampleModel(Route.CountryOf(CountryCode.unsafeFrom("zz")))
+    val unknown = WebGens.sampleModel(Route.CountryOf(Country.Code.unsafeFrom("zz")))
     val missing = WebGens.sampleModel(Route.All).copy(page = Page.NotFound("#/nothing/here"))
     Result.all(
       List(

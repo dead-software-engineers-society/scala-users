@@ -30,16 +30,16 @@ object TypesSpec extends Properties {
   def countryCodeValid: Property =
     for {
       code <- Gen.string(Gen.lower, Range.singleton(2)).log("code")
-    } yield CountryCode.from(code).map(_.value) ==== Right(code)
+    } yield Country.Code.from(code).map(_.value) ==== Right(code)
 
   def countryCodeLength: Property =
     for {
       code <- Gen.string(Gen.lower, Range.linear(0, 6)).filter(_.length =!= 2).log("code")
-    } yield Result.assert(CountryCode.from(code).isLeft)
+    } yield Result.assert(Country.Code.from(code).isLeft)
 
   def countryCodeInvalid: Result =
     Result.all(
-      List("AU", "Au", "a1", "a ", "é1", "a-").map(code => Result.assert(CountryCode.from(code).isLeft).log(code))
+      List("AU", "Au", "a1", "a ", "é1", "a-").map(code => Result.assert(Country.Code.from(code).isLeft).log(code))
     )
 
   def httpsUrlValid: Property =
@@ -73,10 +73,10 @@ object TypesSpec extends Properties {
       text <- scalausers.Gens.genWords(5).log("text")
     } yield Result.all(
       List(
-        NonBlankString.from(text).flatMap(CompanyName.from).map(_.value.value) ==== Right(text),
-        NonBlankString.from(text).flatMap(City.from).map(_.value.value) ==== Right(text),
-        NonBlankString.from(text).flatMap(ScalaUse.from).map(_.value.value) ==== Right(text),
-        NonBlankString.from(text).flatMap(CountryName.from).map(_.value.value) ==== Right(text),
+        NonBlankString.from(text).flatMap(Company.Name.from).map(_.value.value) ==== Right(text),
+        NonBlankString.from(text).flatMap(Company.City.from).map(_.value.value) ==== Right(text),
+        NonBlankString.from(text).flatMap(Company.ScalaUse.from).map(_.value.value) ==== Right(text),
+        NonBlankString.from(text).flatMap(Country.Name.from).map(_.value.value) ==== Right(text),
       )
     )
 
@@ -84,10 +84,12 @@ object TypesSpec extends Properties {
     Result.all(
       List("", " ", " a", "a ", "\ta", "a\n").flatMap { text =>
         List(
-          Result.assert(NonBlankString.from(text).flatMap(CompanyName.from).isLeft).log(s"CompanyName [$text]"),
-          Result.assert(NonBlankString.from(text).flatMap(City.from).isLeft).log(s"City [$text]"),
-          Result.assert(NonBlankString.from(text).flatMap(ScalaUse.from).isLeft).log(s"ScalaUse [$text]"),
-          Result.assert(NonBlankString.from(text).flatMap(CountryName.from).isLeft).log(s"CountryName [$text]"),
+          Result.assert(NonBlankString.from(text).flatMap(Company.Name.from).isLeft).log(s"Company.Name [$text]"),
+          Result.assert(NonBlankString.from(text).flatMap(Company.City.from).isLeft).log(s"Company.City [$text]"),
+          Result
+            .assert(NonBlankString.from(text).flatMap(Company.ScalaUse.from).isLeft)
+            .log(s"Company.ScalaUse [$text]"),
+          Result.assert(NonBlankString.from(text).flatMap(Country.Name.from).isLeft).log(s"Country.Name [$text]"),
         )
       }
     )
@@ -105,10 +107,10 @@ object TypesSpec extends Properties {
       case Right(nonBlank) =>
         Result.all(
           List(
-            Result.assert(CompanyName.from(nonBlank).isLeft).log(s"CompanyName [$text]"),
-            Result.assert(City.from(nonBlank).isLeft).log(s"City [$text]"),
-            Result.assert(ScalaUse.from(nonBlank).isLeft).log(s"ScalaUse [$text]"),
-            Result.assert(CountryName.from(nonBlank).isLeft).log(s"CountryName [$text]"),
+            Result.assert(Company.Name.from(nonBlank).isLeft).log(s"Company.Name [$text]"),
+            Result.assert(Company.City.from(nonBlank).isLeft).log(s"Company.City [$text]"),
+            Result.assert(Company.ScalaUse.from(nonBlank).isLeft).log(s"Company.ScalaUse [$text]"),
+            Result.assert(Country.Name.from(nonBlank).isLeft).log(s"Country.Name [$text]"),
           )
         )
       case Left(error) =>
@@ -120,8 +122,8 @@ object TypesSpec extends Properties {
       value <- Gen.double(Range.linearFrac(-400.0, 400.0)).log("value")
     } yield Result.all(
       List(
-        Latitude.from(value).isRight ==== (value >= -90.0 && value <= 90.0),
-        Longitude.from(value).isRight ==== (value >= -180.0 && value <= 180.0),
+        GeoPoint.Latitude.from(value).isRight ==== (value >= -90.0 && value <= 90.0),
+        GeoPoint.Longitude.from(value).isRight ==== (value >= -180.0 && value <= 180.0),
       )
     )
 

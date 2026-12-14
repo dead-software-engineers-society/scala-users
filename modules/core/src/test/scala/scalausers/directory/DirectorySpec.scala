@@ -235,18 +235,18 @@ object DirectorySpec extends Properties {
   def textExample: Result = {
     def country(code: String, name: String, continent: Continent): Country =
       Country(
-        CountryCode.unsafeFrom(code),
-        CountryName.unsafeFrom(NonBlankString.unsafeFrom(name)),
+        Country.Code.unsafeFrom(code),
+        Country.Name.unsafeFrom(NonBlankString.unsafeFrom(name)),
         continent,
-        GeoPoint(Latitude.unsafeFrom(10.0), Longitude.unsafeFrom(10.0)),
+        GeoPoint(GeoPoint.Latitude.unsafeFrom(10.0), GeoPoint.Longitude.unsafeFrom(10.0)),
       )
 
     def company(name: String, code: String): Company =
       Company(
-        CompanyName.unsafeFrom(NonBlankString.unsafeFrom(name)),
-        CountryCode.unsafeFrom(code),
-        City.unsafeFrom(NonBlankString("City")),
-        ScalaUse.unsafeFrom(NonBlankString("Backend services")),
+        Company.Name.unsafeFrom(NonBlankString.unsafeFrom(name)),
+        Country.Code.unsafeFrom(code),
+        Company.City.unsafeFrom(NonBlankString("City")),
+        Company.ScalaUse.unsafeFrom(NonBlankString("Backend services")),
         Evidence(
           HttpsUrl.unsafeFrom(Uri("https://example.com/a")),
           EvidenceType.Talk,
@@ -272,7 +272,7 @@ object DirectorySpec extends Properties {
             companiesOf(
               Directory.listing(
                 catalog,
-                Route.CountryOf(CountryCode.unsafeFrom("au")),
+                Route.CountryOf(Country.Code.unsafeFrom("au")),
                 Query("gam", none[Status], none[EvidenceType])
               )
             ) ==== Nil,

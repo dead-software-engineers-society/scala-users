@@ -1,6 +1,6 @@
 package scalausers.gen
 
-import scalausers.model.CountryCode
+import scalausers.model.Country
 
 import java.nio.file.Path
 
@@ -19,7 +19,7 @@ enum GenError {
   case UnreadableResource(path: String, reason: String)
 
   /** `source` has no flag file for these countries. */
-  case MissingFlags(source: Path, codes: List[CountryCode])
+  case MissingFlags(source: Path, codes: List[Country.Code])
 
   case FlagCopyFailed(target: Path, reason: String)
 

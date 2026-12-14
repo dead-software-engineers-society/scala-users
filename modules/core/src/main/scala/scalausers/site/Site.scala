@@ -1,7 +1,7 @@
 package scalausers.site
 
 import refined4s.types.all.*
-import scalausers.model.CountryCode
+import scalausers.model.Country
 
 /** Facts about the site that the generator and the web app share. */
 object Site {
@@ -41,5 +41,5 @@ object Site {
   val DataPath: String = "data/companies.json"
 
   /** The address of the flag of a country, relative to the page. `gen` copies the files. */
-  def flagPath(code: CountryCode): String = s"flags/${code.value}.svg"
+  def flagPath(code: Country.Code): String = s"flags/${code.value}.svg"
 }

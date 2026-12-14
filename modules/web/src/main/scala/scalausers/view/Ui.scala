@@ -3,7 +3,7 @@ package scalausers.view
 import cats.syntax.all.*
 import refined4s.types.all.*
 import scalausers.app.Msg
-import scalausers.model.{CountryCode, Status}
+import scalausers.model.{Country, Status}
 import scalausers.router.Route
 import scalausers.site.Site
 import tyrian.*
@@ -24,7 +24,7 @@ object Ui {
   def countries(count: Int): String = counted(count, "country", "countries")
 
   /** The flag is decoration: the name of the country is always next to it, so the image has no text. */
-  def flag(code: CountryCode): Html[Nothing] =
+  def flag(code: Country.Code): Html[Nothing] =
     img(
       cls := "flag",
       src := Site.flagPath(code),

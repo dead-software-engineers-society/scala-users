@@ -1,7 +1,7 @@
 package scalausers.gen
 
 import cats.syntax.all.*
-import scalausers.model.CountryCode
+import scalausers.model.Country
 
 import java.nio.file.{Files, Path, StandardCopyOption}
 import scala.jdk.CollectionConverters.*
@@ -10,13 +10,13 @@ import scala.util.Using
 /** The flags of the countries. The SVG files come from the npm package `flag-icons`. */
 object Flags {
 
-  private def fileName(code: CountryCode): String = s"${code.value}.svg"
+  private def fileName(code: Country.Code): String = s"${code.value}.svg"
 
   /** Copies the flag of each country from `source` to `target`, and removes the other `.svg` files of `target`,
     * so that the site has the flags of the countries of the data and no others. It copies nothing when a
     * flag is missing. The result is the number of flags.
     */
-  def copy(codes: List[CountryCode], source: Path, target: Path): Either[GenError, Int] = {
+  def copy(codes: List[Country.Code], source: Path, target: Path): Either[GenError, Int] = {
     val wanted  = codes.distinct
     val missing = wanted.filterNot(code => Files.isRegularFile(source.resolve(fileName(code))))
     if (missing.nonEmpty) {

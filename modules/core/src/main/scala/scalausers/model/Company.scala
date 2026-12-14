@@ -3,6 +3,13 @@ package scalausers.model
 import cats.Eq
 import cats.derived.*
 import io.circe.Codec
+import refined4s.*
+import refined4s.modules.cats.derivation.*
+import refined4s.modules.circe.derivation.*
+import refined4s.modules.circe.derivation.types.all.given
+import refined4s.modules.extras.derivation.*
+import refined4s.modules.extras.derivation.types.all.given
+import refined4s.types.all.*
 
 /** The public page that shows that the company uses Scala. */
 final case class Evidence(url: HttpsUrl, kind: EvidenceType, date: EvidenceDate) derives Eq
@@ -15,15 +22,46 @@ object Evidence {
 
 /** One company in one country. A company with Scala work in 2 countries has 2 values. */
 final case class Company(
-  name: CompanyName,
-  country: CountryCode,
-  city: City,
-  use: ScalaUse,
+  name: Company.Name,
+  country: Country.Code,
+  city: Company.City,
+  use: Company.ScalaUse,
   evidence: Evidence,
   status: Status,
 ) derives Eq
 
 object Company {
+
+  type Name = Name.Type
+  object Name
+      extends Refined[NonBlankString],
+        CirceRefinedCodec[NonBlankString],
+        CatsEqShow[NonBlankString],
+        ExtrasRender[NonBlankString] {
+    override def invalidReason(a: NonBlankString): String = expectedMessage(Text.Expected)
+    override def predicate(a: NonBlankString): Boolean    = Text.isTrimmed(a)
+  }
+
+  type City = City.Type
+  object City
+      extends Refined[NonBlankString],
+        CirceRefinedCodec[NonBlankString],
+        CatsEqShow[NonBlankString],
+        ExtrasRender[NonBlankString] {
+    override def invalidReason(a: NonBlankString): String = expectedMessage(Text.Expected)
+    override def predicate(a: NonBlankString): Boolean    = Text.isTrimmed(a)
+  }
+
+  /** What the company uses Scala for, as one short text. */
+  type ScalaUse = ScalaUse.Type
+  object ScalaUse
+      extends Refined[NonBlankString],
+        CirceRefinedCodec[NonBlankString],
+        CatsEqShow[NonBlankString],
+        ExtrasRender[NonBlankString] {
+    override def invalidReason(a: NonBlankString): String = expectedMessage(Text.Expected)
+    override def predicate(a: NonBlankString): Boolean    = Text.isTrimmed(a)
+  }
 
   given companyCodec: Codec[Company] =
     Codec.forProduct6("name", "country", "city", "use", "evidence", "status")(Company.apply)(company =>

@@ -23,23 +23,23 @@ object CatalogSpec extends Properties {
     example("each error has a message with the company and the country", messages),
   )
 
-  private val au = CountryCode.unsafeFrom("au")
-  private val nz = CountryCode.unsafeFrom("nz")
+  private val au = Country.Code.unsafeFrom("au")
+  private val nz = Country.Code.unsafeFrom("nz")
 
-  private def country(code: CountryCode, name: String): Country =
+  private def country(code: Country.Code, name: String): Country =
     Country(
       code,
-      CountryName.unsafeFrom(NonBlankString.unsafeFrom(name)),
+      Country.Name.unsafeFrom(NonBlankString.unsafeFrom(name)),
       Continent.Oceania,
-      GeoPoint(Latitude.unsafeFrom(-25.0), Longitude.unsafeFrom(134.0)),
+      GeoPoint(GeoPoint.Latitude.unsafeFrom(-25.0), GeoPoint.Longitude.unsafeFrom(134.0)),
     )
 
-  private def company(name: String, code: CountryCode, date: EvidenceDate, status: Status): Company =
+  private def company(name: String, code: Country.Code, date: EvidenceDate, status: Status): Company =
     Company(
-      CompanyName.unsafeFrom(NonBlankString.unsafeFrom(name)),
+      Company.Name.unsafeFrom(NonBlankString.unsafeFrom(name)),
       code,
-      City.unsafeFrom(NonBlankString("Sydney")),
-      ScalaUse.unsafeFrom(NonBlankString("Payments backend")),
+      Company.City.unsafeFrom(NonBlankString("Sydney")),
+      Company.ScalaUse.unsafeFrom(NonBlankString("Payments backend")),
       Evidence(HttpsUrl.unsafeFrom(Uri("https://example.com/blog/scala")), EvidenceType.EngineeringBlog, date),
       status,
     )
@@ -76,7 +76,7 @@ object CatalogSpec extends Properties {
       name  <- Gens.genWords(2).log("name")
     } yield {
       val (countries, companies) = parts
-      val other                  = CountryCode.unsafeFrom("zz")
+      val other                  = Country.Code.unsafeFrom("zz")
       val extra                  = company(s"$name 99", other, recent, Status.Active)
       val result                 =
         Catalog.from(countries.filterNot(_.code === other), companies.filterNot(_.country === other) :+ extra)
@@ -100,7 +100,7 @@ object CatalogSpec extends Properties {
       company("scala  shop", au, recent, Status.Active),
     )
     Catalog.from(List(country(au, "Australia")), companies).leftMap(_.toList) ==== Left(
-      List(CatalogError.DuplicateCompany(CompanyName.unsafeFrom(NonBlankString("scala  shop")), au))
+      List(CatalogError.DuplicateCompany(Company.Name.unsafeFrom(NonBlankString("scala  shop")), au))
     )
   }
 
@@ -132,7 +132,7 @@ object CatalogSpec extends Properties {
       parts <- Gens.genParts.log("parts")
     } yield {
       val (countries, companies) = parts
-      val unused                 = CountryCode.unsafeFrom("zz")
+      val unused                 = Country.Code.unsafeFrom("zz")
       val result                 = Catalog.from(
         countries.filterNot(_.code === unused) :+ country(unused, "Nowhere"),
         companies.filterNot(_.country === unused),
@@ -163,12 +163,12 @@ object CatalogSpec extends Properties {
     } yield Result.all(
       catalog.countries.map(c => catalog.country(c.code) ==== Some(c)) :+
         (catalog
-          .country(CountryCode.unsafeFrom("zz"))
+          .country(Country.Code.unsafeFrom("zz"))
           .filter(_ => !catalog.countries.exists(_.code.value === "zz")) ==== None)
     )
 
   def messages: Result = {
-    val name   = CompanyName.unsafeFrom(NonBlankString("Scala Shop"))
+    val name   = Company.Name.unsafeFrom(NonBlankString("Scala Shop"))
     val errors = NonEmptyList.of(
       CatalogError.DuplicateCountry(au),
       CatalogError.UnknownCountry(name, nz),

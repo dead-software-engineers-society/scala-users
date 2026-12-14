@@ -6,7 +6,7 @@ import hedgehog.runner.*
 import io.circe.parser.decode
 import io.circe.syntax.*
 import scalausers.Gens
-import scalausers.model.{Catalog, CountryCode}
+import scalausers.model.{Catalog, Country}
 
 import java.nio.charset.StandardCharsets
 import java.nio.file.{Files, Path}
@@ -31,7 +31,7 @@ object GenerateSiteSpec extends Properties {
   }
 
   /** A site folder with a flag source that has the flags of the given countries. */
-  private def siteWith(flags: List[CountryCode]): (Path, SitePaths) = {
+  private def siteWith(flags: List[Country.Code]): (Path, SitePaths) = {
     val root  = Files.createTempDirectory("scala-users-gen")
     val paths = SitePaths.under(root)
     val _     = Files.createDirectories(paths.flagSource)
@@ -60,7 +60,7 @@ object GenerateSiteSpec extends Properties {
       catalog <- Gens.genCatalog.log("catalog")
     } yield {
       val codes      = catalog.countries.map(_.code)
-      val (_, paths) = siteWith(CountryCode.unsafeFrom("zz") :: codes)
+      val (_, paths) = siteWith(Country.Code.unsafeFrom("zz") :: codes)
       val result     = GenerateSite.generate(catalog.asJson.spaces2, paths)
       Result.all(
         List(
@@ -115,7 +115,7 @@ object GenerateSiteSpec extends Properties {
     }
 
   def staleFlags: Result = {
-    val au         = CountryCode.unsafeFrom("au")
+    val au         = Country.Code.unsafeFrom("au")
     val (_, paths) = siteWith(List(au))
     write(paths.flagTarget.resolve("xx.svg"), "<svg>old</svg>")
     write(paths.flagTarget.resolve("notes.txt"), "not a flag")
@@ -131,9 +131,9 @@ object GenerateSiteSpec extends Properties {
   }
 
   def copyFlags: Result = {
-    val codes      = List("au", "jp", "no").map(CountryCode.unsafeFrom)
+    val codes      = List("au", "jp", "no").map(Country.Code.unsafeFrom)
     val (_, paths) = siteWith(
-      codes ++ List("us", "fr").map(CountryCode.unsafeFrom)
+      codes ++ List("us", "fr").map(Country.Code.unsafeFrom)
     )
     val result     = Flags.copy(codes, paths.flagSource, paths.flagTarget)
     val copied = Files.list(paths.flagTarget).toArray.toList.map(_.toString.split('/').lastOption.getOrElse("")).sorted
@@ -142,7 +142,7 @@ object GenerateSiteSpec extends Properties {
         result ==== Right(3),
         copied ==== List("au.svg", "jp.svg", "no.svg"),
         Flags
-          .copy(List(CountryCode.unsafeFrom("qq")), paths.flagSource, paths.flagTarget)
+          .copy(List(Country.Code.unsafeFrom("qq")), paths.flagSource, paths.flagTarget)
           .isLeft ==== true,
       )
     )

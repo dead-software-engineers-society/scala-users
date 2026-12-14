@@ -152,23 +152,23 @@ object TechStackSpec extends Properties {
     Result.all(
       List(
         // The valid forms compile, so a failure below is for the reason that the test names.
-        Result.assert(typeChecks("""ToolName(NonBlankString("Scala 3"))""")).log("valid ToolName"),
-        Result.assert(typeChecks("""ToolPurpose(NonBlankString("Bundles the site."))""")).log("valid ToolPurpose"),
-        Result.assert(typeChecks("""PartName(NonBlankString("gen"))""")).log("valid PartName"),
+        Result.assert(typeChecks("""Tool.Name(NonBlankString("Scala 3"))""")).log("valid Tool.Name"),
+        Result.assert(typeChecks("""Tool.Purpose(NonBlankString("Bundles the site."))""")).log("valid Tool.Purpose"),
+        Result.assert(typeChecks("""Part.Name(NonBlankString("gen"))""")).log("valid Part.Name"),
         Result
-          .assert(typeChecks("""PartDescription(NonBlankString("Hosts the site."))"""))
-          .log("valid PartDescription"),
+          .assert(typeChecks("""Part.Description(NonBlankString("Hosts the site."))"""))
+          .log("valid Part.Description"),
         Result.assert(typeChecks("""Uri("https://vite.dev/")""")).log("valid Uri"),
-        Result.assert(!typeChecks("""ToolName(NonBlankString(" "))""")).log("blank ToolName"),
-        Result.assert(!typeChecks("""ToolPurpose(NonBlankString(""))""")).log("empty ToolPurpose"),
-        Result.assert(!typeChecks("""PartName(NonBlankString("  "))""")).log("blank PartName"),
-        Result.assert(!typeChecks("""PartDescription(NonBlankString(""))""")).log("empty PartDescription"),
+        Result.assert(!typeChecks("""Tool.Name(NonBlankString(" "))""")).log("blank Tool.Name"),
+        Result.assert(!typeChecks("""Tool.Purpose(NonBlankString(""))""")).log("empty Tool.Purpose"),
+        Result.assert(!typeChecks("""Part.Name(NonBlankString("  "))""")).log("blank Part.Name"),
+        Result.assert(!typeChecks("""Part.Description(NonBlankString(""))""")).log("empty Part.Description"),
         Result.assert(!typeChecks("""Uri("https://exa mple.com/")""")).log("malformed Uri"),
         // A name is not a URL, and a URL is not a name.
         Result
           .assert(
             !typeChecks(
-              """Tool(Uri("https://vite.dev/"), ToolName(NonBlankString("Vite")), ToolPurpose(NonBlankString("Bundles the site.")))"""
+              """Tool(Uri("https://vite.dev/"), Tool.Name(NonBlankString("Vite")), Tool.Purpose(NonBlankString("Bundles the site.")))"""
             )
           )
           .log("swapped name and URL"),
