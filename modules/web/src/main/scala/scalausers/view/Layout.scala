@@ -90,7 +90,7 @@ object Layout {
           List(View.AllCompanies, View.Continents, View.Countries).map(viewLink(model.page))
         ),
         div(cls := "top-right")(
-          // A phone shows the icons, and the link is a button in its own row (see `main.css`).
+          // An outlined button with a plus sign and an arrow (see `main.css`).
           Ui.externalLink(
             "gh",
             Site.AddCompanyUrl,
