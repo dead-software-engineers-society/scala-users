@@ -110,15 +110,19 @@ object CompaniesDataSpec extends Properties {
 
   def dates: Result =
     withCatalog { catalog =>
-      val now   = YearMonth.now()
-      val today = EvidenceDate.OfMonth(now.getYear, now.getMonthValue)
-      Result.all(
-        catalog.companies.map { company =>
-          Result
-            .assert(EvidenceDate.ordering.lteq(company.evidence.date, today))
-            .log(s"${named(company)}: ${EvidenceDate.render(company.evidence.date)} is in the future")
-        }
-      )
+      val now = YearMonth.now()
+      (EvidenceYear.from(now.getYear), EvidenceMonth.from(now.getMonthValue)).mapN(EvidenceDate.OfMonth.apply) match {
+        case Right(today) =>
+          Result.all(
+            catalog.companies.map { company =>
+              Result
+                .assert(EvidenceDate.ordering.lteq(company.evidence.date, today))
+                .log(s"${named(company)}: ${EvidenceDate.render(company.evidence.date)} is in the future")
+            }
+          )
+        case Left(error) =>
+          Result.failure.log(s"Today is not a valid evidence date: $error")
+      }
     }
 
   def texts: Result =

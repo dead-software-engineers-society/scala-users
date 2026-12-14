@@ -16,7 +16,7 @@ object BuiltWithView {
       dl(
         tools.flatMap(tool =>
           List(
-            dt(Ui.externalLink("stack-link", tool.url.value, List(text(tool.name.toValue)), spoken)),
+            dt(Ui.externalLink("stack-link", tool.url, List(text(tool.name.toValue)), spoken)),
             dd(text(tool.purpose.toValue)),
           )
         )

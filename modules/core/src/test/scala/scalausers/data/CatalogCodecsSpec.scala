@@ -72,7 +72,7 @@ object CatalogCodecsSpec extends Properties {
         Evidence(
           HttpsUrl.unsafeFrom(Uri("https://example.com/blog/scala")),
           EvidenceType.EngineeringBlog,
-          EvidenceDate.OfMonth(2024, 5),
+          EvidenceDate.OfMonth(EvidenceYear.unsafeFrom(2024), EvidenceMonth.unsafeFrom(5)),
         ),
         Status.Active,
       )
@@ -150,9 +150,11 @@ object CatalogCodecsSpec extends Properties {
         .map(_.getMessage)
     Result.all(
       List(
-        decoded("\"2024-05\"", "active") ==== Right(List(EvidenceDate.OfMonth(2024, 5))),
-        decoded("\"2016\"", "old-evidence") ==== Right(List(EvidenceDate.OfYear(2016))),
-        decoded("2016", "old-evidence") ==== Right(List(EvidenceDate.OfYear(2016))),
+        decoded("\"2024-05\"", "active") ==== Right(
+          List(EvidenceDate.OfMonth(EvidenceYear.unsafeFrom(2024), EvidenceMonth.unsafeFrom(5)))
+        ),
+        decoded("\"2016\"", "old-evidence") ==== Right(List(EvidenceDate.OfYear(EvidenceYear.unsafeFrom(2016)))),
+        decoded("2016", "old-evidence") ==== Right(List(EvidenceDate.OfYear(EvidenceYear.unsafeFrom(2016)))),
         Result.assert(decoded("\"2024-13\"", "active").isLeft),
         Result.assert(decoded("\"May 2024\"", "active").isLeft),
         Result.assert(decoded("true", "active").isLeft),

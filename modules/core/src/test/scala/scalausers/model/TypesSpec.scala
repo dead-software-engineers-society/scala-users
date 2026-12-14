@@ -23,6 +23,7 @@ object TypesSpec extends Properties {
       textNotTrimmed,
     ),
     property("a latitude is from -90 to 90, and a longitude is from -180 to 180", coordinates),
+    property("an evidence year is from 2003 to 2100, and an evidence month is from 1 to 12", evidenceYearAndMonth),
   )
 
   def countryCodeValid: Property =
@@ -120,6 +121,16 @@ object TypesSpec extends Properties {
       List(
         Latitude.from(value).isRight ==== (value >= -90.0 && value <= 90.0),
         Longitude.from(value).isRight ==== (value >= -180.0 && value <= 180.0),
+      )
+    )
+
+  def evidenceYearAndMonth: Property =
+    for {
+      value <- Gen.int(Range.linear(-10, 2200)).log("value")
+    } yield Result.all(
+      List(
+        EvidenceYear.from(value).isRight ==== (value >= 2003 && value <= 2100),
+        EvidenceMonth.from(value).isRight ==== (value >= 1 && value <= 12),
       )
     )
 }

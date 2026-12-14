@@ -51,7 +51,7 @@ object TechStackSpec extends Properties {
         TechStack.StackHeading ==== "The tech stack",
         TechStack.PartsHeading ==== "How the parts fit",
         nameOf(TechStack.Source) ==== s"${Site.Title} on GitHub",
-        TechStack.Source.url.value ==== Site.RepositoryUrl,
+        TechStack.Source.url ==== Site.RepositoryUrl,
       )
     )
 

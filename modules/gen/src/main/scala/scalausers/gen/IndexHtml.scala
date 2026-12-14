@@ -19,7 +19,7 @@ object IndexHtml {
   val PageTitle: String = s"${Site.Title} - companies that use Scala"
 
   /** Social media needs an absolute address for the image. The file is `static/public/social-card.jpg`. */
-  val SocialCardUrl: String = Site.Url + "social-card.jpg"
+  val SocialCardUrl: String = Site.Url.value + "social-card.jpg"
 
   /** Sets the theme before the first paint, so that the page does not flash in the other theme: the stored
     * choice of the visitor, or else [[Theme.default]]. For `system`, the styles follow the setting of the system.
@@ -115,11 +115,11 @@ object IndexHtml {
         title(escaped(PageTitle)),
         metaName("description", description),
         metaName("color-scheme", "light dark"),
-        link(rel := "canonical", href := Site.Url),
+        link(rel := "canonical", href := Site.Url.value),
         link(rel := "icon", tpe := "image/png", href := "/favicon.png"),
         metaProperty("og:title", PageTitle),
         metaProperty("og:description", description),
-        metaProperty("og:url", Site.Url),
+        metaProperty("og:url", Site.Url.value),
         metaProperty("og:type", "website"),
         metaProperty("og:site_name", Site.Title),
         metaProperty("og:image", SocialCardUrl),

@@ -39,7 +39,7 @@ object EnumsSpec extends Properties {
   def statusOfDate: Property =
     for {
       date <- Gens.genEvidenceDate.log("date")
-    } yield Status.ofDate(date) ==== (if (EvidenceDate.year(date) >= 2022) Status.Active else Status.OldEvidence)
+    } yield Status.ofDate(date) ==== (if (EvidenceDate.year(date).value >= 2022) Status.Active else Status.OldEvidence)
 
   def evidenceTypeRoundTrip: Property =
     for {

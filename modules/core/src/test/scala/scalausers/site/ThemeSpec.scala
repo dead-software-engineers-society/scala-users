@@ -13,6 +13,7 @@ object ThemeSpec extends Properties {
     example("the description has the numbers of companies and countries", description),
     example("the flag of a country is a file in the flags folder", flagPath),
     example("the link to ask for a new company opens a new issue with the form", addCompanyUrl),
+    example("the addresses in the repository start with the address of the repository", repositoryUrls),
   )
 
   private val genTheme: Gen[Theme] = Gen.elementUnsafe(Theme.all)
@@ -42,7 +43,20 @@ object ThemeSpec extends Properties {
     Result.all(
       List(
         Site.IssueFormFile ==== "add-company.yml",
-        Site.AddCompanyUrl ==== "https://github.com/dead-software-engineers-society/scala-users/issues/new?template=add-company.yml",
+        Site
+          .AddCompanyUrl
+          .value ==== "https://github.com/dead-software-engineers-society/scala-users/issues/new?template=add-company.yml",
+      )
+    )
+
+  def repositoryUrls: Result =
+    Result.all(
+      List(
+        Site.RepositoryUrl.value ==== "https://github.com/dead-software-engineers-society/scala-users",
+        Site
+          .DataFileUrl
+          .value ==== s"${Site.RepositoryUrl.value}/blob/main/modules/core/src/main/resources/data/companies.yaml",
+        Site.AddCompanyUrl.value ==== s"${Site.RepositoryUrl.value}/issues/new?template=${Site.IssueFormFile}",
       )
     )
 

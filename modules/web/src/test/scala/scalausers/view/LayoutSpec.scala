@@ -180,7 +180,7 @@ object LayoutSpec extends Properties {
       val links = Rendered.named(model, "a").filter(Rendered.hasClass(_, "gh"))
       Result.all(
         List(
-          links.map(Rendered.attribute(_, "href")) ==== List(Some(Site.AddCompanyUrl)),
+          links.map(Rendered.attribute(_, "href")) ==== List(Some(Site.AddCompanyUrl.value)),
           links.map(Rendered.textOf) ==== List("Add a company on GitHub (a form for a new issue, opens in a new tab)"),
         )
       )
@@ -196,7 +196,7 @@ object LayoutSpec extends Properties {
         List(
           Result.assert(text.contains("Active: the evidence is from 2022 or later.")).log(text),
           Result.assert(text.contains("Old evidence: the newest evidence is older than 2022.")).log(text),
-          links.map(Rendered.attribute(_, "href")).headOption ==== Some(Some(Site.RepositoryUrl)),
+          links.map(Rendered.attribute(_, "href")).headOption ==== Some(Some(Site.RepositoryUrl.value)),
         )
       )
     }
@@ -273,7 +273,7 @@ object LayoutSpec extends Properties {
         Result
           .assert(
             alerts.flatMap(Rendered.elements).filter(_.name === "a").map(Rendered.attribute(_, "href")) === List(
-              Some(Site.DataFileUrl)
+              Some(Site.DataFileUrl.value)
             )
           )
           .log("link"),

@@ -1,6 +1,7 @@
 package scalausers.view
 
 import cats.syntax.all.*
+import refined4s.types.all.*
 import scalausers.app.Msg
 import scalausers.model.{CountryCode, Status}
 import scalausers.router.Route
@@ -60,8 +61,8 @@ object Ui {
   }
 
   /** A link to another site. It opens in a new tab, and says so to a screen reader. */
-  def externalLink(className: String, address: String, label: List[Elem[Msg]], spoken: String): Html[Msg] =
-    a(cls := className, href := address, target := "_blank", rel := "noopener noreferrer")(
+  def externalLink(className: String, address: Uri, label: List[Elem[Msg]], spoken: String): Html[Msg] =
+    a(cls := className, href := address.value, target := "_blank", rel := "noopener noreferrer")(
       label ++ List(hidden(s" ($spoken, opens in a new tab)"))
     )
 }
