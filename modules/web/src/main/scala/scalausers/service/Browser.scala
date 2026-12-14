@@ -33,23 +33,15 @@ object Browser {
       val _ = dom.window.requestAnimationFrame(_ => callback(().asRight[Throwable]))
     }
 
-  private def focus(elementId: String): Unit =
-    Option(dom.document.getElementById(elementId)).foreach {
-      case element: dom.HTMLElement => element.focus()
-      case _ => ()
-    }
-
   /** Goes to the top of the page and moves the focus to the heading of the page. It waits 2 frames, so that
     * the view of the new page is in the document.
     */
   def focusHeading: IO[Unit] =
     nextFrame *> nextFrame *> IO {
       dom.window.scrollTo(0, 0)
-      focus(Ids.PageTitle)
+      Option(dom.document.getElementById(Ids.PageTitle)).foreach {
+        case element: dom.HTMLElement => element.focus()
+        case _ => ()
+      }
     }
-
-  /** Moves the focus to the heading of the "Built with Scala" section of the footer. The browser scrolls to it.
-    * The footer is on each page, so there is nothing to wait for.
-    */
-  def focusBuiltWith: IO[Unit] = IO(focus(Ids.BuiltWithTitle))
 }

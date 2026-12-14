@@ -13,7 +13,7 @@ import tyrian.Html.*
 object PageView {
 
   /** The heading of the page. It can get the focus, so that a screen reader reads it after a move to the page. */
-  private def pageTitle(children: List[Elem[Msg]]): Html[Msg] =
+  private[view] def pageTitle(children: List[Elem[Msg]]): Html[Msg] =
     h1(id := Ids.PageTitle, tabIndex := -1)(children)
 
   private def crumbs(routes: List[(String, Route)]): Html[Msg] =
@@ -143,6 +143,7 @@ object PageView {
       case Route.All => none[FiltersView.SearchSize]
       case Route.Continents | Route.Countries | Route.ContinentOf(_) | Route.CountryOf(_) =>
         FiltersView.SearchSize.Small.some
+      case Route.BuiltWithScala => none[FiltersView.SearchSize]
     }
     List[Html[Msg]](
       h2(cls := "vh")(text("Companies")),
@@ -174,6 +175,7 @@ object PageView {
               "All countries" -> Route.Countries,
             )
         }
+      case Page.Known(Route.BuiltWithScala) => BuiltWithView.page
       case Page.NotFound(address) =>
         message("Page not found", s"The site has no page with the address $address.", "All companies" -> Route.All)
     }
@@ -204,9 +206,14 @@ object PageView {
       )
     )
 
-  def content(model: Model): List[Html[Msg]] = model.data match {
-    case DataState.Loading => loading
-    case DataState.Failed(error) => failed(LoadError.message(error))
-    case DataState.Ready(catalog) => ready(catalog, model.page, model.query)
+  def content(model: Model): List[Html[Msg]] = model.page match {
+    // The page about the site needs no company data.
+    case Page.Known(Route.BuiltWithScala) => BuiltWithView.page
+    case Page.Known(_) | Page.NotFound(_) =>
+      model.data match {
+        case DataState.Loading => loading
+        case DataState.Failed(error) => failed(LoadError.message(error))
+        case DataState.Ready(catalog) => ready(catalog, model.page, model.query)
+      }
   }
 }

@@ -26,13 +26,10 @@ object LayoutSpec extends Properties {
     property("each image has an alt attribute", images),
     property("the footer explains the 2 statuses and links the repository", footer),
     property(
-      "the header has the Built with Scala 3 badge after the name of the site, and a click shows the stack",
+      "the header has the badge after the name of the site, as a link to the page about how the site is built",
       badge
     ),
-    property(
-      "the Built with Scala section of the footer has a heading, a heading for each group and a link for each tool",
-      builtWith
-    ),
+    property("the footer says that this website is built with Scala 3, and links the page about it", builtWith),
     property("the header link to add a company opens the issue form on GitHub", addCompanyLink),
     example("while the data loads, the page says so", loading),
     example("when the data did not load, the page shows the reason as an alert", failed),
@@ -90,6 +87,7 @@ object LayoutSpec extends Properties {
         current(Page.Known(Route.Countries)) ==== List(None, None, Some("page")),
         current(Page.Known(Route.CountryOf(WebGens.au))) ==== List(None, None, Some("true")),
         current(Page.NotFound("#/x")) ==== List(None, None, None),
+        current(Page.Known(Route.BuiltWithScala)) ==== List(None, None, None),
       )
     )
   }
@@ -211,12 +209,13 @@ object LayoutSpec extends Properties {
       val badges   = inHeader.filter(Rendered.hasClass(_, "built-with"))
       val brand    = inHeader.indexWhere(Rendered.hasClass(_, "brand"))
       val position = inHeader.indexWhere(Rendered.hasClass(_, "built-with"))
+      val current  = Option.when(model.page === Page.Known(Route.BuiltWithScala))("page")
       Result.all(
         List(
-          badges.map(_.name) ==== List("button"),
-          badges.map(Rendered.attribute(_, "type")) ==== List(Some("button")),
+          badges.map(_.name) ==== List("a"),
+          badges.map(Rendered.attribute(_, "href")) ==== List(Some("#/built-with-scala")),
           badges.map(Rendered.textOf) ==== List(TechStack.Badge),
-          badges.map(Rendered.click) ==== List(Some(Msg.BuiltWithChosen)),
+          badges.map(Rendered.attribute(_, "aria-current")) ==== List(current),
           Result.assert(brand >= 0 && position > brand).log(s"brand at $brand, badge at $position"),
           Rendered.all(model).count(Rendered.hasClass(_, "built-with")) ==== 1,
         )
@@ -227,23 +226,19 @@ object LayoutSpec extends Properties {
     for {
       model <- WebGens.genModel.log("model")
     } yield {
-      val inFooter = Rendered.named(model, "footer").flatMap(Rendered.elements)
-      val sections =
-        inFooter.filter(tag => tag.name === "section" && Rendered.attribute(tag, "id").contains(Ids.BuiltWith))
-      val inside   = sections.flatMap(Rendered.elements)
-      val titles   = inside.filter(_.name === "h2")
-      val links    = inside.filter(_.name === "a")
-      val tools    = TechStack.groups.flatMap(TechStack.tools)
+      val lines = Rendered.named(model, "footer").flatMap(Rendered.elements).filter(Rendered.hasClass(_, "made"))
+      val links = lines.flatMap(Rendered.elements).filter(_.name === "a")
       Result.all(
         List(
-          sections.length ==== 1,
-          sections.map(Rendered.attribute(_, "aria-labelledby")) ==== List(Some(Ids.BuiltWithTitle)),
-          titles.map(Rendered.textOf) ==== List(TechStack.Heading),
-          titles.map(Rendered.attribute(_, "id")) ==== List(Some(Ids.BuiltWithTitle)),
-          titles.map(Rendered.attribute(_, "tabindex")) ==== List(Some("-1")),
-          inside.filter(_.name === "h3").map(Rendered.textOf) ==== TechStack.groups.map(TechStack.label),
-          links.map(Rendered.attribute(_, "href")) ==== tools.map(tool => Some(tool.url)),
-          links.map(Rendered.textOf) ==== tools.map(tool => s"${tool.name} (the project site, opens in a new tab)"),
+          lines.map(_.name) ==== List("p"),
+          lines.map(Rendered.textOf) ==== List(
+            s"${TechStack.FooterLine} ${TechStack.FooterDetail} ${TechStack.MoreLink}"
+          ),
+          lines.flatMap(Rendered.elements).filter(_.name === "strong").map(Rendered.textOf) ==== List(
+            TechStack.FooterLine
+          ),
+          links.map(Rendered.attribute(_, "href")) ==== List(Some("#/built-with-scala")),
+          links.map(Rendered.attribute(_, "target")) ==== List(None),
         )
       )
     }

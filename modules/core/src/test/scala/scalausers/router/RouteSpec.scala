@@ -24,6 +24,7 @@ object RouteSpec extends Properties {
       Gen.constant(Route.Countries),
       Gens.genContinent.map(Route.ContinentOf.apply),
       Gens.genCountryCode.map(Route.CountryOf.apply),
+      Gen.constant(Route.BuiltWithScala),
     )
 
   def roundTrip: Property =
@@ -39,6 +40,7 @@ object RouteSpec extends Properties {
         Route.render(Route.ContinentOf(Continent.NorthAmerica)) ==== "#/continent/north-america",
         Route.render(Route.Countries) ==== "#/countries",
         Route.render(Route.CountryOf(CountryCode.unsafeFrom("au"))) ==== "#/country/au",
+        Route.render(Route.BuiltWithScala) ==== "#/built-with-scala",
       )
     )
 
@@ -52,6 +54,7 @@ object RouteSpec extends Properties {
         Route.parse("#countries") ==== Some(Route.Countries),
         Route.parse("#/country/AU") ==== Some(Route.CountryOf(CountryCode.unsafeFrom("au"))),
         Route.parse("#/continent/Europe") ==== Some(Route.ContinentOf(Continent.Europe)),
+        Route.parse("#/Built-With-Scala/") ==== Some(Route.BuiltWithScala),
       )
     )
 
@@ -68,6 +71,8 @@ object RouteSpec extends Properties {
         "#/continents/europe",
         "#/about",
         "#/all",
+        "#/built-with",
+        "#/built-with-scala/x",
       ).map(hash => (Route.parse(hash) ==== None).log(hash))
     )
 

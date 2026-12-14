@@ -24,7 +24,7 @@ object Layout {
     case Page.Known(Route.All) => View.AllCompanies.some
     case Page.Known(Route.Continents | Route.ContinentOf(_)) => View.Continents.some
     case Page.Known(Route.Countries | Route.CountryOf(_)) => View.Countries.some
-    case Page.NotFound(_) => none[View]
+    case Page.Known(Route.BuiltWithScala) | Page.NotFound(_) => none[View]
   }
 
   private def viewLink(page: Page)(view: View): Html[Msg] = {
@@ -77,7 +77,10 @@ object Layout {
           img(src := "logo.png", alt := "", attribute("width", "32"), attribute("height", "32")),
           span(text(Site.Title)),
         ),
-        button(tpe := "button", cls := "built-with", onClick(Msg.BuiltWithChosen))(
+        a(
+          List(cls := "built-with", href := Route.render(Route.BuiltWithScala)) ++
+            Ui.current(model.page === Page.Known(Route.BuiltWithScala))
+        )(
           span(cls := "built-with-mark", attribute("aria-hidden", "true"))(),
           text(TechStack.Badge),
         ),
@@ -91,27 +94,13 @@ object Layout {
       )
     )
 
-  /** The tech stack of the site. The badge in the header moves the focus to its heading. */
+  /** The line that says that the site itself is built with Scala, with a link to the page about it. */
   private val builtWith: Html[Msg] =
-    section(id := Ids.BuiltWith, cls := "stack", attribute("aria-labelledby", Ids.BuiltWithTitle))(
-      h2(id := Ids.BuiltWithTitle, attribute("tabindex", "-1"))(
-        span(cls := "built-with-mark", attribute("aria-hidden", "true"))(),
-        text(TechStack.Heading),
-      ),
-      div(cls := "stack-groups")(
-        TechStack
-          .groups
-          .map(group =>
-            div(
-              h3(text(TechStack.label(group))),
-              ul(
-                TechStack
-                  .tools(group)
-                  .map(tool => li(Ui.externalLink("stack-link", tool.url, List(text(tool.name)), "the project site")))
-              ),
-            )
-          )
-      ),
+    p(cls := "made")(
+      span(cls := "built-with-mark", attribute("aria-hidden", "true"))(),
+      strong(text(TechStack.FooterLine)),
+      text(s" ${TechStack.FooterDetail} "),
+      a(cls := "made-link", href := Route.render(Route.BuiltWithScala))(text(TechStack.MoreLink)),
     )
 
   private val footer: Html[Msg] =

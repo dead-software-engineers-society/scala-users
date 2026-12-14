@@ -4,7 +4,7 @@ import cats.syntax.all.*
 import scalausers.directory.Query
 import scalausers.model.{Catalog, Continent}
 import scalausers.router.Route
-import scalausers.site.{Site, Theme}
+import scalausers.site.{Site, TechStack, Theme}
 
 /** What the app must do outside the model. `Main` turns each effect into a command. */
 enum Effect {
@@ -25,9 +25,6 @@ enum Effect {
     * a screen reader reads the new page.
     */
   case FocusHeading
-
-  /** Scrolls to the "Built with Scala" section of the footer and moves the focus to its heading. */
-  case FocusBuiltWith
 }
 
 /** The update logic of the app, with no side effects. */
@@ -47,6 +44,7 @@ object Update {
         }
         country.getOrElse(code.value.toUpperCase).some
       case Page.NotFound(_) => "Page not found".some
+      case Page.Known(Route.BuiltWithScala) => TechStack.Heading.some
     }
     name.fold(Site.Title)(value => s"$value - ${Site.Title}")
   }
@@ -94,9 +92,6 @@ object Update {
 
     case Msg.SkippedToContent =>
       (model, List(Effect.FocusHeading))
-
-    case Msg.BuiltWithChosen =>
-      (model, List(Effect.FocusBuiltWith))
   }
 
   /** The catalog of a model whose data is ready. */

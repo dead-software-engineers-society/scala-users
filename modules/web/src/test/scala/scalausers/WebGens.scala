@@ -18,6 +18,7 @@ object WebGens {
       Gen.constant(Route.Countries),
       Gens.genContinent.map(Route.ContinentOf.apply),
       Gens.genCountryCode.map(Route.CountryOf.apply),
+      Gen.constant(Route.BuiltWithScala),
     )
 
   val genPage: Gen[Page] =

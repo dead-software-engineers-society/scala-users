@@ -23,6 +23,7 @@ object DirectorySpec extends Properties {
     ),
     property("a country page is one list with the companies of that country only", countryPage),
     property("a country with no company in the data gives an empty list", unknownCountry),
+    property("the page about the site has no companies", builtWithScala),
     property("the listing has only the companies that match the query, and no empty group", filtered),
     property("size is the number of companies in the listing", sizeOfListing),
     property("matchCounts has the number of matching companies of each country that has a match", matchCounts),
@@ -277,4 +278,14 @@ object DirectorySpec extends Properties {
       case Left(errors) => Result.failure.log(errors.toList.mkString(", "))
     }
   }
+
+  def builtWithScala: Property =
+    for {
+      catalog <- Gens.genCatalog.log("catalog")
+    } yield Result.all(
+      List(
+        Directory.inScope(catalog, Route.BuiltWithScala) ==== Nil,
+        Directory.listing(catalog, Route.BuiltWithScala, Query.empty) ==== Listing.Flat(Nil),
+      )
+    )
 }
