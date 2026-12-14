@@ -4,6 +4,7 @@ import cats.syntax.all.*
 import hedgehog.*
 import hedgehog.runner.*
 import refined4s.types.all.*
+import scala.compiletime.testing.typeChecks
 import scalausers.model.HttpsUrl
 
 object TechStackSpec extends Properties {
@@ -18,9 +19,14 @@ object TechStackSpec extends Properties {
     example("each tool has a different name and a different https address", addresses),
     example("no tool has a version number, except Scala 3", noVersions),
     example("a number after a space or a dotted number is a version, and a digit in a name is not", versionForms),
+    example("a blank text and a malformed URI of a tool or a part do not compile", compileChecks),
   )
 
   private val allTools: List[Tool] = TechStack.groups.flatMap(TechStack.tools)
+
+  private def nameOf(tool: Tool): String    = tool.name.toValue
+  private def urlOf(tool: Tool): String     = tool.url.value
+  private def purposeOf(tool: Tool): String = tool.purpose.toValue
 
   def texts: Result =
     Result.all(
@@ -44,8 +50,8 @@ object TechStackSpec extends Properties {
         Result.assert(TechStack.Note.contains("companies")).log(TechStack.Note),
         TechStack.StackHeading ==== "The tech stack",
         TechStack.PartsHeading ==== "How the parts fit",
-        TechStack.Source.name ==== s"${Site.Title} on GitHub",
-        TechStack.Source.url ==== Site.RepositoryUrl,
+        nameOf(TechStack.Source) ==== s"${Site.Title} on GitHub",
+        TechStack.Source.url.value ==== Site.RepositoryUrl,
       )
     )
 
@@ -55,14 +61,23 @@ object TechStackSpec extends Properties {
   def purposes: Result =
     Result.all(
       (TechStack.Source :: allTools).map(tool =>
-        Result.assert(isSentence(tool.purpose)).log(s"${tool.name}: ${tool.purpose}")
+        Result.assert(isSentence(purposeOf(tool))).log(s"${nameOf(tool)}: ${purposeOf(tool)}")
       )
     )
 
   def parts: Result =
     Result.all(
-      (TechStack.parts.map(_.name) ==== List("companies.yaml", "gen", "core", "web", "Vite and GitHub Pages")) ::
-        TechStack.parts.map(part => Result.assert(isSentence(part.does)).log(s"${part.name}: ${part.does}"))
+      (TechStack.parts.map(part => part.name.toValue) ==== List(
+        "companies.yaml",
+        "gen",
+        "core",
+        "web",
+        "Vite and GitHub Pages"
+      )) ::
+        TechStack.parts.map { part =>
+          val does = part.does.toValue
+          Result.assert(isSentence(does)).log(s"${part.name.toValue}: $does")
+        }
     )
 
   def groups: Result =
@@ -88,14 +103,14 @@ object TechStackSpec extends Properties {
   def tools: Result =
     Result.all(
       List(
-        TechStack.groups.map(group => TechStack.tools(group).map(_.name)) ==== List(
+        TechStack.groups.map(group => TechStack.tools(group).map(nameOf)) ==== List(
           List("Scala 3", "Scala.js"),
           List("Tyrian", "Cats Effect", "scalajs-dom"),
           List("Cats", "Kittens", "circe", "circe-yaml", "refined4s"),
           List("Hedgehog"),
           List("sbt", "Vite", "GitHub Pages"),
         ),
-        allTools.headOption.map(_.name) ==== Some("Scala 3"),
+        allTools.headOption.map(nameOf) ==== Some("Scala 3"),
       )
     )
 
@@ -103,11 +118,9 @@ object TechStackSpec extends Properties {
     Result.all(
       List(
         Result.assert(allTools.nonEmpty).log("no tools"),
-        allTools.map(_.name).distinct ==== allTools.map(_.name),
-        allTools.map(_.url).distinct ==== allTools.map(_.url),
-      ) ++ allTools.map(tool =>
-        Result.assert(Uri.from(tool.url).flatMap(HttpsUrl.from).isRight).log(s"${tool.name}: ${tool.url}")
-      )
+        allTools.map(nameOf).distinct ==== allTools.map(nameOf),
+        allTools.map(urlOf).distinct ==== allTools.map(urlOf),
+      ) ++ allTools.map(tool => Result.assert(HttpsUrl.from(tool.url).isRight).log(s"${nameOf(tool)}: ${urlOf(tool)}"))
     )
 
   /** A number after a space, for example `Vite 8`, or a dotted number, for example `1.2`. A digit in a name, for
@@ -119,8 +132,8 @@ object TechStackSpec extends Properties {
     Result.all(
       Result.assert(allTools.nonEmpty).log("no tools") ::
         allTools
-          .filterNot(_.name === "Scala 3")
-          .map(tool => Result.assert(!looksVersioned(tool.name)).log(tool.name))
+          .filterNot(tool => nameOf(tool) === "Scala 3")
+          .map(tool => Result.assert(!looksVersioned(nameOf(tool))).log(nameOf(tool)))
     )
 
   def versionForms: Result =
@@ -132,6 +145,33 @@ object TechStackSpec extends Properties {
         Result.assert(looksVersioned("cats-1.2")).log("cats-1.2"),
         Result.assert(!looksVersioned("refined4s")).log("refined4s"),
         Result.assert(!looksVersioned("Cats Effect")).log("Cats Effect"),
+      )
+    )
+
+  def compileChecks: Result =
+    Result.all(
+      List(
+        // The valid forms compile, so a failure below is for the reason that the test names.
+        Result.assert(typeChecks("""ToolName(NonBlankString("Scala 3"))""")).log("valid ToolName"),
+        Result.assert(typeChecks("""ToolPurpose(NonBlankString("Bundles the site."))""")).log("valid ToolPurpose"),
+        Result.assert(typeChecks("""PartName(NonBlankString("gen"))""")).log("valid PartName"),
+        Result
+          .assert(typeChecks("""PartDescription(NonBlankString("Hosts the site."))"""))
+          .log("valid PartDescription"),
+        Result.assert(typeChecks("""Uri("https://vite.dev/")""")).log("valid Uri"),
+        Result.assert(!typeChecks("""ToolName(NonBlankString(" "))""")).log("blank ToolName"),
+        Result.assert(!typeChecks("""ToolPurpose(NonBlankString(""))""")).log("empty ToolPurpose"),
+        Result.assert(!typeChecks("""PartName(NonBlankString("  "))""")).log("blank PartName"),
+        Result.assert(!typeChecks("""PartDescription(NonBlankString(""))""")).log("empty PartDescription"),
+        Result.assert(!typeChecks("""Uri("https://exa mple.com/")""")).log("malformed Uri"),
+        // A name is not a URL, and a URL is not a name.
+        Result
+          .assert(
+            !typeChecks(
+              """Tool(Uri("https://vite.dev/"), ToolName(NonBlankString("Vite")), ToolPurpose(NonBlankString("Bundles the site.")))"""
+            )
+          )
+          .log("swapped name and URL"),
       )
     )
 }

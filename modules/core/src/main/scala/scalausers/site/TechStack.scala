@@ -2,14 +2,37 @@ package scalausers.site
 
 import cats.Eq
 import cats.derived.*
+import refined4s.*
+import refined4s.modules.cats.derivation.*
+import refined4s.types.all.*
+
+/* The texts and the address of each tool and part are literals, so `NonBlankString` and `Uri` check them at compile
+ * time. `HttpsUrl` cannot check a literal at compile time, so `TechStackSpec` checks that each address uses https.
+ */
+
+/** The name of a tool, for example `Scala 3`. */
+type ToolName = ToolName.Type
+object ToolName extends Newtype[NonBlankString], CatsEqShow[NonBlankString]
+
+/** What a tool does in this site, as one sentence. */
+type ToolPurpose = ToolPurpose.Type
+object ToolPurpose extends Newtype[NonBlankString], CatsEqShow[NonBlankString]
+
+/** The name of a part of the site, for example `gen`. */
+type PartName = PartName.Type
+object PartName extends Newtype[NonBlankString], CatsEqShow[NonBlankString]
+
+/** What a part of the site does. */
+type PartDescription = PartDescription.Type
+object PartDescription extends Newtype[NonBlankString], CatsEqShow[NonBlankString]
 
 /** A language, a library or a tool that the site is built with, the address of its project site, and what it does
-  * in this site, as one sentence.
+  * in this site.
   */
-final case class Tool(name: String, url: String, purpose: String) derives Eq
+final case class Tool(name: ToolName, url: Uri, purpose: ToolPurpose) derives Eq
 
 /** A part of the site in "How the parts fit", in the order in which the data goes through them. */
-final case class Part(name: String, does: String) derives Eq
+final case class Part(name: PartName, does: PartDescription) derives Eq
 
 /** The groups of the tech stack, in the order in which the site shows them. */
 enum ToolGroup derives Eq {
@@ -54,21 +77,41 @@ object TechStack {
   val PartsHeading: String = "How the parts fit"
 
   /** The source of the site, as the last card of the tech stack. */
-  val Source: Tool = Tool(s"${Site.Title} on GitHub", Site.RepositoryUrl, "All the code and the data of this site.")
+  val Source: Tool = Tool(
+    ToolName(NonBlankString("Scala Users on GitHub")),
+    Uri("https://github.com/dead-software-engineers-society/scala-users"),
+    ToolPurpose(NonBlankString("All the code and the data of this site.")),
+  )
 
   val parts: List[Part] = List(
-    Part("companies.yaml", "The data file. Each company has a public source that shows its Scala use."),
     Part(
-      "gen",
-      "Scala 3 on the JVM. It reads and checks the data file, then writes index.html, main.js, the data for the app and the flags."
+      PartName(NonBlankString("companies.yaml")),
+      PartDescription(NonBlankString("The data file. Each company has a public source that shows its Scala use."))
     ),
     Part(
-      "core",
-      "Scala 3 for the JVM and for Scala.js. The model, the rules of the data, the routes, the search and the map. " +
-        "gen and web both use it."
+      PartName(NonBlankString("gen")),
+      PartDescription(
+        NonBlankString(
+          "Scala 3 on the JVM. It reads and checks the data file, then writes index.html, main.js, the data for the app and the flags."
+        )
+      )
     ),
-    Part("web", "Scala 3 with Scala.js and Tyrian. The app that runs in your browser."),
-    Part("Vite and GitHub Pages", "Vite bundles the app and the page, and GitHub Pages hosts the site."),
+    Part(
+      PartName(NonBlankString("core")),
+      PartDescription(
+        NonBlankString(
+          "Scala 3 for the JVM and for Scala.js. The model, the rules of the data, the routes, the search and the map. gen and web both use it."
+        )
+      ),
+    ),
+    Part(
+      PartName(NonBlankString("web")),
+      PartDescription(NonBlankString("Scala 3 with Scala.js and Tyrian. The app that runs in your browser."))
+    ),
+    Part(
+      PartName(NonBlankString("Vite and GitHub Pages")),
+      PartDescription(NonBlankString("Vite bundles the app and the page, and GitHub Pages hosts the site."))
+    ),
   )
 
   val groups: List[ToolGroup] =
@@ -85,38 +128,88 @@ object TechStack {
   def tools(group: ToolGroup): List[Tool] = group match {
     case ToolGroup.Language =>
       List(
-        Tool("Scala 3", "https://www.scala-lang.org/", "The language of all the code of the site."),
-        Tool("Scala.js", "https://www.scala-js.org/", "Compiles the app to JavaScript for the browser."),
+        Tool(
+          ToolName(NonBlankString("Scala 3")),
+          Uri("https://www.scala-lang.org/"),
+          ToolPurpose(NonBlankString("The language of all the code of the site."))
+        ),
+        Tool(
+          ToolName(NonBlankString("Scala.js")),
+          Uri("https://www.scala-js.org/"),
+          ToolPurpose(NonBlankString("Compiles the app to JavaScript for the browser."))
+        ),
       )
     case ToolGroup.WebApp =>
       List(
-        Tool("Tyrian", "https://tyrian.indigoengine.io/", "The views and the update logic of the app."),
         Tool(
-          "Cats Effect",
-          "https://typelevel.org/cats-effect/",
-          "Loads the data and runs the side effects of the app."
+          ToolName(NonBlankString("Tyrian")),
+          Uri("https://tyrian.indigoengine.io/"),
+          ToolPurpose(NonBlankString("The views and the update logic of the app."))
         ),
-        Tool("scalajs-dom", "https://scala-js.github.io/scala-js-dom/", "Typed access to the browser."),
+        Tool(
+          ToolName(NonBlankString("Cats Effect")),
+          Uri("https://typelevel.org/cats-effect/"),
+          ToolPurpose(NonBlankString("Loads the data and runs the side effects of the app."))
+        ),
+        Tool(
+          ToolName(NonBlankString("scalajs-dom")),
+          Uri("https://scala-js.github.io/scala-js-dom/"),
+          ToolPurpose(NonBlankString("Typed access to the browser."))
+        ),
       )
     case ToolGroup.ModelAndData =>
       List(
-        Tool("Cats", "https://typelevel.org/cats/", "Type classes, for example Eq and Show."),
         Tool(
-          "Kittens",
-          "https://github.com/typelevel/kittens",
-          "Derives the type class instances, for example with derives Eq."
+          ToolName(NonBlankString("Cats")),
+          Uri("https://typelevel.org/cats/"),
+          ToolPurpose(NonBlankString("Type classes, for example Eq and Show."))
         ),
-        Tool("circe", "https://circe.io/circe/", "Decodes the data, and encodes the JSON that the app loads."),
-        Tool("circe-yaml", "https://github.com/circe/circe-yaml", "Reads the YAML data file."),
-        Tool("refined4s", "https://refined4s.kevinly.dev/", "Types that reject data that is not valid."),
+        Tool(
+          ToolName(NonBlankString("Kittens")),
+          Uri("https://github.com/typelevel/kittens"),
+          ToolPurpose(NonBlankString("Derives the type class instances, for example with derives Eq."))
+        ),
+        Tool(
+          ToolName(NonBlankString("circe")),
+          Uri("https://circe.io/circe/"),
+          ToolPurpose(NonBlankString("Decodes the data, and encodes the JSON that the app loads."))
+        ),
+        Tool(
+          ToolName(NonBlankString("circe-yaml")),
+          Uri("https://github.com/circe/circe-yaml"),
+          ToolPurpose(NonBlankString("Reads the YAML data file."))
+        ),
+        Tool(
+          ToolName(NonBlankString("refined4s")),
+          Uri("https://refined4s.kevinly.dev/"),
+          ToolPurpose(NonBlankString("Types that reject data that is not valid."))
+        ),
       )
     case ToolGroup.Tests =>
-      List(Tool("Hedgehog", "https://hedgehogqa.github.io/scala-hedgehog/", "Property-based tests."))
+      List(
+        Tool(
+          ToolName(NonBlankString("Hedgehog")),
+          Uri("https://hedgehogqa.github.io/scala-hedgehog/"),
+          ToolPurpose(NonBlankString("Property-based tests."))
+        )
+      )
     case ToolGroup.BuildAndHosting =>
       List(
-        Tool("sbt", "https://www.scala-sbt.org/", "Builds and tests the Scala code."),
-        Tool("Vite", "https://vite.dev/", "Bundles the site."),
-        Tool("GitHub Pages", "https://pages.github.com/", "Hosts the site."),
+        Tool(
+          ToolName(NonBlankString("sbt")),
+          Uri("https://www.scala-sbt.org/"),
+          ToolPurpose(NonBlankString("Builds and tests the Scala code."))
+        ),
+        Tool(
+          ToolName(NonBlankString("Vite")),
+          Uri("https://vite.dev/"),
+          ToolPurpose(NonBlankString("Bundles the site."))
+        ),
+        Tool(
+          ToolName(NonBlankString("GitHub Pages")),
+          Uri("https://pages.github.com/"),
+          ToolPurpose(NonBlankString("Hosts the site."))
+        ),
       )
   }
 }

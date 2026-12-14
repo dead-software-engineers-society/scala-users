@@ -16,8 +16,8 @@ object BuiltWithView {
       dl(
         tools.flatMap(tool =>
           List(
-            dt(Ui.externalLink("stack-link", tool.url, List(text(tool.name)), spoken)),
-            dd(text(tool.purpose)),
+            dt(Ui.externalLink("stack-link", tool.url.value, List(text(tool.name.toValue)), spoken)),
+            dd(text(tool.purpose.toValue)),
           )
         )
       ),
@@ -46,7 +46,9 @@ object BuiltWithView {
   private val parts: Html[Msg] =
     section(cls := "about-sec")(
       h2(cls := "sec")(text(TechStack.PartsHeading)),
-      ol(cls := "flow")(TechStack.parts.map(part => li(strong(text(part.name)), p(text(part.does))))),
+      ol(cls := "flow")(
+        TechStack.parts.map(part => li(strong(text(part.name.toValue)), p(text(part.does.toValue))))
+      ),
     )
 
   val page: List[Html[Msg]] = List(intro, stack, parts)

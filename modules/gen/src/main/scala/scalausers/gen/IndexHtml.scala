@@ -76,7 +76,7 @@ object IndexHtml {
   private def stackGroup(group: ToolGroup): Html[Nothing] = {
     val links     = TechStack
       .tools(group)
-      .map(tool => a(href := HtmlText.escape(tool.url), rel := "noopener")(escaped(tool.name)))
+      .map(tool => a(href := HtmlText.escape(tool.url.value), rel := "noopener")(escaped(tool.name.toValue)))
     val separated = links.flatMap(link => List(escaped(", "), link)).drop(1)
     p(strong(escaped(TechStack.label(group))) :: escaped(": ") :: separated)
   }
