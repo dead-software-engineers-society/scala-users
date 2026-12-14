@@ -6,7 +6,6 @@ import hedgehog.runner.*
 import io.circe.parser.decode
 import io.circe.syntax.*
 import scalausers.Gens
-import scalausers.data.CatalogCodecs.given
 import scalausers.model.{Catalog, CountryCode}
 
 import java.nio.charset.StandardCharsets

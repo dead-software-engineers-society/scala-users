@@ -4,6 +4,7 @@ import cats.Eq
 import cats.data.{EitherNel, NonEmptyList}
 import cats.derived.*
 import cats.syntax.all.*
+import io.circe.{Codec, Decoder, Encoder}
 
 /** All countries and companies of the site. [[Catalog.from]] is the only way to make one, so each catalog
   * follows the rules of [[CatalogError]].
@@ -45,6 +46,20 @@ object Catalog {
       .fromList(duplicateCountries ++ unknownCountries ++ duplicateCompanies ++ statusMismatches ++ unusedCountries)
       .toLeft(Catalog(countries, companies))
   }
+
+  /** Decodes the 2 lists and then checks the rules of [[Catalog.from]]. The error has the message of each broken rule. */
+  given catalogCodec: Codec[Catalog] =
+    Codec.from(
+      Decoder
+        .forProduct2("countries", "companies")((countries: List[Country], companies: List[Company]) =>
+          (countries, companies)
+        )
+        .emap {
+          case (countries, companies) =>
+            Catalog.from(countries, companies).leftMap(_.map(CatalogError.message).toList.mkString(" "))
+        },
+      Encoder.forProduct2("countries", "companies")(catalog => (catalog.countries, catalog.companies)),
+    )
 
   extension (catalog: Catalog) {
 

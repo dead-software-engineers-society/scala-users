@@ -4,6 +4,7 @@ import cats.Eq
 import cats.derived.*
 import cats.syntax.all.*
 import extras.render.syntax.*
+import io.circe.{Codec, Decoder, Encoder}
 import refined4s.modules.cats.derivation.{CatsEqShow, CatsOrder}
 import refined4s.modules.extras.derivation.*
 import refined4s.modules.extras.derivation.types.all.given
@@ -62,6 +63,13 @@ object EvidenceDate {
 
   private val YearPattern  = """(\d{4})""".r
   private val MonthPattern = """(\d{4})-(\d{2})""".r
+
+  /** A year with no quotation marks in YAML is a number, so the decoder takes a string or a whole number. */
+  given evidenceDateCodec: Codec[EvidenceDate] =
+    Codec.from(
+      Decoder[String].or(Decoder[Int].map(_.toString)).emap(EvidenceDate.from),
+      Encoder[String].contramap(EvidenceDate.render),
+    )
 
   /** Parses `yyyy` or `yyyy-MM`. */
   def from(raw: String): Either[String, EvidenceDate] = {

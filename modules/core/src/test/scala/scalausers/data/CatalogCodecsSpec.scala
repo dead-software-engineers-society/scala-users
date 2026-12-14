@@ -6,7 +6,6 @@ import io.circe.parser.decode
 import io.circe.syntax.*
 import refined4s.types.all.*
 import scalausers.Gens
-import scalausers.data.CatalogCodecs.given
 import scalausers.model.*
 
 object CatalogCodecsSpec extends Properties {
@@ -153,8 +152,12 @@ object CatalogCodecsSpec extends Properties {
         decoded("\"2024-05\"", "active") ==== Right(
           List(EvidenceDate.OfMonth(EvidenceDate.EvidenceYear.unsafeFrom(2024), EvidenceDate.EvidenceMonth(Month(5))))
         ),
-        decoded("\"2016\"", "old-evidence") ==== Right(List(EvidenceDate.OfYear(EvidenceDate.EvidenceYear.unsafeFrom(2016)))),
-        decoded("2016", "old-evidence") ==== Right(List(EvidenceDate.OfYear(EvidenceDate.EvidenceYear.unsafeFrom(2016)))),
+        decoded("\"2016\"", "old-evidence") ==== Right(
+          List(EvidenceDate.OfYear(EvidenceDate.EvidenceYear.unsafeFrom(2016)))
+        ),
+        decoded("2016", "old-evidence") ==== Right(
+          List(EvidenceDate.OfYear(EvidenceDate.EvidenceYear.unsafeFrom(2016)))
+        ),
         Result.assert(decoded("\"2024-13\"", "active").isLeft),
         Result.assert(decoded("\"May 2024\"", "active").isLeft),
         Result.assert(decoded("true", "active").isLeft),

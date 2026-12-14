@@ -1,7 +1,6 @@
 package scalausers.gen
 
 import cats.syntax.all.*
-import scalausers.data.CatalogCodecs.given
 import scalausers.model.Catalog
 
 import java.nio.charset.StandardCharsets
