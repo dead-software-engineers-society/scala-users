@@ -1,6 +1,9 @@
 package scalausers.site
 
 import cats.syntax.all.*
+import cats.{Eq, Show}
+import extras.render.Render
+import extras.render.syntax.*
 import hedgehog.*
 import hedgehog.runner.*
 import refined4s.types.all.*
@@ -20,6 +23,8 @@ object TechStackSpec extends Properties {
     example("no tool has a version number, except Scala 3", noVersions),
     example("a number after a space or a dotted number is a version, and a digit in a name is not", versionForms),
     example("a blank text and a malformed URI of a tool or a part do not compile", compileChecks),
+    property("the newtypes of a tool and a part: value, toValue, Eq, Show and Render use the text", newtypes),
+    example("render of each name and text on the page is its text", renderOnThePage),
   )
 
   private val allTools: List[Tool] = TechStack.groups.flatMap(TechStack.tools)
@@ -173,5 +178,52 @@ object TechStackSpec extends Properties {
           )
           .log("swapped name and URL"),
       )
+    )
+
+  /** `value` gives the `NonBlankString`, `toValue` gives the `String` in it, and `Eq`, `Show` and `Render` act as
+    * the instances of the `String`.
+    */
+  private def newtype[A: Eq: Show: Render](
+    make: NonBlankString => A,
+    valueOf: A => NonBlankString,
+    toValue: A => String
+  )(
+    x: String,
+    y: String,
+  ): Result = {
+    val a = make(NonBlankString.unsafeFrom(x))
+    val b = make(NonBlankString.unsafeFrom(y))
+    Result.all(
+      List(
+        valueOf(a).value ==== x,
+        toValue(a) ==== x,
+        (a === b) ==== (x === y),
+        a.show ==== x,
+        a.render ==== x,
+      )
+    )
+  }
+
+  def newtypes: Property =
+    for {
+      x <- scalausers.Gens.genWords(3).log("x")
+      y <- Gen.choice1(scalausers.Gens.genWords(3), Gen.constant(x)).log("y")
+    } yield Result.all(
+      List(
+        newtype(Tool.Name(_), _.value, _.toValue)(x, y),
+        newtype(Tool.Purpose(_), _.value, _.toValue)(x, y),
+        newtype(Part.Name(_), _.value, _.toValue)(x, y),
+        newtype(Part.Description(_), _.value, _.toValue)(x, y),
+      )
+    )
+
+  def renderOnThePage: Result =
+    Result.all(
+      (TechStack.Source :: allTools).flatMap(tool =>
+        List(tool.name.render ==== nameOf(tool), tool.purpose.render ==== purposeOf(tool))
+      ) ++
+        TechStack
+          .parts
+          .flatMap(part => List(part.name.render ==== part.name.toValue, part.does.render ==== part.does.toValue))
     )
 }
