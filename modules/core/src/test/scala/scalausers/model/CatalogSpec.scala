@@ -12,12 +12,17 @@ object CatalogSpec extends Properties {
   override def tests: List[Test] = List(
     property("valid countries and companies make a catalog with the same values", valid),
     property("two countries with the same code are an error", duplicateCountry),
-    property("a company in a country that is not in the list is an error", unknownCountry),
-    property("the same company two times in one country is an error", duplicateCompany),
+    property("a headquarters in a country that is not in the list is an error", unknownCountry),
+    property("an office in a country that is not in the list is an error", unknownOfficeCountry),
+    property("the same company two times is an error", duplicateCompany),
     example("the same company name with other letter case or more spaces is the same company", duplicateCompanyByCase),
-    property("the same company in 2 countries is valid", sameCompanyInTwoCountries),
+    example("a company with 2 locations in one country is an error", duplicateLocation),
+    example("a company with no Scala work in any location is an error", noScalaWork),
+    example("a company with Scala work only in an office is valid", workOnlyInOffice),
     property("a status that does not agree with the evidence date is an error", statusMismatch),
+    example("a status of an office that does not agree with its evidence date is an error", officeStatusMismatch),
     property("a country with no company is an error", unusedCountry),
+    example("a country with only an office of a company is used", countryOfOffice),
     property("all errors are reported, not only the first one", allErrors),
     property("country finds a country by its code", countryLookup),
     example("each error has a message with the company and the country", messages),
@@ -34,15 +39,33 @@ object CatalogSpec extends Properties {
       GeoPoint(GeoPoint.Latitude(-25.0), GeoPoint.Longitude(134.0)),
     )
 
-  private def company(name: String, code: Country.Code, date: EvidenceDate, status: Status): Company =
-    Company(
-      Company.Name.unsafeFrom(NonBlankString.unsafeFrom(name)),
-      code,
-      Company.City(NonBlankString("Sydney")),
+  private def work(date: EvidenceDate, status: Status): ScalaWork =
+    ScalaWork(
       Company.ScalaUse(NonBlankString("Payments backend")),
       Evidence(HttpsUrl.unsafeFrom(Uri("https://example.com/blog/scala")), EvidenceType.EngineeringBlog, date),
       status,
     )
+
+  private def company(name: String, code: Country.Code, date: EvidenceDate, status: Status): Company =
+    companyWith(name, code, date, status, Nil)
+
+  private def companyWith(
+    name: String,
+    code: Country.Code,
+    date: EvidenceDate,
+    status: Status,
+    offices: List[Location.Office],
+  ): Company =
+    Company(
+      Company.Name.unsafeFrom(NonBlankString.unsafeFrom(name)),
+      Location.Headquarters(code, Company.City(NonBlankString("Sydney")), work(date, status).some),
+      offices,
+    )
+
+  private def office(code: Country.Code): Location.Office = officeWith(code, none[ScalaWork])
+
+  private def officeWith(code: Country.Code, work: Option[ScalaWork]): Location.Office =
+    Location.Office(code, none[Company.City], work)
 
   private val recent =
     EvidenceDate.OfYearMonth(EvidenceDate.Year(2024), EvidenceDate.Month(Month(5)))
@@ -78,8 +101,20 @@ object CatalogSpec extends Properties {
       val (countries, companies) = parts
       val other                  = Country.Code("aq")
       val extra                  = company(s"$name 99", other, recent, Status.Active)
-      val result                 =
-        Catalog.from(countries.filterNot(_.code === other), companies.filterNot(_.country === other) :+ extra)
+      val result                 = Catalog.from(countries, companies :+ extra)
+      result.leftMap(_.toList) ==== Left(List(CatalogError.UnknownCountry(extra.name, other)))
+    }
+
+  def unknownOfficeCountry: Property =
+    for {
+      parts <- Gens.genParts.log("parts")
+      name  <- Gens.genWords(2).log("name")
+    } yield {
+      val (countries, companies) = parts
+      val other                  = Country.Code("aq")
+      val home                   = countries.headOption.map(_.code).getOrElse(au)
+      val extra                  = companyWith(s"$name 99", home, recent, Status.Active, List(office(other)))
+      val result                 = Catalog.from(countries, companies :+ extra)
       result.leftMap(_.toList) ==== Left(List(CatalogError.UnknownCountry(extra.name, other)))
     }
 
@@ -90,28 +125,53 @@ object CatalogSpec extends Properties {
       val (countries, companies) = parts
       val first                  = companies.headOption.toList
       Catalog.from(countries, companies ++ first).leftMap(_.toList) ==== Left(
-        first.map(c => CatalogError.DuplicateCompany(c.name, c.country))
+        first.map(c => CatalogError.DuplicateCompany(c.name))
       )
     }
 
   def duplicateCompanyByCase: Result = {
     val companies = List(
       company("Scala Shop", au, recent, Status.Active),
-      company("scala  shop", au, recent, Status.Active),
+      company("scala  shop", nz, recent, Status.Active),
     )
-    Catalog.from(List(country(au, "Australia")), companies).leftMap(_.toList) ==== Left(
-      List(CatalogError.DuplicateCompany(Company.Name(NonBlankString("scala  shop")), au))
+    Catalog.from(List(country(au, "Australia"), country(nz, "New Zealand")), companies).leftMap(_.toList) ==== Left(
+      List(CatalogError.DuplicateCompany(Company.Name(NonBlankString("scala  shop"))))
     )
   }
 
-  def sameCompanyInTwoCountries: Property =
-    for {
-      name <- Gens.genWords(2).log("name")
-    } yield {
-      val companies = List(company(name, au, recent, Status.Active), company(name, nz, old, Status.OldEvidence))
-      val countries = List(country(au, "Australia"), country(nz, "New Zealand"))
-      Catalog.from(countries, companies).map(_.companies) ==== Right(companies)
-    }
+  def duplicateLocation: Result = {
+    val inHeadquarters = companyWith("Scala Shop", au, recent, Status.Active, List(office(au)))
+    val twoOffices     = companyWith("Other Shop", au, recent, Status.Active, List(office(nz), office(nz)))
+    Catalog
+      .from(List(country(au, "Australia"), country(nz, "New Zealand")), List(inHeadquarters, twoOffices))
+      .leftMap(_.toList) ==== Left(
+      List(
+        CatalogError.DuplicateLocation(inHeadquarters.name, au),
+        CatalogError.DuplicateLocation(twoOffices.name, nz),
+      )
+    )
+  }
+
+  def noScalaWork: Result = {
+    val bare = Company(
+      Company.Name(NonBlankString("Scala Shop")),
+      Location.Headquarters(au, Company.City(NonBlankString("Sydney")), none[ScalaWork]),
+      List(office(nz)),
+    )
+    Catalog
+      .from(List(country(au, "Australia"), country(nz, "New Zealand")), List(bare))
+      .leftMap(_.toList) ==== Left(List(CatalogError.NoScalaWork(bare.name)))
+  }
+
+  def workOnlyInOffice: Result = {
+    val inOffice  = Company(
+      Company.Name(NonBlankString("Scala Shop")),
+      Location.Headquarters(au, Company.City(NonBlankString("Sydney")), none[ScalaWork]),
+      List(officeWith(nz, work(old, Status.OldEvidence).some)),
+    )
+    val countries = List(country(au, "Australia"), country(nz, "New Zealand"))
+    Catalog.from(countries, List(inOffice)).map(_.companies) ==== Right(List(inOffice))
+  }
 
   def statusMismatch: Property =
     for {
@@ -127,18 +187,28 @@ object CatalogSpec extends Properties {
       )
     }
 
+  def officeStatusMismatch: Result = {
+    val bad = companyWith("Scala Shop", au, recent, Status.Active, List(officeWith(nz, work(old, Status.Active).some)))
+    Catalog
+      .from(List(country(au, "Australia"), country(nz, "New Zealand")), List(bad))
+      .leftMap(_.toList) ==== Left(List(CatalogError.StatusMismatch(bad.name, nz, Status.Active, old)))
+  }
+
   def unusedCountry: Property =
     for {
       parts <- Gens.genParts.log("parts")
     } yield {
       val (countries, companies) = parts
       val unused                 = Country.Code("aq")
-      val result                 = Catalog.from(
-        countries.filterNot(_.code === unused) :+ country(unused, "Nowhere"),
-        companies.filterNot(_.country === unused),
-      )
+      val result                 = Catalog.from(countries :+ country(unused, "Nowhere"), companies)
       result.leftMap(_.toList) ==== Left(List(CatalogError.UnusedCountry(unused)))
     }
+
+  def countryOfOffice: Result = {
+    val companies = List(companyWith("Scala Shop", au, recent, Status.Active, List(office(nz))))
+    val countries = List(country(au, "Australia"), country(nz, "New Zealand"))
+    Catalog.from(countries, companies).map(_.countries) ==== Right(countries)
+  }
 
   def allErrors: Property =
     for {
@@ -152,7 +222,7 @@ object CatalogSpec extends Properties {
         Set(
           CatalogError.UnknownCountry(unknown.name, nz),
           CatalogError.StatusMismatch(mismatch.name, au, Status.Active, old),
-          CatalogError.DuplicateCompany(duplicate.name, au),
+          CatalogError.DuplicateCompany(duplicate.name),
         )
       )
     }
@@ -172,14 +242,18 @@ object CatalogSpec extends Properties {
     val errors = NonEmptyList.of(
       CatalogError.DuplicateCountry(au),
       CatalogError.UnknownCountry(name, nz),
-      CatalogError.DuplicateCompany(name, au),
+      CatalogError.DuplicateCompany(name),
+      CatalogError.DuplicateLocation(name, nz),
+      CatalogError.NoScalaWork(name),
       CatalogError.StatusMismatch(name, au, Status.Active, old),
       CatalogError.UnusedCountry(nz),
     )
     errors.map(CatalogError.message).toList ==== List(
       "The country `au` is in `countries` more than one time.",
       "The company `Scala Shop` has the country `nz`, which is not in `countries`.",
-      "The company `Scala Shop` is in the country `au` more than one time.",
+      "The company `Scala Shop` is in `companies` more than one time.",
+      "The company `Scala Shop` has more than one location in the country `nz`.",
+      "The company `Scala Shop` has no location with `use`, `evidence` and `status`.",
       "The company `Scala Shop` (`au`) has the status `active`, but its evidence date 2019-03 needs the status `old-evidence`.",
       "The country `nz` has no company.",
     )

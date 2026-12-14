@@ -28,18 +28,41 @@ object SearchSpec extends Properties {
     GeoPoint(GeoPoint.Latitude(52.0), GeoPoint.Longitude(19.5)),
   )
 
-  private val company: Company = Company(
-    Company.Name(NonBlankString("VirtusLab")),
-    poland.code,
-    Company.City(NonBlankString("Kraków")),
-    Company.ScalaUse(NonBlankString("Scala tooling, including Scala CLI")),
-    Evidence(
-      HttpsUrl.unsafeFrom(Uri("https://github.com/VirtusLab/scala-cli")),
-      EvidenceType.OpenSource,
-      EvidenceDate.OfYearMonth(EvidenceDate.Year(2026), EvidenceDate.Month(Month(12)))
-    ),
-    Status.Active,
+  private val germany: Country = Country(
+    Country.Code("de"),
+    Country.Name(NonBlankString("Germany")),
+    Continent.Europe,
+    GeoPoint(GeoPoint.Latitude(51.0), GeoPoint.Longitude(10.0)),
   )
+
+  private val virtusLab: Company = Company(
+    Company.Name(NonBlankString("VirtusLab")),
+    Location.Headquarters(
+      poland.code,
+      Company.City(NonBlankString("Kraków")),
+      ScalaWork(
+        Company.ScalaUse(NonBlankString("Scala tooling, including Scala CLI")),
+        Evidence(
+          HttpsUrl.unsafeFrom(Uri("https://github.com/VirtusLab/scala-cli")),
+          EvidenceType.OpenSource,
+          EvidenceDate.OfYearMonth(EvidenceDate.Year(2026), EvidenceDate.Month(Month(12)))
+        ),
+        Status.Active,
+      ).some,
+    ),
+    List(Location.Office(germany.code, none[Company.City], none[ScalaWork])),
+  )
+
+  private val company: CompanyLocation = CompanyLocation(virtusLab, virtusLab.headquarters)
+
+  private val office: CompanyLocation =
+    CompanyLocation(virtusLab, virtusLab.offices.headOption.getOrElse(virtusLab.headquarters))
+
+  /** The company in its headquarters in the country `code`. */
+  private def genEntry(name: String, code: Country.Code): Gen[CompanyLocation] =
+    Gens.genCompany(name, code, Nil).map(company => CompanyLocation(company, company.headquarters))
+
+  private def workOf(entry: CompanyLocation): Option[ScalaWork] = entry.work.map(_._2)
 
   private def text(value: String): Query = Query(value, none[Status], none[EvidenceType])
 
@@ -65,21 +88,20 @@ object SearchSpec extends Properties {
     for {
       code    <- Gens.genCountryCode.log("code")
       country <- Gens.genCountry(code).log("country")
-      company <- Gens.genCompany("Any Company", code).log("company")
+      company <- genEntry("Any Company", code).log("company")
     } yield Result.assert(Query.matches(Query.empty, company, country))
 
   def textFinds: Property =
     for {
       code    <- Gens.genCountryCode.log("code")
       country <- Gens.genCountry(code).log("country")
-      company <- Gens.genCompany("Some Company 7", code).log("company")
+      company <- genEntry("Some Company 7", code).log("company")
       source  <-
         Gen
-          .element1(
-            company.name.value.value,
-            company.city.value.value,
-            company.use.value.value,
-            country.name.value.value
+          .elementUnsafe(
+            List(company.company.name.value.value, country.name.value.value) ++
+              company.location.city.map(_.value.value).toList ++
+              workOf(company).map(_.use.value.value).toList
           )
           .log("source")
       from    <- Gen.int(Range.linear(0, source.length - 1)).log("from")
@@ -99,20 +121,29 @@ object SearchSpec extends Properties {
         Query.matches(text("open source"), company, poland) ==== true,
         Query.matches(text("virtus germany"), company, poland) ==== false,
         Query.matches(text("zio"), company, poland) ==== false,
+        // The office in Germany has no city and no Scala work: its card shows the work of the headquarters.
+        Query.matches(text("virtus germany"), office, germany) ==== true,
+        Query.matches(text("scala cli"), office, germany) ==== true,
+        Query.matches(text("krakow"), office, germany) ==== false,
+        Query.matches(text("virtus poland"), office, germany) ==== false,
       )
     )
 
   def statusFilter: Property =
     for {
-      company <- Gens.genCompany("Some Company", poland.code).log("company")
+      company <- genEntry("Some Company", poland.code).log("company")
       status  <- Gens.genStatus.log("status")
-    } yield Query.matches(Query("", status.some, none[EvidenceType]), company, poland) ==== (company.status === status)
+    } yield Query.matches(Query("", status.some, none[EvidenceType]), company, poland) ==== workOf(company).exists(
+      _.status === status
+    )
 
   def evidenceFilter: Property =
     for {
-      company <- Gens.genCompany("Some Company", poland.code).log("company")
+      company <- genEntry("Some Company", poland.code).log("company")
       kind    <- Gens.genEvidenceType.log("kind")
-    } yield Query.matches(Query("", none[Status], kind.some), company, poland) ==== (company.evidence.kind === kind)
+    } yield Query.matches(Query("", none[Status], kind.some), company, poland) ==== workOf(company).exists(
+      _.evidence.kind === kind
+    )
 
   def hasText: Result =
     Result.all(

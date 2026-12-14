@@ -17,7 +17,11 @@ object IndexHtmlSpec extends Properties {
     property("the head has the title, the description with the counts, the icon, the styles and the social tags", head),
     property("the page has the root of the app, the script of the app and the theme script", app),
     property("no void element has an end tag", voidElements),
-    property("the noscript list has each company with all its facts", noscriptList),
+    property("the noscript list has each company in each of its locations with all its facts", noscriptList),
+    example(
+      "an office in the noscript list has the headquarters, and the country of the work from another country",
+      noscriptOffice
+    ),
     property(
       "the noscript list has a heading for each continent and each country, in the order of the index of places",
       noscriptHeadings
@@ -104,24 +108,77 @@ object IndexHtmlSpec extends Properties {
       Result.all(List("</meta>", "</link>", "</img>", "</br>").map(tag => Result.assert(!html.contains(tag)).log(tag)))
     }
 
+  private def name(catalog: Catalog, code: Country.Code): String =
+    catalog.country(code).map(_.name.value.value).getOrElse("")
+
+  /** The item of the noscript list for a company in one of its locations. */
+  private def item(catalog: Catalog, entry: CompanyLocation): String = {
+    val location     = entry.location
+    val place        = (location.city.map(_.value.value).toList :+ name(catalog, location.country)).mkString(", ")
+    val headquarters =
+      if (location.isHeadquarters) "" else s" Headquarters: ${name(catalog, entry.company.headquarters.country)}."
+    val work         = entry.work.fold("") {
+      case (code, found) =>
+        val from     = if (code === location.country) "" else s"Scala work in ${name(catalog, code)}: "
+        val evidence = s"${EvidenceType.label(found.evidence.kind)}, ${EvidenceDate.label(found.evidence.date)}"
+        s" $from${found.use.value.value}. " +
+          s"""Evidence: <a href="${found.evidence.url.value.value}" rel="noopener">$evidence</a>. """ +
+          s"Status: ${Status.label(found.status)}."
+    }
+    s"<li><strong>${entry.company.name.value.value}</strong>, $place.$headquarters$work</li>"
+  }
+
   def noscriptList: Property =
     for {
       catalog <- Gens.genCatalog.log("catalog")
     } yield {
       val list = noscriptOf(IndexHtml.render(catalog))
       Result.all(
-        (count(list, "<li>") ==== catalog.companies.length) ::
-          catalog.companies.map { company =>
-            val country  = catalog.country(company.country).map(_.name.value.value).getOrElse("")
-            val evidence = s"${EvidenceType.label(company.evidence.kind)}, ${EvidenceDate.label(company.evidence.date)}"
-            val item     =
-              s"<li><strong>${company.name.value.value}</strong>, ${company.city.value.value}, $country. ${company.use.value.value}. " +
-                s"""Evidence: <a href="${company.evidence.url.value.value}" rel="noopener">$evidence</a>. """ +
-                s"Status: ${Status.label(company.status)}.</li>"
-            Result.assert(list.contains(item)).log(s"missing: $item")
+        (count(list, "<li>") ==== Directory.entries(catalog).length) ::
+          Directory.entries(catalog).map { entry =>
+            val expected = item(catalog, entry)
+            Result.assert(list.contains(expected)).log(s"missing: $expected")
           }
       )
     }
+
+  def noscriptOffice: Result = {
+    def country(code: String, name: String): Country =
+      Country(
+        Country.Code.unsafeFrom(code),
+        Country.Name.unsafeFrom(NonBlankString.unsafeFrom(name)),
+        Continent.Oceania,
+        GeoPoint(GeoPoint.Latitude(-25.0), GeoPoint.Longitude(134.0)),
+      )
+    val work                                         = ScalaWork(
+      Company.ScalaUse(NonBlankString("Payments backend")),
+      Evidence(
+        HttpsUrl.unsafeFrom(Uri("https://example.com/a")),
+        EvidenceType.Talk,
+        EvidenceDate.OfYear(EvidenceDate.Year(2024)),
+      ),
+      Status.Active,
+    )
+    val company                                      = Company(
+      Company.Name(NonBlankString("Scala Shop")),
+      Location.Headquarters(Country.Code("au"), Company.City(NonBlankString("Sydney")), work.some),
+      List(Location.Office(Country.Code("nz"), none[Company.City], none[ScalaWork])),
+    )
+    Catalog.from(List(country("au", "Australia"), country("nz", "New Zealand")), List(company)) match {
+      case Right(catalog) =>
+        val list = noscriptOf(IndexHtml.render(catalog))
+        Result.all(
+          List(
+            "<li><strong>Scala Shop</strong>, Sydney, Australia. Payments backend. " +
+              """Evidence: <a href="https://example.com/a" rel="noopener">Talk, 2024</a>. Status: Active.</li>""",
+            "<li><strong>Scala Shop</strong>, New Zealand. Headquarters: Australia. Scala work in Australia: " +
+              """Payments backend. Evidence: <a href="https://example.com/a" rel="noopener">Talk, 2024</a>. """ +
+              "Status: Active.</li>",
+          ).map(expected => Result.assert(list.contains(expected)).log(s"missing: $expected"))
+        )
+      case Left(errors) => Result.failure.log(errors.toList.mkString(", "))
+    }
+  }
 
   def noscriptHeadings: Property =
     for {
@@ -177,15 +234,20 @@ object IndexHtmlSpec extends Properties {
     )
     val company = Company(
       Company.Name(NonBlankString("""Fish & <Chips> "Ltd"""")),
-      au,
-      Company.City(NonBlankString("Syd'ney")),
-      Company.ScalaUse(NonBlankString("<script>alert(1)</script>")),
-      Evidence(
-        HttpsUrl.unsafeFrom(Uri("https://example.com/a?b=1&c='2'")),
-        EvidenceType.EngineeringBlog,
-        EvidenceDate.OfYearMonth(EvidenceDate.Year(2024), EvidenceDate.Month(Month(5))),
+      Location.Headquarters(
+        au,
+        Company.City(NonBlankString("Syd'ney")),
+        ScalaWork(
+          Company.ScalaUse(NonBlankString("<script>alert(1)</script>")),
+          Evidence(
+            HttpsUrl.unsafeFrom(Uri("https://example.com/a?b=1&c='2'")),
+            EvidenceType.EngineeringBlog,
+            EvidenceDate.OfYearMonth(EvidenceDate.Year(2024), EvidenceDate.Month(Month(5))),
+          ),
+          Status.Active,
+        ).some,
       ),
-      Status.Active,
+      Nil,
     )
     Catalog.from(List(country), List(company)) match {
       case Right(catalog) =>

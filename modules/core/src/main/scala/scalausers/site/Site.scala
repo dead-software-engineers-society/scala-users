@@ -30,6 +30,15 @@ object Site {
   val AddCompanyUrl: Uri =
     Uri("https://github.com/dead-software-engineers-society/scala-users/issues/new?template=add-company.yml")
 
+  /** The file in `.github/ISSUE_TEMPLATE` that has the form with which a visitor asks for a new office of a company
+    * that the site lists already.
+    */
+  val OfficeFormFile: String = "add-office.yml"
+
+  /** A new issue in the repository that starts with the form for an office. */
+  val AddOfficeUrl: Uri =
+    Uri("https://github.com/dead-software-engineers-society/scala-users/issues/new?template=add-office.yml")
+
   def description(companies: Int, countries: Int): String =
     s"${companies.toString} companies in ${countries.toString} countries that are known to use Scala. " +
       "Each one links to a public source: a repository, an engineering blog, a talk or a job ad."

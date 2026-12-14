@@ -21,6 +21,16 @@ object PageViewSpec extends Properties {
       "a card has the name, the city, the country, the use, the evidence with its type and date, and the status",
       card
     ),
+    example("a country page has each company with its headquarters or an office in the country", officeCountryPage),
+    example(
+      "a card in an office links the country of the headquarters, and a card in the headquarters does not",
+      headquartersLink
+    ),
+    example(
+      "a card in an office with no Scala work shows the work of the headquarters and its country",
+      workFromHeadquarters
+    ),
+    example("a card in an office with its own Scala work shows that work, with no other country", ownOfficeWork),
     example("the map has one marker for each country, with its name and count, as a link to the country", mapMarkers),
     example("the map is one land path and the markers, with a label for screen readers", mapShape),
     example("the index of places has each continent and each country with its count", index),
@@ -323,7 +333,7 @@ object PageViewSpec extends Properties {
           Some("flags/au.svg")
         ),
         Rendered.all(model).filter(Rendered.hasClass(_, "lede")).map(Rendered.textOf) ==== List(
-          "2 companies with public evidence of Scala work in Australia"
+          "2 companies with public evidence of Scala work, and with the headquarters or an office in Australia"
         ),
         hrefs(Rendered.named(model, "nav").filter(Rendered.hasClass(_, "crumbs"))) ==== List(
           "#/continents",
@@ -336,7 +346,7 @@ object PageViewSpec extends Properties {
           .all(WebGens.sampleModel(Route.CountryOf(WebGens.jp)))
           .filter(Rendered.hasClass(_, "lede"))
           .map(Rendered.textOf) ==== List(
-          "1 company with public evidence of Scala work in Japan"
+          "1 company with public evidence of Scala work, and with the headquarters or an office in Japan"
         ),
       )
     )
@@ -715,6 +725,93 @@ object PageViewSpec extends Properties {
     def html(content: List[tyrian.Html[Msg]]): String = tyrian.Html.div(content).render
     html(PageView.ready(WebGens.sampleCatalog, Page.Known(Route.BuiltWithScala), Query.empty)) ==== html(
       PageView.content(about(DataState.Loading))
+    )
+  }
+
+  private def officeModel(route: Route): Model =
+    Model(Page.Known(route), Arrival.LaterPage, DataState.Ready(WebGens.officeCatalog), Query.empty, Theme.Light)
+
+  /** The text, the links and the flags of the card of `name` on the page of `route`. */
+  private def officeCard(route: Route, name: String): (String, List[Option[String]], List[Option[String]]) = {
+    val found = cards(officeModel(route)).filter(card => cardNames(card).contains(name))
+    val parts = found.flatMap(Rendered.elements)
+    (
+      found.map(Rendered.textOf).mkString,
+      parts.filter(_.name === "a").map(Rendered.attribute(_, "href")),
+      parts.filter(_.name === "img").map(Rendered.attribute(_, "src")),
+    )
+  }
+
+  private def cardNames(card: Tag[Msg]): List[String] =
+    Rendered.elements(card).filter(Rendered.hasClass(_, "card-name")).map(Rendered.textOf)
+
+  def officeCountryPage: Result =
+    Result.all(
+      List(
+        cardNames(officeModel(Route.CountryOf(WebGens.jp))) ==== List("Alpha", "Gamma"),
+        cardNames(officeModel(Route.CountryOf(WebGens.au))) ==== List("Alpha", "Beta", "Delta"),
+        cardNames(officeModel(Route.All)) ==== List("Alpha", "Beta", "Delta", "Gamma"),
+        Rendered
+          .all(officeModel(Route.CountryOf(WebGens.jp)))
+          .filter(Rendered.hasClass(_, "lede"))
+          .map(Rendered.textOf) ==== List(
+          "2 companies with public evidence of Scala work, and with the headquarters or an office in Japan"
+        ),
+      )
+    )
+
+  def headquartersLink: Result = {
+    val (inOffice, officeLinks, officeFlags) = officeCard(Route.CountryOf(WebGens.jp), "Alpha")
+    val (inHome, homeLinks, _)               = officeCard(Route.CountryOf(WebGens.au), "Alpha")
+    val headquarters                         = cards(officeModel(Route.CountryOf(WebGens.jp)))
+      .flatMap(Rendered.elements)
+      .filter(Rendered.hasClass(_, "hq"))
+    Result.all(
+      List(
+        Result.assert(inOffice.contains("Headquarters: Australia")).log(inOffice),
+        headquarters.length ==== 1,
+        headquarters.flatMap(Rendered.elements).filter(_.name === "a").map(Rendered.attribute(_, "href")) ==== List(
+          Some("#/country/au")
+        ),
+        officeFlags ==== List(Some("flags/jp.svg"), Some("flags/au.svg")),
+        Result.assert(officeLinks.headOption.flatten.contains("#/country/jp")).log(officeLinks.toString),
+        Result.assert(!inHome.contains("Headquarters")).log(inHome),
+        homeLinks ==== List(Some("#/country/au"), Some("https://alpha.example.com/blog/scala")),
+      )
+    )
+  }
+
+  def workFromHeadquarters: Result = {
+    val (text, links, _) = officeCard(Route.CountryOf(WebGens.jp), "Alpha")
+    Result.all(
+      List(
+        // The office in Japan has no city, so the place is the country only.
+        Result.assert(text.startsWith("JapanStatus: Active")).log(text),
+        Result.assert(text.contains("Scala work in Australia")).log(text),
+        Result.assert(text.contains("Payments backend")).log(text),
+        Result.assert(text.contains("Engineering blog, May 2024")).log(text),
+        links ==== List(
+          Some("#/country/jp"),
+          Some("#/country/au"),
+          Some("#/country/au"),
+          Some("https://alpha.example.com/blog/scala"),
+        ),
+      )
+    )
+  }
+
+  def ownOfficeWork: Result = {
+    val (text, links, _) = officeCard(Route.CountryOf(WebGens.au), "Delta")
+    Result.all(
+      List(
+        Result.assert(text.contains("Perth, Australia")).log(text),
+        Result.assert(text.contains("Headquarters: Poland")).log(text),
+        Result.assert(text.contains("Data pipelines")).log(text),
+        Result.assert(text.contains("Job ad, Mar 2025")).log(text),
+        Result.assert(!text.contains("Scala work in")).log(text),
+        Result.assert(!text.contains("Scala consultancy")).log(text),
+        links ==== List(Some("#/country/au"), Some("#/country/pl"), Some("https://delta.example.com/jobs/1")),
+      )
     )
   }
 }

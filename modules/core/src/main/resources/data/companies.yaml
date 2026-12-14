@@ -1,16 +1,35 @@
 # Companies that are known to use Scala. This file is the only source of the data of the site.
 #
-# To add a company, add an entry to `companies`, in the block of its country. The build decodes and validates
-# this file (`sbt test`), and fails when an entry is not valid.
+# To add a company, add an entry to `companies`, in the order of the names. To add an office of a listed company, add
+# it to `offices` of the company, in the order of the country codes. The build decodes and validates this file
+# (`sbt test`), and fails when an entry is not valid.
 #
+# - `headquarters`: the country and the city of the main office of the company.
+# - `offices`: each other country where the company has an office. The city is optional.
 # - `country`: the ISO 3166-1 alpha-2 code in lower case, in quotation marks. It must be in `countries`.
+# - The headquarters and each office can have the Scala work there: `use`, `evidence` and `status`, all 3 together.
+#   Each company must have Scala work in at least one location.
 # - `evidence.url`: a first-party page that shows the Scala use. It must use https.
 # - `evidence.type`: engineering-blog, open-source, job-ad, careers-page, talk, case-study or adopter-list.
 # - `evidence.date`: the month of the evidence (yyyy-MM), or the year (yyyy).
 # - `status`: active (evidence from 2022 or later) or old-evidence (the newest evidence is older than 2022).
-# - A company can have one entry for each country in which there is evidence of its Scala work.
 
 countries:
+  - code: "ae"
+    name: "United Arab Emirates"
+    continent: asia
+    latitude: 24.0
+    longitude: 54.0
+  - code: "al"
+    name: "Albania"
+    continent: europe
+    latitude: 41.0
+    longitude: 20.0
+  - code: "am"
+    name: "Armenia"
+    continent: asia
+    latitude: 40.1
+    longitude: 45.0
   - code: "ar"
     name: "Argentina"
     continent: south-america
@@ -26,16 +45,46 @@ countries:
     continent: oceania
     latitude: -25.0
     longitude: 134.0
+  - code: "az"
+    name: "Azerbaijan"
+    continent: asia
+    latitude: 40.4
+    longitude: 47.6
+  - code: "bd"
+    name: "Bangladesh"
+    continent: asia
+    latitude: 23.7
+    longitude: 90.4
   - code: "be"
     name: "Belgium"
     continent: europe
     latitude: 50.6
     longitude: 4.6
+  - code: "bg"
+    name: "Bulgaria"
+    continent: europe
+    latitude: 42.7
+    longitude: 25.5
+  - code: "bh"
+    name: "Bahrain"
+    continent: asia
+    latitude: 26.0
+    longitude: 50.5
+  - code: "bn"
+    name: "Brunei"
+    continent: asia
+    latitude: 4.5
+    longitude: 114.7
   - code: "br"
     name: "Brazil"
     continent: south-america
     latitude: -10.0
     longitude: -52.0
+  - code: "bw"
+    name: "Botswana"
+    continent: africa
+    latitude: -22.3
+    longitude: 24.7
   - code: "ca"
     name: "Canada"
     continent: north-america
@@ -56,6 +105,21 @@ countries:
     continent: asia
     latitude: 35.0
     longitude: 104.0
+  - code: "co"
+    name: "Colombia"
+    continent: south-america
+    latitude: 4.6
+    longitude: -74.1
+  - code: "cr"
+    name: "Costa Rica"
+    continent: north-america
+    latitude: 9.9
+    longitude: -84.1
+  - code: "cy"
+    name: "Cyprus"
+    continent: europe
+    latitude: 35.1
+    longitude: 33.4
   - code: "cz"
     name: "Czechia"
     continent: europe
@@ -71,6 +135,21 @@ countries:
     continent: europe
     latitude: 56.0
     longitude: 9.5
+  - code: "ec"
+    name: "Ecuador"
+    continent: south-america
+    latitude: -1.8
+    longitude: -78.2
+  - code: "ee"
+    name: "Estonia"
+    continent: europe
+    latitude: 58.6
+    longitude: 25.0
+  - code: "eg"
+    name: "Egypt"
+    continent: africa
+    latitude: 26.8
+    longitude: 30.8
   - code: "es"
     name: "Spain"
     continent: europe
@@ -91,6 +170,36 @@ countries:
     continent: europe
     latitude: 54.0
     longitude: -2.0
+  - code: "ge"
+    name: "Georgia"
+    continent: asia
+    latitude: 42.3
+    longitude: 43.4
+  - code: "gr"
+    name: "Greece"
+    continent: europe
+    latitude: 39.1
+    longitude: 21.8
+  - code: "hk"
+    name: "Hong Kong"
+    continent: asia
+    latitude: 22.3
+    longitude: 114.2
+  - code: "hr"
+    name: "Croatia"
+    continent: europe
+    latitude: 45.1
+    longitude: 15.2
+  - code: "hu"
+    name: "Hungary"
+    continent: europe
+    latitude: 47.2
+    longitude: 19.5
+  - code: "id"
+    name: "Indonesia"
+    continent: asia
+    latitude: -2.5
+    longitude: 118.0
   - code: "ie"
     name: "Ireland"
     continent: europe
@@ -106,26 +215,121 @@ countries:
     continent: asia
     latitude: 22.0
     longitude: 79.0
+  - code: "iq"
+    name: "Iraq"
+    continent: asia
+    latitude: 33.2
+    longitude: 43.7
+  - code: "is"
+    name: "Iceland"
+    continent: europe
+    latitude: 64.9
+    longitude: -19.0
   - code: "it"
     name: "Italy"
     continent: europe
     latitude: 42.8
     longitude: 12.5
+  - code: "je"
+    name: "Jersey"
+    continent: europe
+    latitude: 49.2
+    longitude: -2.1
   - code: "jp"
     name: "Japan"
     continent: asia
     latitude: 36.0
     longitude: 138.0
+  - code: "ke"
+    name: "Kenya"
+    continent: africa
+    latitude: 0.0
+    longitude: 37.9
+  - code: "kh"
+    name: "Cambodia"
+    continent: asia
+    latitude: 12.6
+    longitude: 104.9
   - code: "kr"
     name: "South Korea"
     continent: asia
     latitude: 36.5
     longitude: 127.8
+  - code: "kz"
+    name: "Kazakhstan"
+    continent: asia
+    latitude: 48.0
+    longitude: 67.0
+  - code: "la"
+    name: "Laos"
+    continent: asia
+    latitude: 19.9
+    longitude: 102.5
+  - code: "lk"
+    name: "Sri Lanka"
+    continent: asia
+    latitude: 7.9
+    longitude: 80.8
+  - code: "lt"
+    name: "Lithuania"
+    continent: europe
+    latitude: 55.2
+    longitude: 23.9
   - code: "lu"
     name: "Luxembourg"
     continent: europe
     latitude: 49.7
     longitude: 6.1
+  - code: "lv"
+    name: "Latvia"
+    continent: europe
+    latitude: 56.9
+    longitude: 24.6
+  - code: "ma"
+    name: "Morocco"
+    continent: africa
+    latitude: 31.8
+    longitude: -7.1
+  - code: "mk"
+    name: "North Macedonia"
+    continent: europe
+    latitude: 41.6
+    longitude: 21.7
+  - code: "mm"
+    name: "Myanmar"
+    continent: asia
+    latitude: 21.9
+    longitude: 95.9
+  - code: "mo"
+    name: "Macau"
+    continent: asia
+    latitude: 22.2
+    longitude: 113.5
+  - code: "mt"
+    name: "Malta"
+    continent: europe
+    latitude: 35.9
+    longitude: 14.4
+  - code: "mx"
+    name: "Mexico"
+    continent: north-america
+    latitude: 23.6
+    longitude: -102.5
+  - code: "my"
+    name: "Malaysia"
+    continent: asia
+    latitude: 4.2
+    longitude: 102.0
+  - code: "na"
+    name: "Namibia"
+    continent: africa
+    latitude: -22.6
+    longitude: 17.1
+  - code: "ng"
+    name: "Nigeria"
+    continent: africa
+    latitude: 9.1
+    longitude: 8.7
   - code: "nl"
     name: "Netherlands"
     continent: europe
@@ -136,6 +340,41 @@ countries:
     continent: europe
     latitude: 61.0
     longitude: 9.0
+  - code: "np"
+    name: "Nepal"
+    continent: asia
+    latitude: 28.4
+    longitude: 84.1
+  - code: "nz"
+    name: "New Zealand"
+    continent: oceania
+    latitude: -41.0
+    longitude: 174.0
+  - code: "om"
+    name: "Oman"
+    continent: asia
+    latitude: 21.5
+    longitude: 56.0
+  - code: "pa"
+    name: "Panama"
+    continent: north-america
+    latitude: 8.5
+    longitude: -80.8
+  - code: "pe"
+    name: "Peru"
+    continent: south-america
+    latitude: -9.2
+    longitude: -75.0
+  - code: "ph"
+    name: "Philippines"
+    continent: asia
+    latitude: 12.9
+    longitude: 121.8
+  - code: "pk"
+    name: "Pakistan"
+    continent: asia
+    latitude: 30.4
+    longitude: 69.3
   - code: "pl"
     name: "Poland"
     continent: europe
@@ -146,6 +385,26 @@ countries:
     continent: europe
     latitude: 39.6
     longitude: -8.0
+  - code: "qa"
+    name: "Qatar"
+    continent: asia
+    latitude: 25.4
+    longitude: 51.2
+  - code: "ro"
+    name: "Romania"
+    continent: europe
+    latitude: 45.9
+    longitude: 25.0
+  - code: "rs"
+    name: "Serbia"
+    continent: europe
+    latitude: 44.0
+    longitude: 21.0
+  - code: "sa"
+    name: "Saudi Arabia"
+    continent: asia
+    latitude: 24.0
+    longitude: 45.0
   - code: "se"
     name: "Sweden"
     continent: europe
@@ -156,26 +415,61 @@ countries:
     continent: asia
     latitude: 1.35
     longitude: 103.8
+  - code: "si"
+    name: "Slovenia"
+    continent: europe
+    latitude: 46.2
+    longitude: 14.9
+  - code: "sk"
+    name: "Slovakia"
+    continent: europe
+    latitude: 48.7
+    longitude: 19.7
+  - code: "sv"
+    name: "El Salvador"
+    continent: north-america
+    latitude: 13.8
+    longitude: -88.9
   - code: "th"
     name: "Thailand"
     continent: asia
     latitude: 15.0
     longitude: 101.0
+  - code: "tr"
+    name: "Türkiye"
+    continent: asia
+    latitude: 39.0
+    longitude: 35.2
   - code: "tw"
     name: "Taiwan"
     continent: asia
     latitude: 23.7
     longitude: 121.0
+  - code: "tz"
+    name: "Tanzania"
+    continent: africa
+    latitude: -6.4
+    longitude: 34.9
   - code: "ua"
     name: "Ukraine"
     continent: europe
     latitude: 49.0
     longitude: 32.0
+  - code: "ug"
+    name: "Uganda"
+    continent: africa
+    latitude: 1.4
+    longitude: 32.3
   - code: "us"
     name: "United States"
     continent: north-america
     latitude: 39.0
     longitude: -98.0
+  - code: "uy"
+    name: "Uruguay"
+    continent: south-america
+    latitude: -32.5
+    longitude: -55.8
   - code: "vn"
     name: "Vietnam"
     continent: asia
@@ -186,1614 +480,2704 @@ countries:
     continent: africa
     latitude: -29.0
     longitude: 24.0
+  - code: "zm"
+    name: "Zambia"
+    continent: africa
+    latitude: -13.1
+    longitude: 27.8
 
 companies:
-
-  # Argentina
-  - name: "Despegar"
-    country: "ar"
-    city: "Buenos Aires"
-    use: "Backend services of its travel platform in Scala"
-    evidence:
-      url: "https://medium.com/blog-ingenier%C3%ADa-despegar/scala-un-camino-de-ida-hacia-la-cima-89a63a94f2d1"
-      type: engineering-blog
-      date: "2021-06"
-    status: old-evidence
-
-  # Australia
-  - name: "Redbubble"
-    country: "au"
-    city: "Melbourne"
-    use: "GraphQL services with Finch and Sangria"
-    evidence:
-      url: "https://github.com/redbubble/finch-sangria"
-      type: open-source
-      date: "2018-01"
-    status: old-evidence
-  - name: "SEEK"
-    country: "au"
-    city: "Melbourne"
-    use: "AWS Lambda functions, with other open-source Scala tools"
-    evidence:
-      url: "https://github.com/seek-oss/aws-lambda-scala"
-      type: open-source
-      date: "2023-04"
-    status: active
-
-  # Austria
-  - name: "Dynatrace"
-    country: "at"
-    city: "Linz"
-    use: "Apache Spark data sources for its observability platform"
-    evidence:
-      url: "https://www.dynatrace.com/news/blog/optimizing-spark-queries-with-filter-pushdown/"
-      type: engineering-blog
-      date: "2021-03"
-    status: old-evidence
-  - name: "openForce Information Technology"
-    country: "at"
-    city: "Vienna"
-    use: "Twitter sentiment analysis with Scala, Spark MLlib, Akka and Play"
-    evidence:
-      url: "https://github.com/openforce/spark-mllib-scala-play"
-      type: open-source
-      date: "2016-03"
-    status: old-evidence
-  - name: "Verbund"
-    country: "at"
-    city: "Vienna"
-    use: "Energy utility systems with ZIO"
-    evidence:
-      url: "https://zio.dev/adopters"
-      type: adopter-list
-      date: "2026-12"
-    status: active
-
-  # Belgium
-  - name: "Collibra"
-    country: "be"
-    city: "Brussels"
-    use: "Data governance platform with ZIO"
-    evidence:
-      url: "https://zio.dev/adopters"
-      type: adopter-list
-      date: "2026-12"
-    status: active
-  - name: "Kensu"
-    country: "be"
-    city: "Brussels"
-    use: "Data observability platform with ZIO"
-    evidence:
-      url: "https://zio.dev/adopters"
-      type: adopter-list
-      date: "2026-12"
-    status: active
-
-  # Brazil
-  - name: "Creditas"
-    country: "br"
-    city: "São Paulo"
-    use: "Apache Spark tool that sends stored events to Kafka"
-    evidence:
-      url: "https://github.com/Creditas/de-topic-reloader"
-      type: open-source
-      date: "2020-12"
-    status: old-evidence
-  - name: "Globo"
-    country: "br"
-    city: "Rio de Janeiro"
-    use: "Helper libraries for Redis and HDFS"
-    evidence:
-      url: "https://github.com/globocom/gedis"
-      type: open-source
-      date: "2022-04"
-    status: active
-  - name: "Nubank"
-    country: "br"
-    city: "São Paulo"
-    use: "Data processing on Apache Spark"
-    evidence:
-      url: "https://building.nu.com/a-day-in-the-life-of-an-analytics-engineer-at-nubank/"
-      type: engineering-blog
-      date: "2026-05"
-    status: active
-
-  # Canada
-  - name: "Hootsuite"
-    country: "ca"
-    city: "Vancouver"
-    use: "Backend services, with a Scala study group for its engineers"
-    evidence:
-      url: "https://medium.com/hootsuite-engineering/give-away-your-expertise-8fb441082c7a"
-      type: engineering-blog
-      date: "2015-02"
-    status: old-evidence
-
-  # Chile
-  - name: "Huemul Solutions"
-    country: "cl"
-    city: "Santiago"
-    use: "Open-source data governance framework on Spark, Hive and HDFS"
-    evidence:
-      url: "https://github.com/HuemulSolutions"
-      type: open-source
-      date: "2025-12"
-    status: active
-
-  # China
-  - name: "Alibaba"
-    country: "cn"
-    city: "Hangzhou"
-    use: "SparkCube, an OLAP extension of Apache Spark"
-    evidence:
-      url: "https://github.com/alibaba/SparkCube"
-      type: open-source
-      date: "2023-03"
-    status: active
-  - name: "Didi"
-    country: "cn"
-    city: "Beijing"
-    use: "Paladin, an open-source Scala project"
-    evidence:
-      url: "https://github.com/didi/paladin"
-      type: open-source
-      date: "2021-01"
-    status: old-evidence
-  - name: "NetEase"
-    country: "cn"
-    city: "Hangzhou"
-    use: "Alerting and monitoring tool for Apache Spark"
-    evidence:
-      url: "https://github.com/NetEase/spark-alarm"
-      type: open-source
-      date: "2022-05"
-    status: active
-  - name: "PingCAP"
-    country: "cn"
-    city: "Beijing"
-    use: "TiSpark, an Apache Spark layer for TiDB"
-    evidence:
-      url: "https://github.com/pingcap/tispark"
-      type: open-source
-      date: "2026-10"
-    status: active
-  - name: "Qiniu"
-    country: "cn"
-    city: "Shanghai"
-    use: "QStreaming, an ETL framework on Apache Spark"
-    evidence:
-      url: "https://github.com/qiniu/QStreaming"
-      type: open-source
-      date: "2021-10"
-    status: old-evidence
-  - name: "Xiaomi"
-    country: "cn"
-    city: "Beijing"
-    use: "MiNLP, a natural language toolkit"
-    evidence:
-      url: "https://github.com/XiaoMi/MiNLP"
-      type: open-source
-      date: "2025-11"
-    status: active
-
-  # Czechia
-  - name: "Avast"
-    country: "cz"
-    city: "Prague"
-    use: "Server applications, with its scala-server-toolkit"
-    evidence:
-      url: "https://github.com/avast/scala-server-toolkit"
-      type: open-source
-      date: "2026-06"
-    status: active
-  - name: "Ematiq"
-    country: "cz"
-    city: "Prague"
-    use: "Low-latency sports trading systems"
-    evidence:
-      url: "https://scalac.io/case-studies/ematiq/"
-      type: case-study
-      date: "2023-05"
-    status: active
-
-  # Denmark
-  - name: "Famly"
-    country: "dk"
-    city: "Copenhagen"
-    use: "Backend of its childcare platform, with Cats"
-    evidence:
-      url: "https://github.com/typelevel/cats/blob/main/ADOPTERS.md"
-      type: adopter-list
-      date: "2026-12"
-    status: active
-  - name: "Zendesk"
-    country: "dk"
-    city: "Copenhagen"
-    use: "Customer service platform services with Cats"
-    evidence:
-      url: "https://github.com/typelevel/cats/blob/main/ADOPTERS.md"
-      type: adopter-list
-      date: "2026-12"
-    status: active
-
-  # Finland
-  - name: "Revonte"
-    country: "fi"
-    city: "Tampere"
-    use: "Services for its e-bike drive system, with Cats"
-    evidence:
-      url: "https://github.com/typelevel/cats/blob/main/ADOPTERS.md"
-      type: adopter-list
-      date: "2026-12"
-    status: active
-  - name: "Valamis"
-    country: "fi"
-    city: "Joensuu"
-    use: "Backend of its learning platform, with ZIO"
-    evidence:
-      url: "https://zio.dev/adopters"
-      type: adopter-list
-      date: "2026-12"
-    status: active
-  - name: "Wolt"
-    country: "fi"
-    city: "Helsinki"
-    use: "Delivery platform services with ZIO"
-    evidence:
-      url: "https://zio.dev/adopters"
-      type: adopter-list
-      date: "2026-12"
-    status: active
-
-  # France
-  - name: "Colisweb"
-    country: "fr"
-    city: "Lille"
-    use: "Delivery routing services, with a library that calculates distances"
-    evidence:
-      url: "https://github.com/Colisweb/scala-distances"
-      type: open-source
-      date: "2023-09"
-    status: active
-  - name: "Conduktor"
-    country: "fr"
-    city: "Paris"
-    use: "Backend of its Kafka platform, with an API template on ZIO"
-    evidence:
-      url: "https://github.com/conduktor/scala-api-template"
-      type: open-source
-      date: "2023-09"
-    status: active
-  - name: "Contentsquare"
-    country: "fr"
-    city: "Paris"
-    use: "Internal Scala libraries, with migrations of breaking changes by Scalafix"
-    evidence:
-      url: "https://engineering.contentsquare.com/2022/how-to-manage-library-breaking-changes-with-scalafix/"
-      type: engineering-blog
-      date: "2022-09"
-    status: active
-  - name: "Criteo"
-    country: "fr"
-    city: "Paris"
-    use: "Advertising data platform, and lolhttp, an HTTP library"
-    evidence:
-      url: "https://github.com/criteo/lolhttp"
-      type: open-source
-      date: "2024-08"
-    status: active
-  - name: "EDF"
-    country: "fr"
-    city: "Paris"
-    use: "Energy data systems with ZIO"
-    evidence:
-      url: "https://zio.dev/adopters"
-      type: adopter-list
-      date: "2026-12"
-    status: active
-  - name: "Free2Move"
-    country: "fr"
-    city: "Paris"
-    use: "Mobility platform services with Cats"
-    evidence:
-      url: "https://github.com/typelevel/cats/blob/main/ADOPTERS.md"
-      type: adopter-list
-      date: "2026-12"
-    status: active
-  - name: "Ledger"
-    country: "fr"
-    city: "Paris"
-    use: "Template for its Scala backend projects"
-    evidence:
-      url: "https://github.com/LedgerHQ/ledger-scala-template"
-      type: open-source
-      date: "2021-12"
-    status: old-evidence
-  - name: "Stuart"
-    country: "fr"
-    city: "Paris"
-    use: "Delivery platform services, and zcaffeine, a cache library for ZIO"
-    evidence:
-      url: "https://github.com/StuartApp/zcaffeine"
-      type: open-source
-      date: "2024-08"
-    status: active
-  - name: "Teads"
-    country: "fr"
-    city: "Montpellier / Paris"
-    use: "Advertising platform services, with open-source Scala tools"
-    evidence:
-      url: "https://github.com/teads"
-      type: open-source
-      date: "2022-08"
-    status: active
-  - name: "Univalence"
-    country: "fr"
-    city: "Paris"
-    use: "Data consultancy that maintains zio-spark"
-    evidence:
-      url: "https://github.com/univalence/zio-spark"
-      type: open-source
-      date: "2026-12"
-    status: active
-
-  # Germany
-  - name: "Adidas"
-    country: "de"
-    city: "Herzogenaurach"
-    use: "Backend services with ZIO"
-    evidence:
-      url: "https://zio.dev/adopters"
-      type: adopter-list
-      date: "2026-12"
-    status: active
-  - name: "AutoScout24"
-    country: "de"
-    city: "Munich"
-    use: "Car marketplace backend services with ZIO"
-    evidence:
-      url: "https://zio.dev/adopters"
-      type: adopter-list
-      date: "2026-12"
-    status: active
-  - name: "codecentric"
-    country: "de"
-    city: "Solingen"
-    use: "Software consultancy that uses Cats"
-    evidence:
-      url: "https://github.com/typelevel/cats/blob/main/ADOPTERS.md"
-      type: adopter-list
-      date: "2026-12"
-    status: active
-  - name: "commercetools"
-    country: "de"
-    city: "Munich"
-    use: "Commerce platform services, with open-source Scala libraries"
-    evidence:
-      url: "https://github.com/commercetools/sphere-scala-libs"
-      type: open-source
-      date: "2026-12"
-    status: active
-  - name: "Deutsche Bank"
-    country: "de"
-    city: "Frankfurt am Main"
-    use: "FEEL rules engine of its Fluxnova process platform"
-    evidence:
-      url: "https://github.com/deutschebank/fluxnova-feel-scala"
-      type: open-source
-      date: "2026-11"
-    status: active
-  - name: "Deutsche Telekom IoT"
-    country: "de"
-    city: "Bonn"
-    use: "IoT platform services with ZIO"
-    evidence:
-      url: "https://zio.dev/adopters"
-      type: adopter-list
-      date: "2026-12"
-    status: active
-  - name: "E.ON"
-    country: "de"
-    city: "Essen"
-    use: "Uses the Typelevel Cats library for Scala"
-    evidence:
-      url: "https://github.com/typelevel/cats/blob/main/ADOPTERS.md"
-      type: adopter-list
-      date: "2026-12"
-    status: active
-  - name: "ImmobilienScout24"
-    country: "de"
-    city: "Berlin"
-    use: "Property marketplace services with Cats"
-    evidence:
-      url: "https://github.com/typelevel/cats/blob/main/ADOPTERS.md"
-      type: adopter-list
-      date: "2026-12"
-    status: active
-  - name: "Risk Ident"
-    country: "de"
-    city: "Hamburg"
-    use: "Fraud prevention services with ZIO"
-    evidence:
-      url: "https://zio.dev/adopters"
-      type: adopter-list
-      date: "2026-12"
-    status: active
-  - name: "SoundCloud"
-    country: "de"
-    city: "Berlin"
-    use: "Backend microservices on Finagle"
-    evidence:
-      url: "https://developers.soundcloud.com/blog/learning-scala-at-soundcloud"
-      type: engineering-blog
-      date: "2022-04"
-    status: active
-  - name: "Springer Nature"
-    country: "de"
-    city: "Berlin"
-    use: "Academic publishing platform services"
-    evidence:
-      url: "https://scaladays.org/sessions/hard-to-hire-hard-to-learn-hard-to-break-a-ctos-scala-case"
-      type: talk
-      date: "2026-10"
-    status: active
-  - name: "Zalando"
-    country: "de"
-    city: "Berlin"
-    use: "E-commerce platform services with ZIO"
-    evidence:
-      url: "https://zio.dev/adopters"
-      type: adopter-list
-      date: "2026-12"
-    status: active
-
-  # India
-  - name: "Agoda"
-    country: "in"
-    city: "Gurugram"
-    use: "Backend services with Scala, Go, Kafka and Aerospike"
-    evidence:
-      url: "https://job-boards.greenhouse.io/agoda/jobs/8063904"
-      type: job-ad
-      date: "2026-12"
-    status: active
-  - name: "Dream11"
-    country: "in"
-    city: "Mumbai"
-    use: "First versions of ZIO HTTP, with a project template"
-    evidence:
-      url: "https://github.com/dream11/zio-http.g8"
-      type: open-source
-      date: "2022-05"
-    status: active
-  - name: "Flipkart"
-    country: "in"
-    city: "Bengaluru"
-    use: "Metrics library for Scala services"
-    evidence:
-      url: "https://github.com/Flipkart/espion"
-      type: open-source
-      date: "2018-07"
-    status: old-evidence
-  - name: "Indix"
-    country: "in"
-    city: "Chennai"
-    use: "Product data pipeline with Akka, Scalding and Apache Spark"
-    evidence:
-      url: "https://www.thoughtworks.com/en-cn/insights/blog/scala-symposium-scaling-your-startups-data-platform"
-      type: talk
-      date: "2014-05"
-    status: old-evidence
-  - name: "Intellias"
-    country: "in"
-    city: "Pune"
-    use: "Backend services and Spark data pipelines for a map data platform"
-    evidence:
-      url: "https://career.intellias.com/vacancy/lead-scala-engineer-31275/"
-      type: job-ad
-      date: "2026-12"
-    status: active
-  - name: "Swiggy"
-    country: "in"
-    city: "Bengaluru"
-    use: "Primary language of its machine learning platform on Akka"
-    evidence:
-      url: "https://akka.io/blog/2x-latency-improvement-in-swiggy-ml-and-ai-platform"
-      type: case-study
-      date: "2024-02"
-    status: active
-
-  # Ireland
-  - name: "Workday"
-    country: "ie"
-    city: "Dublin"
-    use: "Scala engineering in Dublin, with talks at the Dublin Scala Meetup"
-    evidence:
-      url: "https://workday.github.io/scala/2015/10/28/julien-sirocchis-talk-at-workday-dublin"
-      type: engineering-blog
-      date: "2015-10"
-    status: old-evidence
-  - name: "Zalando"
-    country: "ie"
-    city: "Dublin"
-    use: "Services of its Fashion Insights Centre"
-    evidence:
-      url: "https://engineering.zalando.com/posts/2018/01/why-we-do-scala.html"
-      type: engineering-blog
-      date: "2018-01"
-    status: old-evidence
-
-  # Israel
-  - name: "Coralogix"
-    country: "il"
-    city: "Tel Aviv"
-    use: "Observability data pipeline, and zio-k8s, a Kubernetes client"
-    evidence:
-      url: "https://github.com/coralogix/zio-k8s"
-      type: open-source
-      date: "2026-12"
-    status: active
-  - name: "Outbrain"
-    country: "il"
-    city: "Netanya"
-    use: "Backend services, for example an API rate limiter"
-    evidence:
-      url: "https://medium.com/outbrain-engineering/overcoming-large-scale-rest-api-challenges-outbrains-practical-solutions-78395085ab0f"
-      type: engineering-blog
-      date: "2024-12"
-    status: active
-  - name: "Riskified"
-    country: "il"
-    city: "Tel Aviv"
-    use: "Swan, its live fraud analysis system"
-    evidence:
-      url: "https://medium.com/riskified-technology/testing-production-ml-configurations-safely-how-we-replay-millions-of-decisions-b965c5aa178b"
-      type: engineering-blog
-      date: "2026-06"
-    status: active
-  - name: "Wix"
-    country: "il"
-    city: "Tel Aviv"
-    use: "Backend microservices, with a type-safe data serving layer"
-    evidence:
-      url: "https://www.wix.engineering/posts/data-to-production-bridging-the-gap-between-iceberg-and-live-microservices"
-      type: engineering-blog
-      date: "2026-02"
-    status: active
-
-  # Italy
-  - name: "Agile Lab"
-    country: "it"
-    city: "Turin"
-    use: "WASP, a framework for streaming data applications"
-    evidence:
-      url: "https://github.com/agile-lab-dev/wasp"
-      type: open-source
-      date: "2026-06"
-    status: active
-  - name: "buildo"
-    country: "it"
-    city: "Milan"
-    use: "Product studio, with open-source Scala tools"
-    evidence:
-      url: "https://github.com/buildo/retro"
-      type: open-source
-      date: "2026-11"
-    status: active
-  - name: "Enel X"
-    country: "it"
-    city: "Rome"
-    use: "Energy and e-mobility systems with ZIO"
-    evidence:
-      url: "https://zio.dev/adopters"
-      type: adopter-list
-      date: "2026-12"
-    status: active
-  - name: "Radicalbit"
-    country: "it"
-    city: "Milan"
-    use: "NSDb, a time series database on Akka"
-    evidence:
-      url: "https://github.com/radicalbit/NSDb"
-      type: open-source
-      date: "2021-12"
-    status: old-evidence
-
-  # Japan
-  - name: "Assured"
-    country: "jp"
-    city: "Tokyo"
-    use: "Backend of its security assessment service. It sponsored ScalaMatsuri 2024"
-    evidence:
-      url: "https://tech.assured.jp/entry/scalamatsuri2024-sponsor"
-      type: engineering-blog
-      date: "2024-06"
-    status: active
-  - name: "Chatwork"
-    country: "jp"
-    city: "Osaka"
-    use: "Falcon, its messaging system on Akka, Kafka and HBase"
-    evidence:
-      url: "https://creators-note.chatwork.com/entry/scala3.5year"
-      type: engineering-blog
-      date: "2017-12"
-    status: old-evidence
-  - name: "CyberAgent"
-    country: "jp"
-    city: "Tokyo"
-    use: "Advertising products. It sponsored ScalaMatsuri 2023"
-    evidence:
-      url: "https://www.cyberagent.co.jp/techinfo/news/detail/id=28695"
-      type: engineering-blog
-      date: "2023-04"
-    status: active
-  - name: "Dwango"
-    country: "jp"
-    city: "Tokyo"
-    use: "Its Scala training text for new engineers"
-    evidence:
-      url: "https://github.com/dwango/scala_text"
-      type: open-source
-      date: "2019-09"
-    status: old-evidence
-  - name: "FLINTERS"
-    country: "jp"
-    city: "Tokyo"
-    use: "All products in active development in 2016"
-    evidence:
-      url: "https://blog.flinters.co.jp/entry/2016/08/22/152549"
-      type: engineering-blog
-      date: "2016-08"
-    status: old-evidence
-  - name: "FOLIO"
-    country: "jp"
-    city: "Tokyo"
-    use: "Almost all backend applications of its investment services"
-    evidence:
-      url: "https://note.com/foliobackstage/n/n94745b94348f"
-      type: engineering-blog
-      date: "2024-06"
-    status: active
-  - name: "Funds"
-    country: "jp"
-    city: "Tokyo"
-    use: "Main backend language of its lending marketplace"
-    evidence:
-      url: "https://note.com/yshnb/n/n61ae1ba7ff67"
-      type: engineering-blog
-      date: "2024-07"
-    status: active
-  - name: "Hatena"
-    country: "jp"
-    city: "Kyoto"
-    use: "Mackerel, its server monitoring service"
-    evidence:
-      url: "https://nulab.com/ja/blog/nulab/jissenscala/"
-      type: talk
-      date: "2015-02"
-    status: old-evidence
-  - name: "M3"
-    country: "jp"
-    city: "Tokyo"
-    use: "Play services of its platform for pharmaceutical companies"
-    evidence:
-      url: "https://www.m3tech.blog/entry/2024/05/17/100000"
-      type: engineering-blog
-      date: "2024-05"
-    status: active
-  - name: "Mercari"
-    country: "jp"
-    city: "Tokyo"
-    use: "Data platform of Merpay, with stream processing in Scala, Kafka and Flink"
-    evidence:
-      url: "https://engineering.mercari.com/blog/entry/20221018-mtf2022-day1-6/"
-      type: engineering-blog
-      date: "2022-10"
-    status: active
-  - name: "Nextbeat"
-    country: "jp"
-    city: "Tokyo"
-    use: "Scala is a main development language, next to SvelteKit and NestJS"
-    evidence:
-      url: "https://medium.com/nextbeat-engineering/%E3%81%93%E3%81%93%E3%81%8C%E5%A5%BD%E3%81%8D%E3%81%A0%E3%82%88-%E3%83%8D%E3%82%AF%E3%82%B9%E3%83%88%E3%83%93%E3%83%BC%E3%83%88%E9%96%8B%E7%99%BA%E7%B5%84%E7%B9%94-79ce8275bdc6"
-      type: engineering-blog
-      date: "2024-04"
-    status: active
-  - name: "Nulab"
-    country: "jp"
-    city: "Fukuoka"
-    use: "Typetalk, its chat service on Play Framework"
-    evidence:
-      url: "https://nulab.com/ja/blog/nulab/jissenscala/"
-      type: engineering-blog
-      date: "2015-02"
-    status: old-evidence
-  - name: "Opt"
-    country: "jp"
-    city: "Tokyo"
-    use: "Open-source test tools for Redshift and BigQuery"
-    evidence:
-      url: "https://github.com/opt-tech/redshift-fake-driver"
-      type: open-source
-      date: "2023-03"
-    status: active
-  - name: "Rakuten"
-    country: "jp"
-    city: "Tokyo"
-    use: "Apache Spark library that encodes text categories"
-    evidence:
-      url: "https://github.com/rakutentech/spark-dirty-cat"
-      type: open-source
-      date: "2019-01"
-    status: old-evidence
-  - name: "SmartNews"
-    country: "jp"
-    city: "Tokyo"
-    use: "Ad delivery system on Finagle"
-    evidence:
-      url: "https://nulab.com/ja/blog/nulab/jissenscala/"
-      type: talk
-      date: "2015-02"
-    status: old-evidence
-  - name: "Visional (BizReach)"
-    country: "jp"
-    city: "Tokyo"
-    use: "Backend of its HR products, with refined types"
-    evidence:
-      url: "https://engineering.visional.inc/blog/168/scala-refined-newtype/"
-      type: engineering-blog
-      date: "2020-10"
-    status: old-evidence
-
-  # Luxembourg
-  - name: "Teads"
-    country: "lu"
-    city: "Luxembourg"
-    use: "Advertising platform services with ZIO"
-    evidence:
-      url: "https://zio.dev/adopters"
-      type: adopter-list
-      date: "2026-12"
-    status: active
-
-  # Netherlands
   - name: "Adevinta / Marktplaats"
-    country: "nl"
-    city: "Amsterdam"
-    use: "Data pipeline in Scala and ZIO that loads over 2 billion events a day into BigQuery"
-    evidence:
-      url: "https://adevinta.com/stories/articles/new-adevinta-marktplaats-meetup-with-scala-matters/"
-      type: engineering-blog
-      date: "2024-10"
-    status: active
-  - name: "Bol.com"
-    country: "nl"
-    city: "Utrecht"
-    use: "Used Scala for a long time, and now moves to Kotlin"
-    evidence:
-      url: "https://techlab.bol.com/en/blog/the-hyped-happening-and-happened-programming-languages-and-testing-frameworks-bol-com/"
-      type: engineering-blog
-      date: "2021-09"
-    status: old-evidence
-  - name: "Cleverbase"
-    country: "nl"
-    city: "The Hague"
-    use: "Digital identity services, with a Scala part in its SCAL3 library"
-    evidence:
-      url: "https://github.com/cleverbase/scal3"
-      type: open-source
-      date: "2026-09"
-    status: active
-  - name: "Codestar"
-    country: "nl"
-    city: "Nieuwegein"
-    use: "OCR with Apache Tika and Tesseract in Scala on the JVM"
-    evidence:
-      url: "https://medium.com/codestar-blog/tika-tika-getting-started-doing-ocr-with-apache-tika-andtesseract-from-the-jvm-f5d2bfe9b397"
-      type: engineering-blog
-      date: "2020-04"
-    status: old-evidence
-  - name: "DHL Parcel The Netherlands"
-    country: "nl"
-    city: "Utrecht"
-    use: "Parcel logistics systems with ZIO"
-    evidence:
-      url: "https://zio.dev/adopters"
-      type: adopter-list
-      date: "2026-12"
-    status: active
-  - name: "dé VakantieDiscounter"
-    country: "nl"
-    city: "Amsterdam"
-    use: "Uses ZIO for its Scala backend"
-    evidence:
-      url: "https://zio.dev/adopters"
-      type: adopter-list
-      date: "2026-12"
-    status: active
-  - name: "ING"
-    country: "nl"
-    city: "Amsterdam"
-    use: "Baker, a library that orchestrates microservice processes"
-    evidence:
-      url: "https://github.com/ing-bank/baker"
-      type: open-source
-      date: "2026-12"
-    status: active
-  - name: "Lunatech"
-    country: "nl"
-    city: "Rotterdam"
-    use: "Scala consultancy, with open-source courses and tools"
-    evidence:
-      url: "https://github.com/lunatech-labs"
-      type: open-source
-      date: "2026-11"
-    status: active
-  - name: "Randstad Groep Nederland"
-    country: "nl"
-    city: "Diemen"
-    use: "Staffing platform services with ZIO"
-    evidence:
-      url: "https://zio.dev/adopters"
-      type: adopter-list
-      date: "2026-12"
-    status: active
-  - name: "TomTom"
-    country: "nl"
-    city: "Amsterdam"
-    use: "Location services with ZIO"
-    evidence:
-      url: "https://zio.dev/adopters"
-      type: adopter-list
-      date: "2026-12"
-    status: active
-  - name: "Wehkamp"
-    country: "nl"
-    city: "Zwolle"
-    use: "E-commerce services with ZIO"
-    evidence:
-      url: "https://zio.dev/adopters"
-      type: adopter-list
-      date: "2026-12"
-    status: active
-  - name: "XITE"
-    country: "nl"
-    city: "Amsterdam"
-    use: "Uses the Typelevel Cats library in its Scala backend services"
-    evidence:
-      url: "https://github.com/typelevel/cats/blob/main/ADOPTERS.md"
-      type: adopter-list
-      date: "2026-12"
-    status: active
-  - name: "Zivver"
-    country: "nl"
-    city: "Amsterdam"
-    use: "Hires Scala software engineers for its secure communications platform"
-    evidence:
-      url: "https://medium.com/@zivver/from-interns-to-full-time-how-2-engineers-launched-their-careers-at-zivver-f64f8b35d404"
-      type: engineering-blog
-      date: "2024-11"
-    status: active
-
-  # Norway
-  - name: "Cognite"
-    country: "no"
-    city: "Oslo"
-    use: "Industrial data platform and its Scala SDK"
-    evidence:
-      url: "https://github.com/cognitedata/cognite-sdk-scala"
-      type: open-source
-      date: "2026-12"
-    status: active
-  - name: "FINN.no"
-    country: "no"
-    city: "Oslo"
-    use: "Backend applications of the Personal Finance team, in functional-style Scala"
-    evidence:
-      url: "https://medium.com/finn-no/freedom-of-technology-choice-5f834e00e5bf"
-      type: engineering-blog
-      date: "2022-01"
-    status: active
-  - name: "Signicat"
-    country: "no"
-    city: "Trondheim"
-    use: "Digital identity services with ZIO"
-    evidence:
-      url: "https://zio.dev/adopters"
-      type: adopter-list
-      date: "2026-12"
-    status: active
-
-  # Poland
-  - name: "Allegro"
-    country: "pl"
-    city: "Poznań"
-    use: "Some microservices, and most of its Apache Spark jobs"
-    evidence:
-      url: "https://blog.allegro.tech/2024/04/ten-years-microservices.html"
-      type: engineering-blog
-      date: "2024-04"
-    status: active
-  - name: "AVSystem"
-    country: "pl"
-    city: "Kraków"
-    use: "Device management platforms, with the scala-commons library"
-    evidence:
-      url: "https://github.com/AVSystem/scala-commons"
-      type: open-source
-      date: "2026-12"
-    status: active
-  - name: "Iterators"
-    country: "pl"
-    city: "Warsaw"
-    use: "Scala consultancy, and kebs, a library that derives codecs"
-    evidence:
-      url: "https://github.com/theiterators/kebs"
-      type: open-source
-      date: "2026-12"
-    status: active
-  - name: "Reality Games"
-    country: "pl"
-    city: "Kraków"
-    use: "Mobile game data services with Cats"
-    evidence:
-      url: "https://github.com/typelevel/cats/blob/main/ADOPTERS.md"
-      type: adopter-list
-      date: "2026-12"
-    status: active
-  - name: "Scalac"
-    country: "pl"
-    city: "Gdańsk"
-    use: "Scala and ZIO consultancy"
-    evidence:
-      url: "https://zio.dev/adopters"
-      type: adopter-list
-      date: "2026-12"
-    status: active
-  - name: "SoftwareMill"
-    country: "pl"
-    city: "Warsaw"
-    use: "Scala consultancy, with open-source libraries"
-    evidence:
-      url: "https://github.com/softwaremill/scala-common"
-      type: open-source
-      date: "2025-06"
-    status: active
-  - name: "TouK"
-    country: "pl"
-    city: "Warsaw"
-    use: "Nussknacker, a real-time decision engine"
-    evidence:
-      url: "https://github.com/TouK/nussknacker"
-      type: open-source
-      date: "2026-09"
-    status: active
-  - name: "VirtusLab"
-    country: "pl"
-    city: "Kraków"
-    use: "Scala tooling, including Scala CLI"
-    evidence:
-      url: "https://github.com/VirtusLab/scala-cli"
-      type: open-source
-      date: "2026-12"
-    status: active
-
-  # Portugal
-  - name: "Codacy"
-    country: "pt"
-    city: "Lisbon"
-    use: "Code quality platform and its analysis tools"
-    evidence:
-      url: "https://github.com/codacy"
-      type: open-source
-      date: "2026-12"
-    status: active
-  - name: "e.near"
-    country: "pt"
-    city: "Lisbon"
-    use: "Software consultancy that uses Cats"
-    evidence:
-      url: "https://github.com/typelevel/cats/blob/main/ADOPTERS.md"
-      type: adopter-list
-      date: "2026-12"
-    status: active
-  - name: "Feedzai"
-    country: "pt"
-    city: "Lisbon / Coimbra"
-    use: "Test tools for its fraud detection platform"
-    evidence:
-      url: "https://github.com/feedzai/cosy-test"
-      type: open-source
-      date: "2026-08"
-    status: active
-
-  # Singapore
-  - name: "DBS Bank"
-    country: "sg"
-    city: "Singapore"
-    use: "Scala and Spark jobs for the data of its risk platform"
-    evidence:
-      url: "https://dbs.wd3.myworkdayjobs.com/DBS_Careers/job/Singapore---East/Assoc--Application-Developer--Middle-Office-Technology---Risk-Platform--Group-Technology_WD89894"
-      type: job-ad
-      date: "2026-11"
-    status: active
-  - name: "Grab"
-    country: "sg"
-    city: "Singapore"
-    use: "Flink streaming applications in a shared Flink Scala repository"
-    evidence:
-      url: "https://engineering.grab.com/safer-flink-deployments"
-      type: engineering-blog
-      date: "2023-05"
-    status: active
-
-  # South Africa
-  - name: "Allan Gray"
-    country: "za"
-    city: "Cape Town"
-    use: "Backend microservices on the JVM"
-    evidence:
-      url: "https://www.allangray.co.za/careers/information-technology/"
-      type: careers-page
-      date: "2026-12"
-    status: active
-  - name: "Takealot"
-    country: "za"
-    city: "Cape Town"
-    use: "Fulfilment microservices with Play Framework"
-    evidence:
-      url: "https://job-boards.greenhouse.io/takealotcom/jobs/5853982"
-      type: job-ad
-      date: "2026-03"
-    status: active
-
-  # South Korea
-  - name: "Devsisters"
-    country: "kr"
-    city: "Seoul"
-    use: "Game servers of Cookie Run: Kingdom"
-    evidence:
-      url: "https://tech.devsisters.com/posts/scala-for-game-server-development/"
-      type: engineering-blog
-      date: "2022-10"
-    status: active
-  - name: "Hyperconnect"
-    country: "kr"
-    city: "Seoul"
-    use: "Apache Flink jobs that match users in Azar"
-    evidence:
-      url: "https://hyperconnect.github.io/2023/11/20/refactoring-jackson-flink-serialization.html"
-      type: engineering-blog
-      date: "2023-11"
-    status: active
-  - name: "Kakao"
-    country: "kr"
-    city: "Seongnam"
-    use: "Mango, a utility library with data connectors"
-    evidence:
-      url: "https://github.com/kakao/mango"
-      type: open-source
-      date: "2023-06"
-    status: active
-  - name: "NCSoft"
-    country: "kr"
-    city: "Seongnam"
-    use: "Library for the WAMP messaging protocol"
-    evidence:
-      url: "https://github.com/ncsoft/wamp-scala"
-      type: open-source
-      date: "2017-08"
-    status: old-evidence
-
-  # Spain
+    headquarters:
+      country: "nl"
+      city: "Amsterdam"
+      use: "Data pipeline in Scala and ZIO that loads over 2 billion events a day into BigQuery"
+      evidence:
+        url: "https://adevinta.com/stories/articles/new-adevinta-marktplaats-meetup-with-scala-matters/"
+        type: engineering-blog
+        date: "2024-10"
+      status: active
   - name: "Adevinta Spain"
-    country: "es"
-    city: "Barcelona"
-    use: "Marketplace data pipelines that copy data from Kafka to BigQuery"
-    evidence:
-      url: "https://github.com/adevinta/kafka-bigquery-express"
-      type: open-source
-      date: "2024-10"
-    status: active
-  - name: "Packlink"
-    country: "es"
-    city: "Madrid"
-    use: "Shipping platform services with Cats"
-    evidence:
-      url: "https://github.com/typelevel/cats/blob/main/ADOPTERS.md"
-      type: adopter-list
-      date: "2026-12"
-    status: active
-  - name: "Spotahome"
-    country: "es"
-    city: "Madrid"
-    use: "Rental marketplace backend with Cats"
-    evidence:
-      url: "https://github.com/typelevel/cats/blob/main/ADOPTERS.md"
-      type: adopter-list
-      date: "2026-12"
-    status: active
-  - name: "Tecsisa"
-    country: "es"
-    city: "Madrid"
-    use: "Software consultancy that uses Cats"
-    evidence:
-      url: "https://github.com/typelevel/cats/blob/main/ADOPTERS.md"
-      type: adopter-list
-      date: "2026-12"
-    status: active
-  - name: "Xebia Functional (47 Degrees)"
-    country: "es"
-    city: "Cádiz"
-    use: "Functional programming consultancy, with libraries such as github4s"
-    evidence:
-      url: "https://github.com/47degrees"
-      type: open-source
-      date: "2025-09"
-    status: active
-
-  # Sweden
-  - name: "Evolution"
-    country: "se"
-    city: "Stockholm"
-    use: "Live casino backend, with an open Scala training course"
-    evidence:
-      url: "https://github.com/evolution-gaming/scala-bootcamp"
-      type: open-source
-      date: "2026-09"
-    status: active
-  - name: "Spotify"
-    country: "se"
-    city: "Stockholm"
-    use: "Data pipelines with Scio, its Scala API for Apache Beam"
-    evidence:
-      url: "https://github.com/spotify/scio"
-      type: open-source
-      date: "2026-12"
-    status: active
-
-  # Switzerland
-  - name: "Bestmile"
-    country: "ch"
-    city: "Lausanne"
-    use: "Distributed mobility optimization system in Scala with Akka cluster and Kafka"
-    evidence:
-      url: "https://medium.com/bestmile/building-a-transportation-cloud-with-microservices-bad4daddd1f4"
-      type: engineering-blog
-      date: "2021-03"
-    status: old-evidence
-  - name: "CERN"
-    country: "ch"
-    city: "Geneva"
-    use: "Apache Spark plugins for its data analytics service"
-    evidence:
-      url: "https://github.com/cerndb/SparkPlugins"
-      type: open-source
-      date: "2026-05"
-    status: active
-  - name: "Nezasa"
-    country: "ch"
-    city: "Zurich"
-    use: "Travel planning platform services with Akka gRPC"
-    evidence:
-      url: "https://github.com/nezasa"
-      type: open-source
-      date: "2022-11"
-    status: active
-  - name: "SRF"
-    country: "ch"
-    city: "Zurich"
-    use: "Media services of the public broadcaster, with Cats"
-    evidence:
-      url: "https://github.com/typelevel/cats/blob/main/ADOPTERS.md"
-      type: adopter-list
-      date: "2026-12"
-    status: active
-  - name: "SwissBorg"
-    country: "ch"
-    city: "Lausanne"
-    use: "Backend of its crypto wealth app: more than 30 services on Akka"
-    evidence:
-      url: "https://medium.com/swissborg-engineering/why-we-bet-on-scala-at-swissborg-6364b6419d95"
-      type: engineering-blog
-      date: "2024-03"
-    status: active
-
-  # Taiwan
-  - name: "KKBOX"
-    country: "tw"
-    city: "Taipei"
-    use: "Tool that deploys Apache Spark clusters"
-    evidence:
-      url: "https://github.com/KKBOX/spark-deployer"
-      type: open-source
-      date: "2016-09"
-    status: old-evidence
-
-  # Thailand
+    headquarters:
+      country: "es"
+      city: "Barcelona"
+      use: "Marketplace data pipelines that copy data from Kafka to BigQuery"
+      evidence:
+        url: "https://github.com/adevinta/kafka-bigquery-express"
+        type: open-source
+        date: "2024-10"
+      status: active
+  - name: "Adidas"
+    headquarters:
+      country: "de"
+      city: "Herzogenaurach"
+      use: "Backend services with ZIO"
+      evidence:
+        url: "https://zio.dev/adopters"
+        type: adopter-list
+        date: "2026-12"
+      status: active
+    offices:
+      - country: "ae"
+      - country: "au"
+      - country: "ca"
+      - country: "ch"
+      - country: "cn"
+      - country: "co"
+      - country: "es"
+      - country: "fr"
+      - country: "gb"
+      - country: "hk"
+      - country: "in"
+      - country: "jp"
+      - country: "kr"
+      - country: "mx"
+      - country: "nl"
+      - country: "pa"
+      - country: "pt"
+      - country: "sg"
+      - country: "sk"
+      - country: "tw"
+      - country: "us"
+      - country: "za"
+  - name: "Agile Lab"
+    headquarters:
+      country: "it"
+      city: "Turin"
+      use: "WASP, a framework for streaming data applications"
+      evidence:
+        url: "https://github.com/agile-lab-dev/wasp"
+        type: open-source
+        date: "2026-06"
+      status: active
   - name: "Agoda"
-    country: "th"
-    city: "Bangkok"
-    use: "Backend services with Scala and Go"
-    evidence:
-      url: "https://job-boards.greenhouse.io/agoda/jobs/6603735"
-      type: job-ad
-      date: "2026-12"
-    status: active
-
-  # Ukraine
-  - name: "N-iX"
-    country: "ua"
-    city: "Lviv"
-    use: "Big data projects for clients with Scala, Spark, Kafka and AWS"
-    evidence:
-      url: "https://careers.n-ix.com/big-data-engineers-projects-n-ix/"
-      type: careers-page
-      date: "2020-04"
-    status: old-evidence
-  - name: "Tranzzo"
-    country: "ua"
-    city: "Kyiv"
-    use: "Payment processing platform with ZIO"
-    evidence:
-      url: "https://zio.dev/adopters"
-      type: adopter-list
-      date: "2026-12"
-    status: active
-
-  # United Kingdom
-  - name: "BBC"
-    country: "gb"
-    city: "London / Salford"
-    use: "Its version of Grid, the image management system of The Guardian"
-    evidence:
-      url: "https://github.com/bbc/grid"
-      type: open-source
-      date: "2026-12"
-    status: active
-  - name: "ClearScore"
-    country: "gb"
-    city: "London"
-    use: "Scala is the main language of the backend services of its credit score platform"
-    evidence:
-      url: "https://medium.com/clearscore/clearscore-technology-radar-2026-53ff556116e5"
-      type: engineering-blog
-      date: "2026-03"
-    status: active
-  - name: "HelloSoda"
-    country: "gb"
-    city: "Manchester"
-    use: "Data analytics services, with an open-source Scala library"
-    evidence:
-      url: "https://github.com/hellosoda"
-      type: open-source
-      date: "2017-11"
-    status: old-evidence
-  - name: "HMRC"
-    country: "gb"
-    city: "London / Newcastle"
-    use: "Microservices and Play Framework frontends of the digital tax platform"
-    evidence:
-      url: "https://github.com/hmrc/play-frontend-hmrc"
-      type: open-source
-      date: "2026-12"
-    status: active
-  - name: "Intent HQ"
-    country: "gb"
-    city: "London"
-    use: "Customer intelligence data pipelines, with small open-source libraries"
-    evidence:
-      url: "https://github.com/intenthq/scala-secret"
-      type: open-source
-      date: "2026-11"
-    status: active
-  - name: "ITV"
-    country: "gb"
-    city: "London"
-    use: "Backend services and scala-pact, a contract testing library"
-    evidence:
-      url: "https://github.com/ITV/scala-pact"
-      type: open-source
-      date: "2024-08"
-    status: active
-  - name: "Kaluza"
-    country: "gb"
-    city: "London / Bristol"
-    use: "Energy platform services, with a library for Kafka serializers"
-    evidence:
-      url: "https://github.com/kaluza-platform/kafka-serialization"
-      type: open-source
-      date: "2023-09"
-    status: active
-  - name: "LSEG"
-    country: "gb"
-    city: "London"
-    use: "Sample consumer for its real-time market data API"
-    evidence:
-      url: "https://github.com/LSEG-API-Samples/Article.EMA.Scala.Consumer"
-      type: open-source
-      date: "2021-03"
-    status: old-evidence
-  - name: "OVO Energy"
-    country: "gb"
-    city: "London / Bristol"
-    use: "Energy retail platform services with Cats"
-    evidence:
-      url: "https://github.com/typelevel/cats/blob/main/ADOPTERS.md"
-      type: adopter-list
-      date: "2026-12"
-    status: active
-  - name: "Permutive"
-    country: "gb"
-    city: "London"
-    use: "Real-time audience data platform with Cats Effect and FS2"
-    evidence:
-      url: "https://github.com/permutive-engineering/fs2-pubsub"
-      type: open-source
-      date: "2026-12"
-    status: active
-  - name: "Quantexa"
-    country: "gb"
-    city: "London"
-    use: "Decision intelligence platform on Scala and Apache Spark"
-    evidence:
-      url: "https://foojay.io/today/getting-started-with-scala/"
-      type: engineering-blog
-      date: "2025-07"
-    status: active
-  - name: "Snowplow"
-    country: "gb"
-    city: "London"
-    use: "Behavioural data pipeline: collectors, enrichment and loaders"
-    evidence:
-      url: "https://github.com/snowplow/snowplow"
-      type: open-source
-      date: "2026-12"
-    status: active
-  - name: "Standard Chartered"
-    country: "gb"
-    city: "London"
-    use: "Banking systems with Cats"
-    evidence:
-      url: "https://github.com/typelevel/cats/blob/main/ADOPTERS.md"
-      type: adopter-list
-      date: "2026-12"
-    status: active
-  - name: "The Guardian"
-    country: "gb"
-    city: "London"
-    use: "The website frontend, the Content API and publishing tools"
-    evidence:
-      url: "https://github.com/guardian/frontend"
-      type: open-source
-      date: "2026-12"
-    status: active
-  - name: "Underscore"
-    country: "gb"
-    city: "Brighton"
-    use: "Scala consultancy and training, with open books such as Essential Scala"
-    evidence:
-      url: "https://github.com/underscoreio"
-      type: open-source
-      date: "2024-10"
-    status: active
-
-  # United States
+    headquarters:
+      country: "sg"
+      city: "Singapore"
+    offices:
+      - country: "ae"
+      - country: "au"
+      - country: "ca"
+      - country: "cn"
+      - country: "de"
+      - country: "eg"
+      - country: "es"
+      - country: "gb"
+      - country: "hk"
+      - country: "hu"
+      - country: "id"
+      - country: "in"
+        city: "Gurugram"
+        use: "Backend services with Scala, Go, Kafka and Aerospike"
+        evidence:
+          url: "https://job-boards.greenhouse.io/agoda/jobs/8063904"
+          type: job-ad
+          date: "2026-12"
+        status: active
+      - country: "jp"
+      - country: "kh"
+      - country: "kr"
+      - country: "lk"
+      - country: "my"
+      - country: "ph"
+      - country: "th"
+        city: "Bangkok"
+        use: "Backend services with Scala and Go"
+        evidence:
+          url: "https://job-boards.greenhouse.io/agoda/jobs/6603735"
+          type: job-ad
+          date: "2026-12"
+        status: active
+      - country: "tr"
+      - country: "tw"
+      - country: "us"
+      - country: "vn"
   - name: "Airbnb"
-    country: "us"
-    city: "San Francisco, CA"
-    use: "Backend services and data pipelines in its JVM monorepo"
-    evidence:
-      url: "https://medium.com/airbnb-engineering/migrating-airbnbs-jvm-monorepo-to-bazel-33f90eda51ec"
-      type: engineering-blog
-      date: "2025-08"
-    status: active
-  - name: "Box"
-    country: "us"
-    city: "Redwood City, CA"
-    use: "A monorepo of more than 360 Scala modules"
-    evidence:
-      url: "https://blog.box.com/gradle-scala-monorepo-box-experience-360-modules"
-      type: engineering-blog
-      date: "2026-09"
-    status: active
-  - name: "Capital One"
-    country: "us"
-    city: "New York, NY"
-    use: "Full-stack engineering with Scala, React and AWS"
-    evidence:
-      url: "https://www.capitalonecareers.com/en/job/new-york/full-stack-engineer-4-scala-react-aws/1732/100994299504"
-      type: job-ad
-      date: "2026-12"
-    status: active
-  - name: "Coursera"
-    country: "us"
-    city: "Mountain View, CA"
-    use: "Primary language of its backend services in 2014"
-    evidence:
-      url: "https://building.coursera.org/13/"
-      type: engineering-blog
-      date: "2014-02"
-    status: old-evidence
-  - name: "Databricks"
-    country: "us"
-    city: "San Francisco, CA"
-    use: "Sjsonnet, its implementation of the Jsonnet configuration language"
-    evidence:
-      url: "https://github.com/databricks/sjsonnet"
-      type: open-source
-      date: "2026-12"
-    status: active
-  - name: "Disney Streaming"
-    country: "us"
-    city: "New York, NY"
-    use: "Streaming services, and smithy4s, a tool for API definitions"
-    evidence:
-      url: "https://github.com/disneystreaming"
-      type: open-source
-      date: "2026-12"
-    status: active
-  - name: "eBay"
-    country: "us"
-    city: "San Jose, CA"
-    use: "Backend application that serves item recommendations"
-    evidence:
-      url: "https://medium.com/ebaytech/complementary-item-recommendations-at-ebay-scale-3430834f3783"
-      type: engineering-blog
-      date: "2019-02"
-    status: old-evidence
-  - name: "Foursquare"
-    country: "us"
-    city: "New York, NY"
-    use: "Server side of Foursquare and Swarm"
-    evidence:
-      url: "https://medium.com/foursquare-direct/introducing-pants-a-build-system-for-large-scale-codebases-like-foursquares-627fe20d9e22"
-      type: engineering-blog
-      date: "2014-09"
-    status: old-evidence
-  - name: "Halcyon"
-    country: "us"
-    city: "Remote"
-    use: "Security data platform and API services, with Scala and Rust"
-    evidence:
-      url: "https://job-boards.greenhouse.io/halcyon/jobs/6252121004"
-      type: job-ad
-      date: "2026-11"
-    status: active
-  - name: "iHeartRadio"
-    country: "us"
-    city: "New York, NY"
-    use: "Microservices on Akka Cluster"
-    evidence:
-      url: "https://archives.scaladays.org/2020/assets/archive/ny2016.html"
-      type: talk
-      date: "2016-05"
-    status: old-evidence
-  - name: "Lightbend"
-    country: "us"
-    city: "San Francisco, CA"
-    use: "Akka and Play tools, and build tools for Scala"
-    evidence:
-      url: "https://github.com/lightbend"
-      type: open-source
-      date: "2026-11"
-    status: active
-  - name: "LinkedIn"
-    country: "us"
-    city: "Sunnyvale, CA"
-    use: "Machine learning libraries for Apache Spark, such as isolation-forest"
-    evidence:
-      url: "https://github.com/linkedin/isolation-forest"
-      type: open-source
-      date: "2026-08"
-    status: active
-  - name: "Morgan Stanley"
-    country: "us"
-    city: "New York, NY"
-    use: "Optimus Cirrus, its platform for Scala applications"
-    evidence:
-      url: "https://github.com/morganstanley/optimus-cirrus"
-      type: open-source
-      date: "2025-12"
-    status: active
-  - name: "Netflix"
-    country: "us"
-    city: "Los Gatos, CA"
-    use: "Atlas, its time series database for telemetry"
-    evidence:
-      url: "https://github.com/Netflix/atlas"
-      type: open-source
-      date: "2026-12"
-    status: active
-  - name: "Nike"
-    country: "us"
-    city: "Beaverton, OR"
-    use: "Data processing for workout recommendations"
-    evidence:
-      url: "https://medium.com/nikeengineering/serving-athletes-with-personalized-workout-recommendations-285491eabc3d"
-      type: engineering-blog
-      date: "2018-05"
-    status: old-evidence
-  - name: "Optum"
-    country: "us"
-    city: "Fort Washington, PA"
-    use: "ETL pipelines and big data infrastructure with Spark on Azure"
-    evidence:
-      url: "https://careers.unitedhealthgroup.com/job/fort-washington/senior-software-engineer/34088/100409173968"
-      type: job-ad
-      date: "2026-12"
-    status: active
-  - name: "Stripe"
-    country: "us"
-    city: "South San Francisco, CA"
-    use: "Backend work in Java, Ruby, Scala and Go"
-    evidence:
-      url: "https://stripe.com/careers/listing/software-engineer-new-grad/8128744"
-      type: job-ad
-      date: "2026-08"
-    status: active
-  - name: "Tubi"
-    country: "us"
-    city: "San Francisco, CA"
-    use: "Experiment engine on Akka"
-    evidence:
-      url: "https://code.tubitv.com/experimentation-at-tubi-82f35afe2732"
-      type: engineering-blog
-      date: "2021-03"
-    status: old-evidence
-  - name: "Tumblr"
-    country: "us"
-    city: "New York, NY"
-    use: "Colossus, an I/O and microservice library"
-    evidence:
-      url: "https://github.com/tumblr/colossus"
-      type: open-source
-      date: "2021-08"
-    status: old-evidence
-  - name: "Walmart"
-    country: "us"
-    city: "Bentonville, AR"
-    use: "Spark Structured Streaming jobs for monitoring and reports"
-    evidence:
-      url: "https://medium.com/walmartglobaltech/real-time-data-processing-for-monitoring-and-reporting-a-practical-use-case-of-spark-structured-8e4f91f6f3a7"
-      type: engineering-blog
-      date: "2019-05"
-    status: old-evidence
-  - name: "X (Twitter)"
-    country: "us"
-    city: "San Francisco, CA"
-    use: "Finagle, its RPC system for backend services"
-    evidence:
-      url: "https://github.com/twitter/finagle"
-      type: open-source
-      date: "2026-08"
-    status: active
-  - name: "Ziverge"
-    country: "us"
-    city: "New York, NY"
-    use: "ZIO development, consulting and training"
-    evidence:
-      url: "https://www.ziverge.com/blog/scala-resurrection"
-      type: engineering-blog
-      date: "2024-02"
-    status: active
-
-  # Vietnam
+    headquarters:
+      country: "us"
+      city: "San Francisco, CA"
+      use: "Backend services and data pipelines in its JVM monorepo"
+      evidence:
+        url: "https://medium.com/airbnb-engineering/migrating-airbnbs-jvm-monorepo-to-bazel-33f90eda51ec"
+        type: engineering-blog
+        date: "2025-08"
+      status: active
+    offices:
+      - country: "au"
+      - country: "br"
+      - country: "de"
+      - country: "es"
+      - country: "fr"
+      - country: "gb"
+      - country: "gr"
+      - country: "ie"
+      - country: "it"
+      - country: "jp"
+      - country: "mx"
+      - country: "sg"
+  - name: "Alibaba"
+    headquarters:
+      country: "cn"
+      city: "Hangzhou"
+      use: "SparkCube, an OLAP extension of Apache Spark"
+      evidence:
+        url: "https://github.com/alibaba/SparkCube"
+        type: open-source
+        date: "2023-03"
+      status: active
+    offices:
+      - country: "ae"
+      - country: "au"
+      - country: "be"
+      - country: "de"
+      - country: "fr"
+      - country: "gb"
+      - country: "hk"
+      - country: "jp"
+      - country: "kr"
+      - country: "sg"
+      - country: "tw"
+      - country: "us"
+  - name: "Allan Gray"
+    headquarters:
+      country: "za"
+      city: "Cape Town"
+      use: "Backend microservices on the JVM"
+      evidence:
+        url: "https://www.allangray.co.za/careers/information-technology/"
+        type: careers-page
+        date: "2026-12"
+      status: active
+    offices:
+      - country: "bw"
+      - country: "na"
+  - name: "Allegro"
+    headquarters:
+      country: "pl"
+      city: "Poznań"
+      use: "Some microservices, and most of its Apache Spark jobs"
+      evidence:
+        url: "https://blog.allegro.tech/2024/04/ten-years-microservices.html"
+        type: engineering-blog
+        date: "2024-04"
+      status: active
+    offices:
+      - country: "cz"
   - name: "Anduin Transactions"
-    country: "vn"
-    city: "Ho Chi Minh City"
-    use: "Product development with Scala on the backend and Scala.js on the frontend"
-    evidence:
-      url: "https://anduintransact.com/careers#job-251681"
-      type: job-ad
-      date: "2026"
-    status: active
+    headquarters:
+      country: "us"
+      city: "Los Altos"
+    offices:
+      - country: "vn"
+        city: "Ho Chi Minh City"
+        use: "Product development with Scala on the backend and Scala.js on the frontend"
+        evidence:
+          url: "https://anduintransact.com/careers#job-251681"
+          type: job-ad
+          date: "2026"
+        status: active
+  - name: "Assured"
+    headquarters:
+      country: "jp"
+      city: "Tokyo"
+      use: "Backend of its security assessment service. It sponsored ScalaMatsuri 2024"
+      evidence:
+        url: "https://tech.assured.jp/entry/scalamatsuri2024-sponsor"
+        type: engineering-blog
+        date: "2024-06"
+      status: active
+  - name: "AutoScout24"
+    headquarters:
+      country: "de"
+      city: "Munich"
+      use: "Car marketplace backend services with ZIO"
+      evidence:
+        url: "https://zio.dev/adopters"
+        type: adopter-list
+        date: "2026-12"
+      status: active
+    offices:
+      - country: "at"
+      - country: "be"
+      - country: "it"
+      - country: "nl"
+  - name: "Avast"
+    headquarters:
+      country: "cz"
+      city: "Prague"
+      use: "Server applications, with its scala-server-toolkit"
+      evidence:
+        url: "https://github.com/avast/scala-server-toolkit"
+        type: open-source
+        date: "2026-06"
+      status: active
+  - name: "AVSystem"
+    headquarters:
+      country: "pl"
+      city: "Kraków"
+      use: "Device management platforms, with the scala-commons library"
+      evidence:
+        url: "https://github.com/AVSystem/scala-commons"
+        type: open-source
+        date: "2026-12"
+      status: active
+    offices:
+      - country: "br"
+      - country: "eg"
+      - country: "se"
+      - country: "us"
+  - name: "BBC"
+    headquarters:
+      country: "gb"
+      city: "London / Salford"
+      use: "Its version of Grid, the image management system of The Guardian"
+      evidence:
+        url: "https://github.com/bbc/grid"
+        type: open-source
+        date: "2026-12"
+      status: active
+    offices:
+      - country: "ae"
+      - country: "au"
+      - country: "br"
+      - country: "cn"
+      - country: "de"
+      - country: "fr"
+      - country: "in"
+      - country: "jp"
+      - country: "kr"
+      - country: "nl"
+      - country: "pl"
+      - country: "sg"
+      - country: "tw"
+      - country: "us"
+      - country: "za"
+  - name: "Bestmile"
+    headquarters:
+      country: "ch"
+      city: "Lausanne"
+      use: "Distributed mobility optimization system in Scala with Akka cluster and Kafka"
+      evidence:
+        url: "https://medium.com/bestmile/building-a-transportation-cloud-with-microservices-bad4daddd1f4"
+        type: engineering-blog
+        date: "2021-03"
+      status: old-evidence
+  - name: "Bol.com"
+    headquarters:
+      country: "nl"
+      city: "Utrecht"
+      use: "Used Scala for a long time, and now moves to Kotlin"
+      evidence:
+        url: "https://techlab.bol.com/en/blog/the-hyped-happening-and-happened-programming-languages-and-testing-frameworks-bol-com/"
+        type: engineering-blog
+        date: "2021-09"
+      status: old-evidence
+  - name: "Box"
+    headquarters:
+      country: "us"
+      city: "Redwood City, CA"
+      use: "A monorepo of more than 360 Scala modules"
+      evidence:
+        url: "https://blog.box.com/gradle-scala-monorepo-box-experience-360-modules"
+        type: engineering-blog
+        date: "2026-09"
+      status: active
+    offices:
+      - country: "au"
+      - country: "ca"
+      - country: "de"
+      - country: "fr"
+      - country: "gb"
+      - country: "jp"
+      - country: "nl"
+      - country: "pl"
+  - name: "buildo"
+    headquarters:
+      country: "it"
+      city: "Milan"
+      use: "Product studio, with open-source Scala tools"
+      evidence:
+        url: "https://github.com/buildo/retro"
+        type: open-source
+        date: "2026-11"
+      status: active
+  - name: "Capital One"
+    headquarters:
+      country: "us"
+      city: "Tysons"
+      use: "Full-stack engineering with Scala, React and AWS"
+      evidence:
+        url: "https://www.capitalonecareers.com/en/job/new-york/full-stack-engineer-4-scala-react-aws/1732/100994299504"
+        type: job-ad
+        date: "2026-12"
+      status: active
+    offices:
+      - country: "ca"
+      - country: "gb"
+      - country: "in"
+      - country: "mx"
+  - name: "CERN"
+    headquarters:
+      country: "ch"
+      city: "Meyrin"
+      use: "Apache Spark plugins for its data analytics service"
+      evidence:
+        url: "https://github.com/cerndb/SparkPlugins"
+        type: open-source
+        date: "2026-05"
+      status: active
+    offices:
+      - country: "fr"
+  - name: "Chatwork"
+    headquarters:
+      country: "jp"
+      city: "Tokyo"
+      use: "Falcon, its messaging system on Akka, Kafka and HBase"
+      evidence:
+        url: "https://creators-note.chatwork.com/entry/scala3.5year"
+        type: engineering-blog
+        date: "2017-12"
+      status: old-evidence
+  - name: "ClearScore"
+    headquarters:
+      country: "gb"
+      city: "London"
+      use: "Scala is the main language of the backend services of its credit score platform"
+      evidence:
+        url: "https://medium.com/clearscore/clearscore-technology-radar-2026-53ff556116e5"
+        type: engineering-blog
+        date: "2026-03"
+      status: active
+    offices:
+      - country: "au"
+      - country: "ca"
+      - country: "za"
+  - name: "Cleverbase"
+    headquarters:
+      country: "nl"
+      city: "The Hague"
+      use: "Digital identity services, with a Scala part in its SCAL3 library"
+      evidence:
+        url: "https://github.com/cleverbase/scal3"
+        type: open-source
+        date: "2026-09"
+      status: active
+  - name: "Codacy"
+    headquarters:
+      country: "pt"
+      city: "Lisbon"
+      use: "Code quality platform and its analysis tools"
+      evidence:
+        url: "https://github.com/codacy"
+        type: open-source
+        date: "2026-12"
+      status: active
+  - name: "codecentric"
+    headquarters:
+      country: "de"
+      city: "Solingen"
+      use: "Software consultancy that uses Cats"
+      evidence:
+        url: "https://github.com/typelevel/cats/blob/main/ADOPTERS.md"
+        type: adopter-list
+        date: "2026-12"
+      status: active
+  - name: "Codestar"
+    headquarters:
+      country: "nl"
+      city: "Nieuwegein"
+      use: "OCR with Apache Tika and Tesseract in Scala on the JVM"
+      evidence:
+        url: "https://medium.com/codestar-blog/tika-tika-getting-started-doing-ocr-with-apache-tika-andtesseract-from-the-jvm-f5d2bfe9b397"
+        type: engineering-blog
+        date: "2020-04"
+      status: old-evidence
+  - name: "Cognite"
+    headquarters:
+      country: "us"
+      city: "Tempe"
+    offices:
+      - country: "in"
+      - country: "jp"
+      - country: "no"
+        city: "Oslo"
+        use: "Industrial data platform and its Scala SDK"
+        evidence:
+          url: "https://github.com/cognitedata/cognite-sdk-scala"
+          type: open-source
+          date: "2026-12"
+        status: active
+  - name: "Colisweb"
+    headquarters:
+      country: "fr"
+      city: "Lille"
+      use: "Delivery routing services, with a library that calculates distances"
+      evidence:
+        url: "https://github.com/Colisweb/scala-distances"
+        type: open-source
+        date: "2023-09"
+      status: active
+  - name: "Collibra"
+    headquarters:
+      country: "be"
+      city: "Brussels"
+      use: "Data governance platform with ZIO"
+      evidence:
+        url: "https://zio.dev/adopters"
+        type: adopter-list
+        date: "2026-12"
+      status: active
+    offices:
+      - country: "au"
+      - country: "ca"
+      - country: "cz"
+      - country: "de"
+      - country: "es"
+      - country: "fr"
+      - country: "gb"
+      - country: "nl"
+      - country: "pl"
+      - country: "se"
+      - country: "us"
+  - name: "commercetools"
+    headquarters:
+      country: "de"
+      city: "Munich"
+      use: "Commerce platform services, with open-source Scala libraries"
+      evidence:
+        url: "https://github.com/commercetools/sphere-scala-libs"
+        type: open-source
+        date: "2026-12"
+      status: active
+    offices:
+      - country: "au"
+      - country: "gb"
+      - country: "nl"
+      - country: "sg"
+      - country: "us"
+  - name: "Conduktor"
+    headquarters:
+      country: "us"
+      city: "New York"
+    offices:
+      - country: "fr"
+        city: "Paris"
+        use: "Backend of its Kafka platform, with an API template on ZIO"
+        evidence:
+          url: "https://github.com/conduktor/scala-api-template"
+          type: open-source
+          date: "2023-09"
+        status: active
+      - country: "gb"
+  - name: "Contentsquare"
+    headquarters:
+      country: "fr"
+      city: "Paris"
+      use: "Internal Scala libraries, with migrations of breaking changes by Scalafix"
+      evidence:
+        url: "https://engineering.contentsquare.com/2022/how-to-manage-library-breaking-changes-with-scalafix/"
+        type: engineering-blog
+        date: "2022-09"
+      status: active
+    offices:
+      - country: "ae"
+      - country: "au"
+      - country: "de"
+      - country: "eg"
+      - country: "es"
+      - country: "gb"
+      - country: "il"
+      - country: "it"
+      - country: "jp"
+      - country: "nl"
+      - country: "sa"
+      - country: "sg"
+      - country: "us"
+  - name: "Coralogix"
+    headquarters:
+      country: "il"
+      city: "Ramat Gan"
+      use: "Observability data pipeline, and zio-k8s, a Kubernetes client"
+      evidence:
+        url: "https://github.com/coralogix/zio-k8s"
+        type: open-source
+        date: "2026-12"
+      status: active
+    offices:
+      - country: "de"
+      - country: "gb"
+      - country: "ie"
+      - country: "in"
+      - country: "ro"
+      - country: "us"
+  - name: "Coursera"
+    headquarters:
+      country: "us"
+      city: "Mountain View, CA"
+      use: "Primary language of its backend services in 2014"
+      evidence:
+        url: "https://building.coursera.org/13/"
+        type: engineering-blog
+        date: "2014-02"
+      status: old-evidence
+    offices:
+      - country: "ae"
+      - country: "ca"
+      - country: "gb"
+  - name: "Creditas"
+    headquarters:
+      country: "br"
+      city: "São Paulo"
+      use: "Apache Spark tool that sends stored events to Kafka"
+      evidence:
+        url: "https://github.com/Creditas/de-topic-reloader"
+        type: open-source
+        date: "2020-12"
+      status: old-evidence
+    offices:
+      - country: "es"
+      - country: "mx"
+  - name: "Criteo"
+    headquarters:
+      country: "fr"
+      city: "Paris"
+      use: "Advertising data platform, and lolhttp, an HTTP library"
+      evidence:
+        url: "https://github.com/criteo/lolhttp"
+        type: open-source
+        date: "2024-08"
+      status: active
+    offices:
+      - country: "ae"
+      - country: "am"
+      - country: "au"
+      - country: "br"
+      - country: "ca"
+      - country: "cn"
+      - country: "cy"
+      - country: "de"
+      - country: "es"
+      - country: "gb"
+      - country: "il"
+      - country: "in"
+      - country: "jp"
+      - country: "kr"
+      - country: "nl"
+      - country: "ro"
+      - country: "sg"
+      - country: "us"
+  - name: "CyberAgent"
+    headquarters:
+      country: "jp"
+      city: "Tokyo"
+      use: "Advertising products. It sponsored ScalaMatsuri 2023"
+      evidence:
+        url: "https://www.cyberagent.co.jp/techinfo/news/detail/id=28695"
+        type: engineering-blog
+        date: "2023-04"
+      status: active
+  - name: "Databricks"
+    headquarters:
+      country: "us"
+      city: "San Francisco, CA"
+      use: "Sjsonnet, its implementation of the Jsonnet configuration language"
+      evidence:
+        url: "https://github.com/databricks/sjsonnet"
+        type: open-source
+        date: "2026-12"
+      status: active
+    offices:
+      - country: "au"
+      - country: "ca"
+      - country: "ch"
+      - country: "cr"
+      - country: "de"
+      - country: "dk"
+      - country: "es"
+      - country: "fr"
+      - country: "gb"
+      - country: "hr"
+      - country: "il"
+      - country: "in"
+      - country: "it"
+      - country: "jp"
+      - country: "kr"
+      - country: "mx"
+      - country: "nl"
+      - country: "rs"
+      - country: "se"
+      - country: "sg"
+  - name: "DBS Bank"
+    headquarters:
+      country: "sg"
+      city: "Singapore"
+      use: "Scala and Spark jobs for the data of its risk platform"
+      evidence:
+        url: "https://dbs.wd3.myworkdayjobs.com/DBS_Careers/job/Singapore---East/Assoc--Application-Developer--Middle-Office-Technology---Risk-Platform--Group-Technology_WD89894"
+        type: job-ad
+        date: "2026-11"
+      status: active
+    offices:
+      - country: "ae"
+      - country: "au"
+      - country: "bd"
+      - country: "cn"
+      - country: "gb"
+      - country: "hk"
+      - country: "id"
+      - country: "in"
+      - country: "jp"
+      - country: "kr"
+      - country: "mm"
+      - country: "mo"
+      - country: "my"
+      - country: "ph"
+      - country: "th"
+      - country: "tw"
+      - country: "us"
+      - country: "vn"
+  - name: "dé VakantieDiscounter"
+    headquarters:
+      country: "nl"
+      city: "Amsterdam"
+      use: "Uses ZIO for its Scala backend"
+      evidence:
+        url: "https://zio.dev/adopters"
+        type: adopter-list
+        date: "2026-12"
+      status: active
+  - name: "Despegar"
+    headquarters:
+      country: "ar"
+      city: "Buenos Aires"
+      use: "Backend services of its travel platform in Scala"
+      evidence:
+        url: "https://medium.com/blog-ingenier%C3%ADa-despegar/scala-un-camino-de-ida-hacia-la-cima-89a63a94f2d1"
+        type: engineering-blog
+        date: "2021-06"
+      status: old-evidence
+  - name: "Deutsche Bank"
+    headquarters:
+      country: "de"
+      city: "Frankfurt am Main"
+      use: "FEEL rules engine of its Fluxnova process platform"
+      evidence:
+        url: "https://github.com/deutschebank/fluxnova-feel-scala"
+        type: open-source
+        date: "2026-11"
+      status: active
+    offices:
+      - country: "ae"
+      - country: "au"
+      - country: "be"
+      - country: "ch"
+      - country: "cn"
+      - country: "es"
+      - country: "fr"
+      - country: "gb"
+      - country: "hk"
+      - country: "in"
+      - country: "it"
+      - country: "jp"
+      - country: "lu"
+      - country: "sg"
+      - country: "us"
+  - name: "Deutsche Telekom IoT"
+    headquarters:
+      country: "de"
+      city: "Bonn"
+      use: "IoT platform services with ZIO"
+      evidence:
+        url: "https://zio.dev/adopters"
+        type: adopter-list
+        date: "2026-12"
+      status: active
+  - name: "Devsisters"
+    headquarters:
+      country: "kr"
+      city: "Seoul"
+      use: "Game servers of Cookie Run: Kingdom"
+      evidence:
+        url: "https://tech.devsisters.com/posts/scala-for-game-server-development/"
+        type: engineering-blog
+        date: "2022-10"
+      status: active
+    offices:
+      - country: "jp"
+      - country: "tw"
+      - country: "us"
+  - name: "DHL Parcel The Netherlands"
+    headquarters:
+      country: "nl"
+      city: "Utrecht"
+      use: "Parcel logistics systems with ZIO"
+      evidence:
+        url: "https://zio.dev/adopters"
+        type: adopter-list
+        date: "2026-12"
+      status: active
+  - name: "Didi"
+    headquarters:
+      country: "cn"
+      city: "Beijing"
+      use: "Paladin, an open-source Scala project"
+      evidence:
+        url: "https://github.com/didi/paladin"
+        type: open-source
+        date: "2021-01"
+      status: old-evidence
+  - name: "Disney Streaming"
+    headquarters:
+      country: "us"
+      city: "New York, NY"
+      use: "Streaming services, and smithy4s, a tool for API definitions"
+      evidence:
+        url: "https://github.com/disneystreaming"
+        type: open-source
+        date: "2026-12"
+      status: active
+  - name: "Dream11"
+    headquarters:
+      country: "in"
+      city: "Mumbai"
+      use: "First versions of ZIO HTTP, with a project template"
+      evidence:
+        url: "https://github.com/dream11/zio-http.g8"
+        type: open-source
+        date: "2022-05"
+      status: active
+  - name: "Dwango"
+    headquarters:
+      country: "jp"
+      city: "Tokyo"
+      use: "Its Scala training text for new engineers"
+      evidence:
+        url: "https://github.com/dwango/scala_text"
+        type: open-source
+        date: "2019-09"
+      status: old-evidence
+  - name: "Dynatrace"
+    headquarters:
+      country: "us"
+      city: "Boston"
+    offices:
+      - country: "ae"
+      - country: "at"
+        city: "Linz"
+        use: "Apache Spark data sources for its observability platform"
+        evidence:
+          url: "https://www.dynatrace.com/news/blog/optimizing-spark-queries-with-filter-pushdown/"
+          type: engineering-blog
+          date: "2021-03"
+        status: old-evidence
+      - country: "au"
+      - country: "be"
+      - country: "ca"
+      - country: "ch"
+      - country: "cn"
+      - country: "de"
+      - country: "es"
+      - country: "fr"
+      - country: "gb"
+      - country: "id"
+      - country: "ie"
+      - country: "in"
+      - country: "jp"
+      - country: "kr"
+      - country: "my"
+      - country: "nz"
+      - country: "pl"
+      - country: "sg"
+  - name: "e.near"
+    headquarters:
+      country: "pt"
+      city: "Lisbon"
+      use: "Software consultancy that uses Cats"
+      evidence:
+        url: "https://github.com/typelevel/cats/blob/main/ADOPTERS.md"
+        type: adopter-list
+        date: "2026-12"
+      status: active
+  - name: "E.ON"
+    headquarters:
+      country: "de"
+      city: "Essen"
+      use: "Uses the Typelevel Cats library for Scala"
+      evidence:
+        url: "https://github.com/typelevel/cats/blob/main/ADOPTERS.md"
+        type: adopter-list
+        date: "2026-12"
+      status: active
+    offices:
+      - country: "gb"
+      - country: "se"
+  - name: "eBay"
+    headquarters:
+      country: "us"
+      city: "San Jose, CA"
+      use: "Backend application that serves item recommendations"
+      evidence:
+        url: "https://medium.com/ebaytech/complementary-item-recommendations-at-ebay-scale-3430834f3783"
+        type: engineering-blog
+        date: "2019-02"
+      status: old-evidence
+    offices:
+      - country: "ca"
+      - country: "de"
+      - country: "il"
+  - name: "EDF"
+    headquarters:
+      country: "fr"
+      city: "Paris"
+      use: "Energy data systems with ZIO"
+      evidence:
+        url: "https://zio.dev/adopters"
+        type: adopter-list
+        date: "2026-12"
+      status: active
+    offices:
+      - country: "be"
+      - country: "br"
+      - country: "cn"
+      - country: "de"
+      - country: "gb"
+      - country: "us"
+  - name: "Ematiq"
+    headquarters:
+      country: "cz"
+      city: "Prague"
+      use: "Low-latency sports trading systems"
+      evidence:
+        url: "https://scalac.io/case-studies/ematiq/"
+        type: case-study
+        date: "2023-05"
+      status: active
+  - name: "Enel X"
+    headquarters:
+      country: "it"
+      city: "Rome"
+      use: "Energy and e-mobility systems with ZIO"
+      evidence:
+        url: "https://zio.dev/adopters"
+        type: adopter-list
+        date: "2026-12"
+      status: active
+    offices:
+      - country: "au"
+      - country: "br"
+      - country: "jp"
+  - name: "Evolution"
+    headquarters:
+      country: "se"
+      city: "Stockholm"
+      use: "Live casino backend, with an open Scala training course"
+      evidence:
+        url: "https://github.com/evolution-gaming/scala-bootcamp"
+        type: open-source
+        date: "2026-09"
+      status: active
+    offices:
+      - country: "am"
+      - country: "ar"
+      - country: "bg"
+      - country: "br"
+      - country: "ca"
+      - country: "co"
+      - country: "cz"
+      - country: "es"
+      - country: "ge"
+      - country: "lt"
+      - country: "lv"
+      - country: "mt"
+      - country: "ph"
+      - country: "ro"
+      - country: "us"
+  - name: "Famly"
+    headquarters:
+      country: "dk"
+      city: "Copenhagen"
+      use: "Backend of its childcare platform, with Cats"
+      evidence:
+        url: "https://github.com/typelevel/cats/blob/main/ADOPTERS.md"
+        type: adopter-list
+        date: "2026-12"
+      status: active
+    offices:
+      - country: "de"
+      - country: "gb"
+      - country: "us"
+  - name: "Feedzai"
+    headquarters:
+      country: "us"
+      city: "New York"
+    offices:
+      - country: "gb"
+      - country: "pt"
+        city: "Lisbon / Coimbra"
+        use: "Test tools for its fraud detection platform"
+        evidence:
+          url: "https://github.com/feedzai/cosy-test"
+          type: open-source
+          date: "2026-08"
+        status: active
+  - name: "FINN.no"
+    headquarters:
+      country: "no"
+      city: "Oslo"
+      use: "Backend applications of the Personal Finance team, in functional-style Scala"
+      evidence:
+        url: "https://medium.com/finn-no/freedom-of-technology-choice-5f834e00e5bf"
+        type: engineering-blog
+        date: "2022-01"
+      status: active
+  - name: "FLINTERS"
+    headquarters:
+      country: "jp"
+      city: "Tokyo"
+      use: "All products in active development in 2016"
+      evidence:
+        url: "https://blog.flinters.co.jp/entry/2016/08/22/152549"
+        type: engineering-blog
+        date: "2016-08"
+      status: old-evidence
+    offices:
+      - country: "vn"
   - name: "FLINTERS VIETNAM"
-    country: "vn"
-    city: "Hanoi"
-    use: "Scala projects built with sbt, such as a data collection project"
-    evidence:
-      url: "https://labs.flinters.vn/none/2-tip-tang-nang-suat-cot-trong-sbt-project/"
-      type: engineering-blog
-      date: "2021-12"
-    status: old-evidence
+    headquarters:
+      country: "vn"
+      city: "Hanoi"
+      use: "Scala projects built with sbt, such as a data collection project"
+      evidence:
+        url: "https://labs.flinters.vn/none/2-tip-tang-nang-suat-cot-trong-sbt-project/"
+        type: engineering-blog
+        date: "2021-12"
+      status: old-evidence
+    offices:
+      - country: "jp"
+  - name: "Flipkart"
+    headquarters:
+      country: "in"
+      city: "Bengaluru"
+      use: "Metrics library for Scala services"
+      evidence:
+        url: "https://github.com/Flipkart/espion"
+        type: open-source
+        date: "2018-07"
+      status: old-evidence
+  - name: "FOLIO"
+    headquarters:
+      country: "jp"
+      city: "Tokyo"
+      use: "Almost all backend applications of its investment services"
+      evidence:
+        url: "https://note.com/foliobackstage/n/n94745b94348f"
+        type: engineering-blog
+        date: "2024-06"
+      status: active
+  - name: "Foursquare"
+    headquarters:
+      country: "us"
+      city: "New York, NY"
+      use: "Server side of Foursquare and Swarm"
+      evidence:
+        url: "https://medium.com/foursquare-direct/introducing-pants-a-build-system-for-large-scale-codebases-like-foursquares-627fe20d9e22"
+        type: engineering-blog
+        date: "2014-09"
+      status: old-evidence
+    offices:
+      - country: "rs"
+      - country: "sg"
+  - name: "Free2Move"
+    headquarters:
+      country: "fr"
+      city: "Paris"
+      use: "Mobility platform services with Cats"
+      evidence:
+        url: "https://github.com/typelevel/cats/blob/main/ADOPTERS.md"
+        type: adopter-list
+        date: "2026-12"
+      status: active
+    offices:
+      - country: "es"
+      - country: "it"
+  - name: "Funds"
+    headquarters:
+      country: "jp"
+      city: "Tokyo"
+      use: "Main backend language of its lending marketplace"
+      evidence:
+        url: "https://note.com/yshnb/n/n61ae1ba7ff67"
+        type: engineering-blog
+        date: "2024-07"
+      status: active
+    offices:
+      - country: "sg"
+  - name: "Globo"
+    headquarters:
+      country: "br"
+      city: "Rio de Janeiro"
+      use: "Helper libraries for Redis and HDFS"
+      evidence:
+        url: "https://github.com/globocom/gedis"
+        type: open-source
+        date: "2022-04"
+      status: active
+  - name: "Grab"
+    headquarters:
+      country: "sg"
+      city: "Singapore"
+      use: "Flink streaming applications in a shared Flink Scala repository"
+      evidence:
+        url: "https://engineering.grab.com/safer-flink-deployments"
+        type: engineering-blog
+        date: "2023-05"
+      status: active
+    offices:
+      - country: "id"
+      - country: "kh"
+      - country: "mm"
+      - country: "my"
+      - country: "ph"
+      - country: "th"
+      - country: "vn"
+  - name: "Halcyon"
+    headquarters:
+      country: "us"
+      city: "San Diego"
+      use: "Security data platform and API services, with Scala and Rust"
+      evidence:
+        url: "https://job-boards.greenhouse.io/halcyon/jobs/6252121004"
+        type: job-ad
+        date: "2026-11"
+      status: active
+  - name: "Hatena"
+    headquarters:
+      country: "jp"
+      city: "Kyoto"
+      use: "Mackerel, its server monitoring service"
+      evidence:
+        url: "https://nulab.com/ja/blog/nulab/jissenscala/"
+        type: talk
+        date: "2015-02"
+      status: old-evidence
+  - name: "HelloSoda"
+    headquarters:
+      country: "gb"
+      city: "Manchester"
+      use: "Data analytics services, with an open-source Scala library"
+      evidence:
+        url: "https://github.com/hellosoda"
+        type: open-source
+        date: "2017-11"
+      status: old-evidence
+  - name: "HMRC"
+    headquarters:
+      country: "gb"
+      city: "London / Newcastle"
+      use: "Microservices and Play Framework frontends of the digital tax platform"
+      evidence:
+        url: "https://github.com/hmrc/play-frontend-hmrc"
+        type: open-source
+        date: "2026-12"
+      status: active
+  - name: "Hootsuite"
+    headquarters:
+      country: "ca"
+      city: "Vancouver"
+      use: "Backend services, with a Scala study group for its engineers"
+      evidence:
+        url: "https://medium.com/hootsuite-engineering/give-away-your-expertise-8fb441082c7a"
+        type: engineering-blog
+        date: "2015-02"
+      status: old-evidence
+    offices:
+      - country: "au"
+      - country: "be"
+      - country: "de"
+      - country: "fr"
+      - country: "gb"
+      - country: "it"
+      - country: "mx"
+      - country: "ro"
+  - name: "Huemul Solutions"
+    headquarters:
+      country: "cl"
+      city: "Santiago"
+      use: "Open-source data governance framework on Spark, Hive and HDFS"
+      evidence:
+        url: "https://github.com/HuemulSolutions"
+        type: open-source
+        date: "2025-12"
+      status: active
+  - name: "Hyperconnect"
+    headquarters:
+      country: "kr"
+      city: "Seoul"
+      use: "Apache Flink jobs that match users in Azar"
+      evidence:
+        url: "https://hyperconnect.github.io/2023/11/20/refactoring-jackson-flink-serialization.html"
+        type: engineering-blog
+        date: "2023-11"
+      status: active
+  - name: "iHeartRadio"
+    headquarters:
+      country: "us"
+      city: "San Antonio"
+      use: "Microservices on Akka Cluster"
+      evidence:
+        url: "https://archives.scaladays.org/2020/assets/archive/ny2016.html"
+        type: talk
+        date: "2016-05"
+      status: old-evidence
+  - name: "ImmobilienScout24"
+    headquarters:
+      country: "de"
+      city: "Berlin"
+      use: "Property marketplace services with Cats"
+      evidence:
+        url: "https://github.com/typelevel/cats/blob/main/ADOPTERS.md"
+        type: adopter-list
+        date: "2026-12"
+      status: active
+    offices:
+      - country: "at"
+  - name: "Indix"
+    headquarters:
+      country: "us"
+      city: "Seattle"
+    offices:
+      - country: "in"
+        city: "Chennai"
+        use: "Product data pipeline with Akka, Scalding and Apache Spark"
+        evidence:
+          url: "https://www.thoughtworks.com/en-cn/insights/blog/scala-symposium-scaling-your-startups-data-platform"
+          type: talk
+          date: "2014-05"
+        status: old-evidence
+  - name: "ING"
+    headquarters:
+      country: "nl"
+      city: "Amsterdam"
+      use: "Baker, a library that orchestrates microservice processes"
+      evidence:
+        url: "https://github.com/ing-bank/baker"
+        type: open-source
+        date: "2026-12"
+      status: active
+    offices:
+      - country: "ae"
+      - country: "at"
+      - country: "au"
+      - country: "be"
+      - country: "bg"
+      - country: "ch"
+      - country: "cn"
+      - country: "cz"
+      - country: "de"
+      - country: "es"
+      - country: "fr"
+      - country: "gb"
+      - country: "hk"
+      - country: "hu"
+      - country: "id"
+      - country: "ie"
+      - country: "in"
+      - country: "it"
+      - country: "jp"
+      - country: "kr"
+      - country: "lu"
+      - country: "mx"
+      - country: "ph"
+      - country: "pl"
+      - country: "ro"
+      - country: "se"
+      - country: "sg"
+      - country: "sk"
+      - country: "tr"
+      - country: "tw"
+      - country: "ua"
+      - country: "us"
+      - country: "vn"
+  - name: "Intellias"
+    headquarters:
+      country: "us"
+      city: "Chicago"
+    offices:
+      - country: "ae"
+      - country: "cy"
+      - country: "de"
+      - country: "eg"
+      - country: "es"
+      - country: "gb"
+      - country: "hr"
+      - country: "in"
+        city: "Pune"
+        use: "Backend services and Spark data pipelines for a map data platform"
+        evidence:
+          url: "https://career.intellias.com/vacancy/lead-scala-engineer-31275/"
+          type: job-ad
+          date: "2026-12"
+        status: active
+      - country: "jp"
+      - country: "mt"
+      - country: "pl"
+      - country: "pt"
+      - country: "sa"
+      - country: "ua"
+  - name: "Intent HQ"
+    headquarters:
+      country: "gb"
+      city: "London"
+      use: "Customer intelligence data pipelines, with small open-source libraries"
+      evidence:
+        url: "https://github.com/intenthq/scala-secret"
+        type: open-source
+        date: "2026-11"
+      status: active
+    offices:
+      - country: "ae"
+      - country: "es"
+      - country: "pt"
+      - country: "us"
+  - name: "Iterators"
+    headquarters:
+      country: "pl"
+      city: "Warsaw"
+      use: "Scala consultancy, and kebs, a library that derives codecs"
+      evidence:
+        url: "https://github.com/theiterators/kebs"
+        type: open-source
+        date: "2026-12"
+      status: active
+  - name: "ITV"
+    headquarters:
+      country: "gb"
+      city: "London"
+      use: "Backend services and scala-pact, a contract testing library"
+      evidence:
+        url: "https://github.com/ITV/scala-pact"
+        type: open-source
+        date: "2024-08"
+      status: active
+    offices:
+      - country: "au"
+      - country: "be"
+      - country: "de"
+      - country: "dk"
+      - country: "es"
+      - country: "fi"
+      - country: "fr"
+      - country: "it"
+      - country: "nl"
+      - country: "no"
+      - country: "se"
+      - country: "us"
+  - name: "Kakao"
+    headquarters:
+      country: "kr"
+      city: "Jeju"
+      use: "Mango, a utility library with data connectors"
+      evidence:
+        url: "https://github.com/kakao/mango"
+        type: open-source
+        date: "2023-06"
+      status: active
+  - name: "Kaluza"
+    headquarters:
+      country: "gb"
+      city: "London / Bristol"
+      use: "Energy platform services, with a library for Kafka serializers"
+      evidence:
+        url: "https://github.com/kaluza-platform/kafka-serialization"
+        type: open-source
+        date: "2023-09"
+      status: active
+    offices:
+      - country: "au"
+      - country: "jp"
+  - name: "Kensu"
+    headquarters:
+      country: "us"
+      city: "San Francisco"
+    offices:
+      - country: "be"
+        city: "Brussels"
+        use: "Data observability platform with ZIO"
+        evidence:
+          url: "https://zio.dev/adopters"
+          type: adopter-list
+          date: "2026-12"
+        status: active
+      - country: "it"
+  - name: "KKBOX"
+    headquarters:
+      country: "tw"
+      city: "Taipei"
+      use: "Tool that deploys Apache Spark clusters"
+      evidence:
+        url: "https://github.com/KKBOX/spark-deployer"
+        type: open-source
+        date: "2016-09"
+      status: old-evidence
+    offices:
+      - country: "hk"
+      - country: "jp"
+      - country: "sg"
+  - name: "Ledger"
+    headquarters:
+      country: "fr"
+      city: "Paris"
+      use: "Template for its Scala backend projects"
+      evidence:
+        url: "https://github.com/LedgerHQ/ledger-scala-template"
+        type: open-source
+        date: "2021-12"
+      status: old-evidence
+    offices:
+      - country: "ch"
+      - country: "gb"
+      - country: "sg"
+      - country: "us"
+  - name: "Lightbend"
+    headquarters:
+      country: "us"
+      city: "San Francisco, CA"
+      use: "Akka and Play tools, and build tools for Scala"
+      evidence:
+        url: "https://github.com/lightbend"
+        type: open-source
+        date: "2026-11"
+      status: active
+    offices:
+      - country: "ca"
+      - country: "ch"
+      - country: "se"
+  - name: "LinkedIn"
+    headquarters:
+      country: "us"
+      city: "Sunnyvale, CA"
+      use: "Machine learning libraries for Apache Spark, such as isolation-forest"
+      evidence:
+        url: "https://github.com/linkedin/isolation-forest"
+        type: open-source
+        date: "2026-08"
+      status: active
+    offices:
+      - country: "ae"
+      - country: "au"
+      - country: "br"
+      - country: "ca"
+      - country: "cn"
+      - country: "de"
+      - country: "es"
+      - country: "fr"
+      - country: "gb"
+      - country: "hk"
+      - country: "ie"
+      - country: "il"
+      - country: "in"
+      - country: "it"
+      - country: "jp"
+      - country: "mx"
+      - country: "my"
+      - country: "nl"
+      - country: "se"
+      - country: "sg"
+  - name: "LSEG"
+    headquarters:
+      country: "gb"
+      city: "London"
+      use: "Sample consumer for its real-time market data API"
+      evidence:
+        url: "https://github.com/LSEG-API-Samples/Article.EMA.Scala.Consumer"
+        type: open-source
+        date: "2021-03"
+      status: old-evidence
+    offices:
+      - country: "cn"
+      - country: "cr"
+      - country: "fr"
+      - country: "in"
+      - country: "it"
+      - country: "lk"
+      - country: "ph"
+      - country: "pl"
+      - country: "ro"
+      - country: "th"
+      - country: "us"
+  - name: "Lunatech"
+    headquarters:
+      country: "nl"
+      city: "Rotterdam"
+      use: "Scala consultancy, with open-source courses and tools"
+      evidence:
+        url: "https://github.com/lunatech-labs"
+        type: open-source
+        date: "2026-11"
+      status: active
+    offices:
+      - country: "fr"
+  - name: "M3"
+    headquarters:
+      country: "jp"
+      city: "Tokyo"
+      use: "Play services of its platform for pharmaceutical companies"
+      evidence:
+        url: "https://www.m3tech.blog/entry/2024/05/17/100000"
+        type: engineering-blog
+        date: "2024-05"
+      status: active
+    offices:
+      - country: "es"
+      - country: "gb"
+      - country: "in"
+      - country: "kr"
+      - country: "us"
+  - name: "Mercari"
+    headquarters:
+      country: "jp"
+      city: "Tokyo"
+      use: "Data platform of Merpay, with stream processing in Scala, Kafka and Flink"
+      evidence:
+        url: "https://engineering.mercari.com/blog/entry/20221018-mtf2022-day1-6/"
+        type: engineering-blog
+        date: "2022-10"
+      status: active
+    offices:
+      - country: "in"
+      - country: "us"
+  - name: "Morgan Stanley"
+    headquarters:
+      country: "us"
+      city: "New York, NY"
+      use: "Optimus Cirrus, its platform for Scala applications"
+      evidence:
+        url: "https://github.com/morganstanley/optimus-cirrus"
+        type: open-source
+        date: "2025-12"
+      status: active
+    offices:
+      - country: "ae"
+      - country: "ar"
+      - country: "au"
+      - country: "br"
+      - country: "ca"
+      - country: "ch"
+      - country: "cl"
+      - country: "cn"
+      - country: "co"
+      - country: "de"
+      - country: "dk"
+      - country: "es"
+      - country: "fr"
+      - country: "gb"
+      - country: "hu"
+      - country: "id"
+      - country: "ie"
+      - country: "il"
+      - country: "in"
+      - country: "it"
+      - country: "jp"
+      - country: "kr"
+      - country: "mx"
+      - country: "nl"
+      - country: "pe"
+      - country: "pl"
+      - country: "qa"
+      - country: "sa"
+      - country: "se"
+      - country: "sg"
+      - country: "th"
+      - country: "tr"
+      - country: "za"
+  - name: "N-iX"
+    headquarters:
+      country: "mt"
+      city: "Valletta"
+    offices:
+      - country: "bg"
+      - country: "co"
+      - country: "gb"
+      - country: "in"
+      - country: "pl"
+      - country: "ro"
+      - country: "se"
+      - country: "ua"
+        city: "Lviv"
+        use: "Big data projects for clients with Scala, Spark, Kafka and AWS"
+        evidence:
+          url: "https://careers.n-ix.com/big-data-engineers-projects-n-ix/"
+          type: careers-page
+          date: "2020-04"
+        status: old-evidence
+      - country: "us"
+  - name: "NCSoft"
+    headquarters:
+      country: "kr"
+      city: "Seongnam"
+      use: "Library for the WAMP messaging protocol"
+      evidence:
+        url: "https://github.com/ncsoft/wamp-scala"
+        type: open-source
+        date: "2017-08"
+      status: old-evidence
+    offices:
+      - country: "jp"
+      - country: "tw"
+      - country: "us"
+  - name: "NetEase"
+    headquarters:
+      country: "cn"
+      city: "Hangzhou"
+      use: "Alerting and monitoring tool for Apache Spark"
+      evidence:
+        url: "https://github.com/NetEase/spark-alarm"
+        type: open-source
+        date: "2022-05"
+      status: active
+    offices:
+      - country: "ca"
+      - country: "jp"
+      - country: "kr"
+      - country: "us"
+  - name: "Netflix"
+    headquarters:
+      country: "us"
+      city: "Los Gatos, CA"
+      use: "Atlas, its time series database for telemetry"
+      evidence:
+        url: "https://github.com/Netflix/atlas"
+        type: open-source
+        date: "2026-12"
+      status: active
+    offices:
+      - country: "ar"
+      - country: "au"
+      - country: "br"
+      - country: "ca"
+      - country: "co"
+      - country: "de"
+      - country: "es"
+      - country: "fi"
+      - country: "fr"
+      - country: "gb"
+      - country: "id"
+      - country: "in"
+      - country: "it"
+      - country: "jp"
+      - country: "kr"
+      - country: "mx"
+      - country: "nl"
+      - country: "ph"
+      - country: "pl"
+      - country: "se"
+      - country: "sg"
+      - country: "th"
+      - country: "tr"
+      - country: "tw"
+  - name: "Nextbeat"
+    headquarters:
+      country: "jp"
+      city: "Tokyo"
+      use: "Scala is a main development language, next to SvelteKit and NestJS"
+      evidence:
+        url: "https://medium.com/nextbeat-engineering/%E3%81%93%E3%81%93%E3%81%8C%E5%A5%BD%E3%81%8D%E3%81%A0%E3%82%88-%E3%83%8D%E3%82%AF%E3%82%B9%E3%83%88%E3%83%93%E3%83%BC%E3%83%88%E9%96%8B%E7%99%BA%E7%B5%84%E7%B9%94-79ce8275bdc6"
+        type: engineering-blog
+        date: "2024-04"
+      status: active
+    offices:
+      - country: "sg"
+      - country: "tw"
+  - name: "Nezasa"
+    headquarters:
+      country: "ch"
+      city: "Zurich"
+      use: "Travel planning platform services with Akka gRPC"
+      evidence:
+        url: "https://github.com/nezasa"
+        type: open-source
+        date: "2022-11"
+      status: active
+    offices:
+      - country: "pt"
+  - name: "Nike"
+    headquarters:
+      country: "us"
+      city: "Beaverton, OR"
+      use: "Data processing for workout recommendations"
+      evidence:
+        url: "https://medium.com/nikeengineering/serving-athletes-with-personalized-workout-recommendations-285491eabc3d"
+        type: engineering-blog
+        date: "2018-05"
+      status: old-evidence
+    offices:
+      - country: "ar"
+      - country: "br"
+      - country: "ca"
+      - country: "cl"
+      - country: "cn"
+      - country: "ec"
+      - country: "nl"
+  - name: "Nubank"
+    headquarters:
+      country: "br"
+      city: "São Paulo"
+      use: "Data processing on Apache Spark"
+      evidence:
+        url: "https://building.nu.com/a-day-in-the-life-of-an-analytics-engineer-at-nubank/"
+        type: engineering-blog
+        date: "2026-05"
+      status: active
+    offices:
+      - country: "ar"
+      - country: "co"
+      - country: "de"
+      - country: "mx"
+      - country: "us"
+      - country: "uy"
+  - name: "Nulab"
+    headquarters:
+      country: "jp"
+      city: "Fukuoka"
+      use: "Typetalk, its chat service on Play Framework"
+      evidence:
+        url: "https://nulab.com/ja/blog/nulab/jissenscala/"
+        type: engineering-blog
+        date: "2015-02"
+      status: old-evidence
+    offices:
+      - country: "nl"
+      - country: "us"
+  - name: "openForce Information Technology"
+    headquarters:
+      country: "at"
+      city: "Vienna"
+      use: "Twitter sentiment analysis with Scala, Spark MLlib, Akka and Play"
+      evidence:
+        url: "https://github.com/openforce/spark-mllib-scala-play"
+        type: open-source
+        date: "2016-03"
+      status: old-evidence
+  - name: "Opt"
+    headquarters:
+      country: "jp"
+      city: "Tokyo"
+      use: "Open-source test tools for Redshift and BigQuery"
+      evidence:
+        url: "https://github.com/opt-tech/redshift-fake-driver"
+        type: open-source
+        date: "2023-03"
+      status: active
+  - name: "Optum"
+    headquarters:
+      country: "us"
+      city: "Eden Prairie"
+      use: "ETL pipelines and big data infrastructure with Spark on Azure"
+      evidence:
+        url: "https://careers.unitedhealthgroup.com/job/fort-washington/senior-software-engineer/34088/100409173968"
+        type: job-ad
+        date: "2026-12"
+      status: active
+    offices:
+      - country: "br"
+      - country: "gb"
+      - country: "ie"
+      - country: "in"
+      - country: "ph"
+  - name: "Outbrain"
+    headquarters:
+      country: "us"
+      city: "New York"
+    offices:
+      - country: "ae"
+      - country: "au"
+      - country: "be"
+      - country: "br"
+      - country: "cn"
+      - country: "de"
+      - country: "es"
+      - country: "fr"
+      - country: "gb"
+      - country: "hk"
+      - country: "id"
+      - country: "il"
+        city: "Netanya"
+        use: "Backend services, for example an API rate limiter"
+        evidence:
+          url: "https://medium.com/outbrain-engineering/overcoming-large-scale-rest-api-challenges-outbrains-practical-solutions-78395085ab0f"
+          type: engineering-blog
+          date: "2024-12"
+        status: active
+      - country: "in"
+      - country: "it"
+      - country: "jp"
+      - country: "lu"
+      - country: "nl"
+      - country: "ro"
+      - country: "sa"
+      - country: "sg"
+      - country: "si"
+      - country: "za"
+  - name: "OVO Energy"
+    headquarters:
+      country: "gb"
+      city: "Bristol"
+      use: "Energy retail platform services with Cats"
+      evidence:
+        url: "https://github.com/typelevel/cats/blob/main/ADOPTERS.md"
+        type: adopter-list
+        date: "2026-12"
+      status: active
+  - name: "Packlink"
+    headquarters:
+      country: "es"
+      city: "Madrid"
+      use: "Shipping platform services with Cats"
+      evidence:
+        url: "https://github.com/typelevel/cats/blob/main/ADOPTERS.md"
+        type: adopter-list
+        date: "2026-12"
+      status: active
+  - name: "Permutive"
+    headquarters:
+      country: "gb"
+      city: "London"
+      use: "Real-time audience data platform with Cats Effect and FS2"
+      evidence:
+        url: "https://github.com/permutive-engineering/fs2-pubsub"
+        type: open-source
+        date: "2026-12"
+      status: active
+    offices:
+      - country: "us"
+  - name: "PingCAP"
+    headquarters:
+      country: "us"
+      city: "Sunnyvale"
+    offices:
+      - country: "cn"
+        city: "Beijing"
+        use: "TiSpark, an Apache Spark layer for TiDB"
+        evidence:
+          url: "https://github.com/pingcap/tispark"
+          type: open-source
+          date: "2026-10"
+        status: active
+      - country: "jp"
+      - country: "my"
+      - country: "sg"
+  - name: "Qiniu"
+    headquarters:
+      country: "cn"
+      city: "Shanghai"
+      use: "QStreaming, an ETL framework on Apache Spark"
+      evidence:
+        url: "https://github.com/qiniu/QStreaming"
+        type: open-source
+        date: "2021-10"
+      status: old-evidence
+  - name: "Quantexa"
+    headquarters:
+      country: "gb"
+      city: "London"
+      use: "Decision intelligence platform on Scala and Apache Spark"
+      evidence:
+        url: "https://foojay.io/today/getting-started-with-scala/"
+        type: engineering-blog
+        date: "2025-07"
+      status: active
+    offices:
+      - country: "ae"
+      - country: "au"
+      - country: "be"
+      - country: "ca"
+      - country: "es"
+      - country: "fr"
+      - country: "ie"
+      - country: "jp"
+      - country: "lu"
+      - country: "my"
+      - country: "qa"
+      - country: "sg"
+      - country: "us"
+  - name: "Radicalbit"
+    headquarters:
+      country: "it"
+      city: "Milan"
+      use: "NSDb, a time series database on Akka"
+      evidence:
+        url: "https://github.com/radicalbit/NSDb"
+        type: open-source
+        date: "2021-12"
+      status: old-evidence
+  - name: "Rakuten"
+    headquarters:
+      country: "jp"
+      city: "Tokyo"
+      use: "Apache Spark library that encodes text categories"
+      evidence:
+        url: "https://github.com/rakutentech/spark-dirty-cat"
+        type: open-source
+        date: "2019-01"
+      status: old-evidence
+    offices:
+      - country: "ca"
+      - country: "cn"
+      - country: "es"
+      - country: "fr"
+      - country: "gb"
+      - country: "in"
+      - country: "lu"
+      - country: "sg"
+      - country: "tw"
+      - country: "us"
+  - name: "Randstad Groep Nederland"
+    headquarters:
+      country: "nl"
+      city: "Diemen"
+      use: "Staffing platform services with ZIO"
+      evidence:
+        url: "https://zio.dev/adopters"
+        type: adopter-list
+        date: "2026-12"
+      status: active
+  - name: "Reality Games"
+    headquarters:
+      country: "gb"
+      city: "London"
+    offices:
+      - country: "pl"
+        city: "Kraków"
+        use: "Mobile game data services with Cats"
+        evidence:
+          url: "https://github.com/typelevel/cats/blob/main/ADOPTERS.md"
+          type: adopter-list
+          date: "2026-12"
+        status: active
+  - name: "Redbubble"
+    headquarters:
+      country: "au"
+      city: "Melbourne"
+      use: "GraphQL services with Finch and Sangria"
+      evidence:
+        url: "https://github.com/redbubble/finch-sangria"
+        type: open-source
+        date: "2018-01"
+      status: old-evidence
+    offices:
+      - country: "de"
+      - country: "us"
+  - name: "Revonte"
+    headquarters:
+      country: "fi"
+      city: "Tampere"
+      use: "Services for its e-bike drive system, with Cats"
+      evidence:
+        url: "https://github.com/typelevel/cats/blob/main/ADOPTERS.md"
+        type: adopter-list
+        date: "2026-12"
+      status: active
+  - name: "Risk Ident"
+    headquarters:
+      country: "de"
+      city: "Hamburg"
+      use: "Fraud prevention services with ZIO"
+      evidence:
+        url: "https://zio.dev/adopters"
+        type: adopter-list
+        date: "2026-12"
+      status: active
+  - name: "Riskified"
+    headquarters:
+      country: "il"
+      city: "Tel Aviv"
+      use: "Swan, its live fraud analysis system"
+      evidence:
+        url: "https://medium.com/riskified-technology/testing-production-ml-configurations-safely-how-we-replay-millions-of-decisions-b965c5aa178b"
+        type: engineering-blog
+        date: "2026-06"
+      status: active
+    offices:
+      - country: "au"
+      - country: "br"
+      - country: "cn"
+      - country: "gb"
+      - country: "jp"
+      - country: "pt"
+      - country: "sg"
+      - country: "us"
+  - name: "Scalac"
+    headquarters:
+      country: "us"
+      city: "San Francisco"
+    offices:
+      - country: "pl"
+        city: "Gdańsk"
+        use: "Scala and ZIO consultancy"
+        evidence:
+          url: "https://zio.dev/adopters"
+          type: adopter-list
+          date: "2026-12"
+        status: active
+  - name: "SEEK"
+    headquarters:
+      country: "au"
+      city: "Melbourne"
+      use: "AWS Lambda functions, with other open-source Scala tools"
+      evidence:
+        url: "https://github.com/seek-oss/aws-lambda-scala"
+        type: open-source
+        date: "2023-04"
+      status: active
+    offices:
+      - country: "my"
+      - country: "nz"
+  - name: "Signicat"
+    headquarters:
+      country: "no"
+      city: "Trondheim"
+      use: "Digital identity services with ZIO"
+      evidence:
+        url: "https://zio.dev/adopters"
+        type: adopter-list
+        date: "2026-12"
+      status: active
+    offices:
+      - country: "de"
+      - country: "dk"
+      - country: "es"
+      - country: "fi"
+      - country: "gb"
+      - country: "is"
+      - country: "lt"
+      - country: "nl"
+      - country: "pt"
+      - country: "ro"
+      - country: "se"
+  - name: "SmartNews"
+    headquarters:
+      country: "jp"
+      city: "Tokyo"
+      use: "Ad delivery system on Finagle"
+      evidence:
+        url: "https://nulab.com/ja/blog/nulab/jissenscala/"
+        type: talk
+        date: "2015-02"
+      status: old-evidence
+    offices:
+      - country: "sg"
+      - country: "us"
+  - name: "Snowplow"
+    headquarters:
+      country: "gb"
+      city: "London"
+      use: "Behavioural data pipeline: collectors, enrichment and loaders"
+      evidence:
+        url: "https://github.com/snowplow/snowplow"
+        type: open-source
+        date: "2026-12"
+      status: active
+    offices:
+      - country: "us"
+  - name: "SoftwareMill"
+    headquarters:
+      country: "pl"
+      city: "Warsaw"
+      use: "Scala consultancy, with open-source libraries"
+      evidence:
+        url: "https://github.com/softwaremill/scala-common"
+        type: open-source
+        date: "2025-06"
+      status: active
+  - name: "SoundCloud"
+    headquarters:
+      country: "de"
+      city: "Berlin"
+      use: "Backend microservices on Finagle"
+      evidence:
+        url: "https://developers.soundcloud.com/blog/learning-scala-at-soundcloud"
+        type: engineering-blog
+        date: "2022-04"
+      status: active
+    offices:
+      - country: "gb"
+      - country: "us"
+  - name: "Spotahome"
+    headquarters:
+      country: "es"
+      city: "Madrid"
+      use: "Rental marketplace backend with Cats"
+      evidence:
+        url: "https://github.com/typelevel/cats/blob/main/ADOPTERS.md"
+        type: adopter-list
+        date: "2026-12"
+      status: active
+    offices:
+      - country: "it"
+      - country: "pt"
+  - name: "Spotify"
+    headquarters:
+      country: "se"
+      city: "Stockholm"
+      use: "Data pipelines with Scio, its Scala API for Apache Beam"
+      evidence:
+        url: "https://github.com/spotify/scio"
+        type: open-source
+        date: "2026-12"
+      status: active
+    offices:
+      - country: "ae"
+      - country: "ar"
+      - country: "au"
+      - country: "be"
+      - country: "br"
+      - country: "ca"
+      - country: "de"
+      - country: "dk"
+      - country: "es"
+      - country: "fr"
+      - country: "gb"
+      - country: "id"
+      - country: "ie"
+      - country: "in"
+      - country: "it"
+      - country: "jp"
+      - country: "kr"
+      - country: "lu"
+      - country: "mx"
+      - country: "nl"
+      - country: "sg"
+      - country: "tw"
+      - country: "us"
+      - country: "za"
+  - name: "Springer Nature"
+    headquarters:
+      country: "de"
+      city: "Berlin"
+      use: "Academic publishing platform services"
+      evidence:
+        url: "https://scaladays.org/sessions/hard-to-hire-hard-to-learn-hard-to-break-a-ctos-scala-case"
+        type: talk
+        date: "2026-10"
+      status: active
+    offices:
+      - country: "au"
+      - country: "br"
+      - country: "cn"
+      - country: "es"
+      - country: "fr"
+      - country: "gb"
+      - country: "hk"
+      - country: "in"
+      - country: "jp"
+      - country: "kr"
+      - country: "mx"
+      - country: "us"
+  - name: "SRF"
+    headquarters:
+      country: "ch"
+      city: "Zurich"
+      use: "Media services of the public broadcaster, with Cats"
+      evidence:
+        url: "https://github.com/typelevel/cats/blob/main/ADOPTERS.md"
+        type: adopter-list
+        date: "2026-12"
+      status: active
+  - name: "Standard Chartered"
+    headquarters:
+      country: "gb"
+      city: "London"
+      use: "Banking systems with Cats"
+      evidence:
+        url: "https://github.com/typelevel/cats/blob/main/ADOPTERS.md"
+        type: adopter-list
+        date: "2026-12"
+      status: active
+    offices:
+      - country: "ae"
+      - country: "ar"
+      - country: "au"
+      - country: "bd"
+      - country: "be"
+      - country: "bh"
+      - country: "bn"
+      - country: "br"
+      - country: "bw"
+      - country: "ch"
+      - country: "cn"
+      - country: "co"
+      - country: "de"
+      - country: "eg"
+      - country: "fr"
+      - country: "hk"
+      - country: "id"
+      - country: "in"
+      - country: "iq"
+      - country: "je"
+      - country: "jp"
+      - country: "ke"
+      - country: "kh"
+      - country: "kr"
+      - country: "la"
+      - country: "lk"
+      - country: "lu"
+      - country: "ma"
+      - country: "mm"
+      - country: "mo"
+      - country: "my"
+      - country: "ng"
+      - country: "np"
+      - country: "om"
+      - country: "ph"
+      - country: "pk"
+      - country: "pl"
+      - country: "qa"
+      - country: "sa"
+      - country: "se"
+      - country: "sg"
+      - country: "th"
+      - country: "tw"
+      - country: "tz"
+      - country: "ug"
+      - country: "us"
+      - country: "vn"
+      - country: "zm"
+  - name: "Stripe"
+    headquarters:
+      country: "us"
+      city: "South San Francisco, CA"
+      use: "Backend work in Java, Ruby, Scala and Go"
+      evidence:
+        url: "https://stripe.com/careers/listing/software-engineer-new-grad/8128744"
+        type: job-ad
+        date: "2026-08"
+      status: active
+    offices:
+      - country: "ae"
+      - country: "au"
+      - country: "br"
+      - country: "ca"
+      - country: "de"
+      - country: "es"
+      - country: "fr"
+      - country: "gb"
+      - country: "ie"
+      - country: "in"
+      - country: "jp"
+      - country: "mx"
+      - country: "nl"
+      - country: "pl"
+      - country: "se"
+      - country: "sg"
+  - name: "Stuart"
+    headquarters:
+      country: "fr"
+      city: "Paris"
+      use: "Delivery platform services, and zcaffeine, a cache library for ZIO"
+      evidence:
+        url: "https://github.com/StuartApp/zcaffeine"
+        type: open-source
+        date: "2024-08"
+      status: active
+    offices:
+      - country: "gb"
+      - country: "pl"
+  - name: "Swiggy"
+    headquarters:
+      country: "in"
+      city: "Bengaluru"
+      use: "Primary language of its machine learning platform on Akka"
+      evidence:
+        url: "https://akka.io/blog/2x-latency-improvement-in-swiggy-ml-and-ai-platform"
+        type: case-study
+        date: "2024-02"
+      status: active
+  - name: "SwissBorg"
+    headquarters:
+      country: "ch"
+      city: "Lausanne"
+      use: "Backend of its crypto wealth app: more than 30 services on Akka"
+      evidence:
+        url: "https://medium.com/swissborg-engineering/why-we-bet-on-scala-at-swissborg-6364b6419d95"
+        type: engineering-blog
+        date: "2024-03"
+      status: active
+    offices:
+      - country: "ee"
+  - name: "Takealot"
+    headquarters:
+      country: "za"
+      city: "Cape Town"
+      use: "Fulfilment microservices with Play Framework"
+      evidence:
+        url: "https://job-boards.greenhouse.io/takealotcom/jobs/5853982"
+        type: job-ad
+        date: "2026-03"
+      status: active
+  - name: "Teads"
+    headquarters:
+      country: "us"
+      city: "New York"
+    offices:
+      - country: "ae"
+      - country: "au"
+      - country: "be"
+      - country: "br"
+      - country: "ca"
+      - country: "ch"
+      - country: "cn"
+      - country: "de"
+      - country: "es"
+      - country: "fr"
+        city: "Montpellier / Paris"
+        use: "Advertising platform services, with open-source Scala tools"
+        evidence:
+          url: "https://github.com/teads"
+          type: open-source
+          date: "2022-08"
+        status: active
+      - country: "gb"
+      - country: "hk"
+      - country: "id"
+      - country: "il"
+      - country: "in"
+      - country: "it"
+      - country: "jp"
+      - country: "lu"
+        city: "Luxembourg"
+        use: "Advertising platform services with ZIO"
+        evidence:
+          url: "https://zio.dev/adopters"
+          type: adopter-list
+          date: "2026-12"
+        status: active
+      - country: "ma"
+      - country: "mx"
+      - country: "nl"
+      - country: "pl"
+      - country: "ro"
+      - country: "sa"
+      - country: "sg"
+      - country: "si"
+      - country: "tw"
+      - country: "za"
+  - name: "Tecsisa"
+    headquarters:
+      country: "es"
+      city: "Madrid"
+      use: "Software consultancy that uses Cats"
+      evidence:
+        url: "https://github.com/typelevel/cats/blob/main/ADOPTERS.md"
+        type: adopter-list
+        date: "2026-12"
+      status: active
+  - name: "The Guardian"
+    headquarters:
+      country: "gb"
+      city: "London"
+      use: "The website frontend, the Content API and publishing tools"
+      evidence:
+        url: "https://github.com/guardian/frontend"
+        type: open-source
+        date: "2026-12"
+      status: active
+    offices:
+      - country: "au"
+      - country: "us"
+  - name: "TomTom"
+    headquarters:
+      country: "nl"
+      city: "Amsterdam"
+      use: "Location services with ZIO"
+      evidence:
+        url: "https://zio.dev/adopters"
+        type: adopter-list
+        date: "2026-12"
+      status: active
+    offices:
+      - country: "at"
+      - country: "au"
+      - country: "be"
+      - country: "br"
+      - country: "ca"
+      - country: "cl"
+      - country: "us"
+  - name: "TouK"
+    headquarters:
+      country: "pl"
+      city: "Warsaw"
+      use: "Nussknacker, a real-time decision engine"
+      evidence:
+        url: "https://github.com/TouK/nussknacker"
+        type: open-source
+        date: "2026-09"
+      status: active
+  - name: "Tranzzo"
+    headquarters:
+      country: "ua"
+      city: "Kyiv"
+      use: "Payment processing platform with ZIO"
+      evidence:
+        url: "https://zio.dev/adopters"
+        type: adopter-list
+        date: "2026-12"
+      status: active
+    offices:
+      - country: "gb"
+  - name: "Tubi"
+    headquarters:
+      country: "us"
+      city: "San Francisco, CA"
+      use: "Experiment engine on Akka"
+      evidence:
+        url: "https://code.tubitv.com/experimentation-at-tubi-82f35afe2732"
+        type: engineering-blog
+        date: "2021-03"
+      status: old-evidence
+    offices:
+      - country: "ca"
+      - country: "cn"
+      - country: "gb"
+  - name: "Tumblr"
+    headquarters:
+      country: "us"
+      city: "New York, NY"
+      use: "Colossus, an I/O and microservice library"
+      evidence:
+        url: "https://github.com/tumblr/colossus"
+        type: open-source
+        date: "2021-08"
+      status: old-evidence
+  - name: "Underscore"
+    headquarters:
+      country: "gb"
+      city: "Brighton"
+      use: "Scala consultancy and training, with open books such as Essential Scala"
+      evidence:
+        url: "https://github.com/underscoreio"
+        type: open-source
+        date: "2024-10"
+      status: active
+  - name: "Univalence"
+    headquarters:
+      country: "fr"
+      city: "Paris"
+      use: "Data consultancy that maintains zio-spark"
+      evidence:
+        url: "https://github.com/univalence/zio-spark"
+        type: open-source
+        date: "2026-12"
+      status: active
+  - name: "Valamis"
+    headquarters:
+      country: "fi"
+      city: "Joensuu"
+      use: "Backend of its learning platform, with ZIO"
+      evidence:
+        url: "https://zio.dev/adopters"
+        type: adopter-list
+        date: "2026-12"
+      status: active
+    offices:
+      - country: "de"
+      - country: "gb"
+      - country: "in"
+      - country: "nl"
+      - country: "us"
+  - name: "Verbund"
+    headquarters:
+      country: "at"
+      city: "Vienna"
+      use: "Energy utility systems with ZIO"
+      evidence:
+        url: "https://zio.dev/adopters"
+        type: adopter-list
+        date: "2026-12"
+      status: active
+    offices:
+      - country: "al"
+      - country: "de"
+      - country: "es"
+      - country: "it"
+      - country: "ro"
+  - name: "VirtusLab"
+    headquarters:
+      country: "pl"
+      city: "Kraków"
+      use: "Scala tooling, including Scala CLI"
+      evidence:
+        url: "https://github.com/VirtusLab/scala-cli"
+        type: open-source
+        date: "2026-12"
+      status: active
+    offices:
+      - country: "de"
+      - country: "gb"
+  - name: "Visional (BizReach)"
+    headquarters:
+      country: "jp"
+      city: "Tokyo"
+      use: "Backend of its HR products, with refined types"
+      evidence:
+        url: "https://engineering.visional.inc/blog/168/scala-refined-newtype/"
+        type: engineering-blog
+        date: "2020-10"
+      status: old-evidence
+  - name: "Walmart"
+    headquarters:
+      country: "us"
+      city: "Bentonville, AR"
+      use: "Spark Structured Streaming jobs for monitoring and reports"
+      evidence:
+        url: "https://medium.com/walmartglobaltech/real-time-data-processing-for-monitoring-and-reporting-a-practical-use-case-of-spark-structured-8e4f91f6f3a7"
+        type: engineering-blog
+        date: "2019-05"
+      status: old-evidence
+    offices:
+      - country: "ca"
+      - country: "cn"
+      - country: "cr"
+      - country: "in"
+      - country: "mx"
+      - country: "sv"
+  - name: "Wehkamp"
+    headquarters:
+      country: "nl"
+      city: "Zwolle"
+      use: "E-commerce services with ZIO"
+      evidence:
+        url: "https://zio.dev/adopters"
+        type: adopter-list
+        date: "2026-12"
+      status: active
+  - name: "Wix"
+    headquarters:
+      country: "il"
+      city: "Tel Aviv"
+      use: "Backend microservices, with a type-safe data serving layer"
+      evidence:
+        url: "https://www.wix.engineering/posts/data-to-production-bridging-the-gap-between-iceberg-and-live-microservices"
+        type: engineering-blog
+        date: "2026-02"
+      status: active
+    offices:
+      - country: "br"
+      - country: "de"
+      - country: "ie"
+      - country: "jp"
+      - country: "lt"
+      - country: "pl"
+      - country: "ua"
+      - country: "us"
+  - name: "Wolt"
+    headquarters:
+      country: "fi"
+      city: "Helsinki"
+      use: "Delivery platform services with ZIO"
+      evidence:
+        url: "https://zio.dev/adopters"
+        type: adopter-list
+        date: "2026-12"
+      status: active
+    offices:
+      - country: "al"
+      - country: "at"
+      - country: "az"
+      - country: "bg"
+      - country: "cy"
+      - country: "cz"
+      - country: "de"
+      - country: "dk"
+      - country: "ee"
+      - country: "ge"
+      - country: "gr"
+      - country: "hr"
+      - country: "hu"
+      - country: "il"
+      - country: "is"
+      - country: "kz"
+      - country: "lt"
+      - country: "lu"
+      - country: "lv"
+      - country: "mk"
+      - country: "mt"
+      - country: "no"
+      - country: "pl"
+      - country: "ro"
+      - country: "rs"
+      - country: "se"
+      - country: "si"
+      - country: "sk"
+  - name: "Workday"
+    headquarters:
+      country: "us"
+      city: "Pleasanton"
+    offices:
+      - country: "ae"
+      - country: "au"
+      - country: "be"
+      - country: "ca"
+      - country: "ch"
+      - country: "cr"
+      - country: "cz"
+      - country: "de"
+      - country: "dk"
+      - country: "fi"
+      - country: "fr"
+      - country: "gb"
+      - country: "hk"
+      - country: "ie"
+        city: "Dublin"
+        use: "Scala engineering in Dublin, with talks at the Dublin Scala Meetup"
+        evidence:
+          url: "https://workday.github.io/scala/2015/10/28/julien-sirocchis-talk-at-workday-dublin"
+          type: engineering-blog
+          date: "2015-10"
+        status: old-evidence
+      - country: "il"
+      - country: "in"
+      - country: "it"
+      - country: "jp"
+      - country: "kr"
+      - country: "lv"
+      - country: "mx"
+      - country: "my"
+      - country: "nl"
+      - country: "no"
+      - country: "nz"
+      - country: "pl"
+      - country: "sa"
+      - country: "se"
+      - country: "sg"
+      - country: "th"
+      - country: "tw"
+      - country: "vn"
+      - country: "za"
+  - name: "X (Twitter)"
+    headquarters:
+      country: "us"
+      city: "Bastrop"
+      use: "Finagle, its RPC system for backend services"
+      evidence:
+        url: "https://github.com/twitter/finagle"
+        type: open-source
+        date: "2026-08"
+      status: active
+  - name: "Xebia Functional (47 Degrees)"
+    headquarters:
+      country: "us"
+      city: "Seattle"
+    offices:
+      - country: "co"
+      - country: "es"
+        city: "Cádiz"
+        use: "Functional programming consultancy, with libraries such as github4s"
+        evidence:
+          url: "https://github.com/47degrees"
+          type: open-source
+          date: "2025-09"
+        status: active
+      - country: "gb"
+  - name: "Xiaomi"
+    headquarters:
+      country: "cn"
+      city: "Beijing"
+      use: "MiNLP, a natural language toolkit"
+      evidence:
+        url: "https://github.com/XiaoMi/MiNLP"
+        type: open-source
+        date: "2025-11"
+      status: active
+    offices:
+      - country: "in"
+      - country: "nl"
+      - country: "sg"
+  - name: "XITE"
+    headquarters:
+      country: "nl"
+      city: "Amsterdam"
+      use: "Uses the Typelevel Cats library in its Scala backend services"
+      evidence:
+        url: "https://github.com/typelevel/cats/blob/main/ADOPTERS.md"
+        type: adopter-list
+        date: "2026-12"
+      status: active
+    offices:
+      - country: "us"
+  - name: "Zalando"
+    headquarters:
+      country: "de"
+      city: "Berlin"
+      use: "E-commerce platform services with ZIO"
+      evidence:
+        url: "https://zio.dev/adopters"
+        type: adopter-list
+        date: "2026-12"
+      status: active
+    offices:
+      - country: "ch"
+      - country: "fi"
+      - country: "ie"
+        city: "Dublin"
+        use: "Services of its Fashion Insights Centre"
+        evidence:
+          url: "https://engineering.zalando.com/posts/2018/01/why-we-do-scala.html"
+          type: engineering-blog
+          date: "2018-01"
+        status: old-evidence
+      - country: "se"
+  - name: "Zendesk"
+    headquarters:
+      country: "us"
+      city: "San Francisco"
+    offices:
+      - country: "au"
+      - country: "br"
+      - country: "ca"
+      - country: "de"
+      - country: "dk"
+        city: "Copenhagen"
+        use: "Customer service platform services with Cats"
+        evidence:
+          url: "https://github.com/typelevel/cats/blob/main/ADOPTERS.md"
+          type: adopter-list
+          date: "2026-12"
+        status: active
+      - country: "ee"
+      - country: "fr"
+      - country: "gb"
+      - country: "ie"
+      - country: "in"
+      - country: "it"
+      - country: "jp"
+      - country: "kr"
+      - country: "mx"
+      - country: "nl"
+      - country: "ph"
+      - country: "pl"
+      - country: "pt"
+      - country: "rs"
+      - country: "sg"
+  - name: "Ziverge"
+    headquarters:
+      country: "us"
+      city: "New York, NY"
+      use: "ZIO development, consulting and training"
+      evidence:
+        url: "https://www.ziverge.com/blog/scala-resurrection"
+        type: engineering-blog
+        date: "2024-02"
+      status: active
+  - name: "Zivver"
+    headquarters:
+      country: "nl"
+      city: "Amsterdam"
+      use: "Hires Scala software engineers for its secure communications platform"
+      evidence:
+        url: "https://medium.com/@zivver/from-interns-to-full-time-how-2-engineers-launched-their-careers-at-zivver-f64f8b35d404"
+        type: engineering-blog
+        date: "2024-11"
+      status: active
+    offices:
+      - country: "gb"
+      - country: "us"

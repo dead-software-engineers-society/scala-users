@@ -18,13 +18,15 @@ object CompaniesDataSpec extends Properties {
     example("the ISO 3166-1 alpha-2 codes of the model are the codes of the JDK", isoCountryCodes),
     example("each evidence URL uses https", httpsUrls),
     example("each status is an allowed value and agrees with the evidence date", statuses),
-    example("no company is in one country two times", noDuplicates),
-    example("each company has a country of the list, and each country has a company", countries),
+    example("no company is in the data two times, and no company has 2 locations in one country", noDuplicates),
+    example("each location has a country of the list, and each country has a location", countries),
+    example("each company has Scala work in at least one location", scalaWork),
     example("each evidence type is an accepted kind of evidence", evidenceTypes),
     example("no evidence date is in the future", dates),
     example("each text is short, and has no code marks and no full stop at the end", texts),
     example("the point of each country is on land or near it", positions),
     example("the countries and the companies are in the order of the file rules", order),
+    example("the offices of each company are in the order of their country codes", officeOrder),
   )
 
   private lazy val loaded: Either[GenError, Catalog] = CatalogYaml.fromResource
@@ -32,7 +34,14 @@ object CompaniesDataSpec extends Properties {
   private def withCatalog(check: Catalog => Result): Result =
     loaded.fold(error => Result.failure.log(GenError.message(error)), check)
 
-  private def named(company: Company): String = s"${company.name.value.value} (${company.country.value})"
+  private def named(company: Company, location: Location): String =
+    s"${company.name.value.value} (${location.country.value})"
+
+  /** Each Scala work of the data, with the name of its company and its country. */
+  private def works(catalog: Catalog): List[(String, ScalaWork)] =
+    catalog
+      .companies
+      .flatMap(company => company.locations.flatMap(location => location.work.map(named(company, location) -> _)))
 
   def decodes: Result =
     withCatalog { catalog =>
@@ -64,11 +73,12 @@ object CompaniesDataSpec extends Properties {
   def httpsUrls: Result =
     withCatalog { catalog =>
       Result.all(
-        catalog.companies.map { company =>
-          val url = company.evidence.url.value.value
-          Result
-            .assert(url.startsWith("https://") && java.net.URI.create(url).getHost.nonEmpty)
-            .log(s"${named(company)}: $url")
+        works(catalog).map {
+          case (name, work) =>
+            val url = work.evidence.url.value.value
+            Result
+              .assert(url.startsWith("https://") && java.net.URI.create(url).getHost.nonEmpty)
+              .log(s"$name: $url")
         }
       )
     }
@@ -76,41 +86,50 @@ object CompaniesDataSpec extends Properties {
   def statuses: Result =
     withCatalog { catalog =>
       Result.all(
-        catalog.companies.map { company =>
-          Result
-            .assert(Status.all.contains(company.status) && company.status === Status.ofDate(company.evidence.date))
-            .log(
-              s"${named(company)}: ${Status.slug(company.status)} with ${company.evidence.date.render}"
-            )
+        works(catalog).map {
+          case (name, work) =>
+            Result
+              .assert(Status.all.contains(work.status) && work.status === Status.ofDate(work.evidence.date))
+              .log(s"$name: ${Status.slug(work.status)} with ${work.evidence.date.render}")
         }
       )
     }
 
   def noDuplicates: Result =
     withCatalog { catalog =>
-      val repeated = catalog
+      val repeated  = catalog
         .companies
-        .groupBy(company => (Search.fold(company.name.value.value), company.country.value))
+        .groupBy(company => Search.fold(company.name.value.value))
         .collect { case (key, companies) if companies.length > 1 => key }
         .toList
-      repeated ==== Nil
+      val locations = catalog.companies.flatMap { company =>
+        val codes = company.locations.map(_.country.value)
+        codes.diff(codes.distinct).map(code => s"${company.name.value.value} ($code)")
+      }
+      Result.all(List(repeated ==== Nil, locations ==== Nil))
     }
 
   def countries: Result =
     withCatalog { catalog =>
       val codes = catalog.countries.map(_.code.value)
+      val used  = catalog.companies.flatMap(_.locations.map(_.country.value))
       Result.all(
         List(
           codes.distinct.length ==== codes.length,
-          catalog.companies.map(_.country.value).filterNot(codes.contains).distinct ==== Nil,
-          codes.filterNot(catalog.companies.map(_.country.value).contains) ==== Nil,
+          used.filterNot(codes.contains).distinct ==== Nil,
+          codes.filterNot(used.contains) ==== Nil,
         )
       )
     }
 
+  def scalaWork: Result =
+    withCatalog { catalog =>
+      catalog.companies.filter(_.work.isEmpty).map(_.name.value.value) ==== Nil
+    }
+
   def evidenceTypes: Result =
     withCatalog { catalog =>
-      Result.assert(catalog.companies.forall(company => EvidenceType.all.contains(company.evidence.kind)))
+      Result.assert(works(catalog).forall { case (_, work) => EvidenceType.all.contains(work.evidence.kind) })
     }
 
   def dates: Result =
@@ -120,10 +139,11 @@ object CompaniesDataSpec extends Properties {
         .mapN(EvidenceDate.OfYearMonth.apply) match {
         case Right(today) =>
           Result.all(
-            catalog.companies.map { company =>
-              Result
-                .assert(EvidenceDate.ordering.lteq(company.evidence.date, today))
-                .log(s"${named(company)}: ${company.evidence.date.render} is in the future")
+            works(catalog).map {
+              case (name, work) =>
+                Result
+                  .assert(EvidenceDate.ordering.lteq(work.evidence.date, today))
+                  .log(s"$name: ${work.evidence.date.render} is in the future")
             }
           )
         case Left(error) =>
@@ -133,25 +153,39 @@ object CompaniesDataSpec extends Properties {
 
   def texts: Result =
     withCatalog { catalog =>
-      Result.all(
-        catalog.companies.flatMap { company =>
-          val use = company.use.value.value
+      val uses   = works(catalog).flatMap {
+        case (name, work) =>
+          val use = work.use.value.value
           List(
-            Result
-              .assert(use.length <= 100)
-              .log(s"${named(company)}: the use text has ${use.length.toString} characters"),
-            Result.assert(!use.endsWith(".")).log(s"${named(company)}: the use text ends with a full stop"),
-            Result
-              .assert(!use.contains("`") && !company.name.value.value.contains("`"))
-              .log(s"${named(company)}: code marks"),
+            Result.assert(use.length <= 100).log(s"$name: the use text has ${use.length.toString} characters"),
+            Result.assert(!use.endsWith(".")).log(s"$name: the use text ends with a full stop"),
+            Result.assert(!use.contains("`")).log(s"$name: code marks in the use text"),
             Result
               .assert(use.headOption.exists(c => c.isUpper || c.isDigit))
-              .log(s"${named(company)}: the use text must start with a capital letter"),
-            Result.assert(company.name.value.value.length <= 40).log(s"${named(company)}: the name is long"),
-            Result.assert(company.city.value.value.length <= 40).log(s"${named(company)}: the city is long"),
+              .log(s"$name: the use text must start with a capital letter"),
           )
-        }
-      )
+      }
+      val names  = catalog.companies.flatMap { company =>
+        val name = company.name.value.value
+        List(
+          Result.assert(!name.contains("`")).log(s"$name: code marks in the name"),
+          Result.assert(name.length <= 40).log(s"$name: the name is long"),
+        )
+      }
+      val cities = catalog
+        .companies
+        .flatMap(company =>
+          company
+            .locations
+            .flatMap(location =>
+              location
+                .city
+                .map(city =>
+                  Result.assert(city.value.value.length <= 40).log(s"${named(company, location)}: the city is long")
+                )
+            )
+        )
+      Result.all(uses ++ names ++ cities)
     }
 
   def positions: Result =
@@ -175,17 +209,20 @@ object CompaniesDataSpec extends Properties {
   def order: Result =
     withCatalog { catalog =>
       val countryCodes = catalog.countries.map(_.code.value)
-      val nameOf       = catalog.countries.map(country => country.code.value -> country.name.value.value).toMap
-      val keys         =
-        catalog
-          .companies
-          .map(company => (nameOf.getOrElse(company.country.value, ""), company.name.value.value.toLowerCase))
+      val names        = catalog.companies.map(company => Search.fold(company.name.value.value))
       Result.all(
         List(
           (countryCodes ==== countryCodes.sorted).log("The countries must be in the order of their codes"),
-          (keys ==== keys.sorted)
-            .log("The companies must be in the order of their country names, and then of their names"),
+          (names ==== names.sorted).log("The companies must be in the order of their names"),
         )
       )
+    }
+
+  def officeOrder: Result =
+    withCatalog { catalog =>
+      Result.all(catalog.companies.map { company =>
+        val codes = company.offices.map(_.country.value)
+        (codes ==== codes.sorted).log(s"${company.name.value.value}: the offices must be in the order of their codes")
+      })
     }
 }

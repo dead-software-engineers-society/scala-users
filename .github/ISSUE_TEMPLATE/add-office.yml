@@ -1,0 +1,88 @@
+name: "Add an office"
+description: "Ask to add an office of a company that the site lists already"
+title: "Add an office: "
+labels: ["add scala user"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The site lists a company under the country of its headquarters and under each country where it has an office. Use this form for an office of a company that the site lists already. For a new company, use the form [Add a company](https://github.com/dead-software-engineers-society/scala-users/issues/new?template=add-company.yml).
+
+        An office is a place in the country where people of the company work. A partner, a reseller, a customer or a remote employee is not an office.
+
+        If there is public evidence of Scala work in this office, add it too. The accepted sources are an engineering blog post, an open source repository, a job ad on the job board of the company, a careers page, a conference talk, a case study by a vendor, and the adopter lists of ZIO and Typelevel Cats.
+  - type: input
+    id: name
+    attributes:
+      label: "Company name"
+      description: "The name of the company as the site shows it"
+    validations:
+      required: true
+  - type: input
+    id: country
+    attributes:
+      label: "Country of the office"
+      placeholder: "New Zealand"
+    validations:
+      required: true
+  - type: input
+    id: city
+    attributes:
+      label: "City of the office"
+      placeholder: "Auckland"
+    validations:
+      required: false
+  - type: input
+    id: office-url
+    attributes:
+      label: "Office link"
+      description: "The address of a page that shows the office, for example the offices page of the company or a job ad in that country. It must start with https://"
+      placeholder: "https://example.com/offices"
+    validations:
+      required: true
+  - type: textarea
+    id: use
+    attributes:
+      label: "What the office uses Scala for"
+      description: "Only if there is public evidence of Scala work in this office. One short sentence. Name the libraries if the source names them."
+      placeholder: "Payments backend with Cats Effect and http4s"
+    validations:
+      required: false
+  - type: input
+    id: evidence-url
+    attributes:
+      label: "Evidence link"
+      description: "Only with the Scala use. The address of the page that shows the Scala work. It must start with https://"
+      placeholder: "https://example.com/blog/why-we-use-scala"
+    validations:
+      required: false
+  - type: dropdown
+    id: evidence-type
+    attributes:
+      label: "Evidence type"
+      description: "Only with the Scala use"
+      options:
+        - "Engineering blog"
+        - "Open source"
+        - "Job ad"
+        - "Careers page"
+        - "Talk"
+        - "Case study"
+        - "Adopter list"
+    validations:
+      required: false
+  - type: input
+    id: evidence-date
+    attributes:
+      label: "Evidence date"
+      description: "Only with the Scala use. The year, or the year and the month, when the source was published or last changed"
+      placeholder: "2026-05"
+    validations:
+      required: false
+  - type: textarea
+    id: notes
+    attributes:
+      label: "Notes"
+      description: "Other facts that help, for example a second source"
+    validations:
+      required: false

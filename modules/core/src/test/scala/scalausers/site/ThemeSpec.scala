@@ -57,6 +57,8 @@ object ThemeSpec extends Properties {
           .DataFileUrl
           .value ==== s"${Site.RepositoryUrl.value}/blob/main/modules/core/src/main/resources/data/companies.yaml",
         Site.AddCompanyUrl.value ==== s"${Site.RepositoryUrl.value}/issues/new?template=${Site.IssueFormFile}",
+        Site.OfficeFormFile ==== "add-office.yml",
+        Site.AddOfficeUrl.value ==== s"${Site.RepositoryUrl.value}/issues/new?template=${Site.OfficeFormFile}",
       )
     )
 

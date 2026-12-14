@@ -9,9 +9,10 @@ The site is written in Scala 3. It is a static site on GitHub Pages.
 ## What the site shows
 
 - The companies in 3 views: all companies on one page, in groups by continent, and in groups by country.
-- For each company: the name, the city, the country, what it uses Scala for, the evidence link with its type and date, and the status.
+- Each company under the country of its headquarters and under each country where it has an office. The page of all companies shows each company one time, in its headquarters. The continents view shows it one time in each continent where it has a location.
+- For each company in a location: the name, the city (if the data has one), the country, what it uses Scala for, the evidence link with its type and date, and the status. In an office, the card links the country of the headquarters. When the office has no Scala work of its own, the card shows the Scala work of the headquarters, or of the first office that has some, and the country of that work.
 - A search box, a status filter and an evidence filter.
-- A world map with one marker for each country, and an index of places with the number of companies of each continent and country.
+- A world map with one marker for each country, and an index of places with the number of companies of each continent and country. A company counts in each country where it has its headquarters or an office, and one time in each continent.
 - 3 themes: light, dark and system. The system theme follows the setting of the system, also when it changes while the page is open. The first visit uses the system theme. The choice is kept in `localStorage`.
 - A list of all companies in `<noscript>`, for a browser with no JavaScript.
 - A page about how this website is built with Scala: the tech stack with what each tool does in the site, and how the parts of the site fit. The "This site is built with Scala 3" badge in the header and the line "This website is built with Scala 3." in the footer link to it. The texts name the site, so that nobody reads them as a fact about the companies. The page with no JavaScript has the same tech stack. The texts and the list are `TechStack` in `modules/core/src/main/scala/scalausers/site/TechStack.scala`. The list has no version numbers, so a library update does not make it wrong.
@@ -36,23 +37,40 @@ Each view and each country has its own address, so a link opens it directly.
 
 ## Add or change a company
 
-To ask for a new company without a change to the data, [open an issue with the form "Add a company"](https://github.com/dead-software-engineers-society/scala-users/issues/new?template=add-company.yml). The link "Add a company on GitHub" on the site opens the same form, which is [`.github/ISSUE_TEMPLATE/add-company.yml`](.github/ISSUE_TEMPLATE/add-company.yml). The form adds the label `add scala user` to the new issue. Its list of evidence types must have the same kinds as `EvidenceType`, and a test checks that.
+To ask for a new company without a change to the data, [open an issue with the form "Add a company"](https://github.com/dead-software-engineers-society/scala-users/issues/new?template=add-company.yml). The link "Add a company on GitHub" on the site opens the same form, which is [`.github/ISSUE_TEMPLATE/add-company.yml`](.github/ISSUE_TEMPLATE/add-company.yml).
+
+To ask for a new office of a company that the site lists already, [open an issue with the form "Add an office"](https://github.com/dead-software-engineers-society/scala-users/issues/new?template=add-office.yml), which is [`.github/ISSUE_TEMPLATE/add-office.yml`](.github/ISSUE_TEMPLATE/add-office.yml). Each form links the other.
+
+Both forms add the label `add scala user` to the new issue. Their lists of evidence types must have the same kinds as `EvidenceType`, and a test checks that.
 
 To add or change a company yourself, change the data. All data is in one file: [`modules/core/src/main/resources/data/companies.yaml`](modules/core/src/main/resources/data/companies.yaml).
 
-1. Add an entry to `companies`, in the block of its country. Keep the entries of a country in the order of their names.
+1. Add an entry to `companies`, in the order of the names. The headquarters has a country and a city. Each office has a country, and the city is optional. Keep the offices in the order of their country codes. The headquarters and each office can have the Scala work there: `use`, `evidence` and `status`, all 3 together. Leave out `offices` when the company has no office outside the country of its headquarters.
 
    ```yaml
      - name: "Example"
-       country: "au"
-       city: "Sydney"
-       use: "Payments backend with Cats Effect and http4s"
-       evidence:
-         url: "https://example.com/blog/why-we-use-scala"
-         type: engineering-blog
-         date: "2024-05"
-       status: active
+       headquarters:
+         country: "au"
+         city: "Sydney"
+         use: "Payments backend with Cats Effect and http4s"
+         evidence:
+           url: "https://example.com/blog/why-we-use-scala"
+           type: engineering-blog
+           date: "2024-05"
+         status: active
+       offices:
+         - country: "nz"
+         - country: "sg"
+           city: "Singapore"
+           use: "Search services with ZIO"
+           evidence:
+             url: "https://example.com/jobs/123"
+             type: job-ad
+             date: "2026-11"
+           status: active
    ```
+
+   To add an office of a listed company, add it to `offices` of that company.
 
 2. If the country is not in `countries` yet, add it there with its ISO 3166-1 alpha-2 code in lower case, its name, its continent, and the latitude and longitude of a point in the country for the map marker. Keep the countries in the order of their codes.
 3. Run `sbt test`. The tests decode and validate the file.
@@ -64,7 +82,9 @@ The rules that the build checks:
 - `evidence.type` is one of `engineering-blog`, `open-source`, `job-ad`, `careers-page`, `talk`, `case-study` and `adopter-list`.
 - `evidence.date` is a month (`yyyy-MM`) or a year (`yyyy`), and it is not in the future.
 - `status` is `active` or `old-evidence`, and it agrees with the evidence date.
-- A company is in a country one time only. A company can be in more than one country when there is evidence of its Scala work in each country.
+- A company is in `companies` one time only, and has each country one time only: in its headquarters or in one office.
+- A location has `use`, `evidence` and `status` all together, or none of them. Each company has Scala work in at least one location.
+- Each country of `countries` has the headquarters or an office of at least one company.
 - The `use` text has 100 characters at most, starts with a capital letter and has no full stop at the end.
 
 The build does not open the evidence links. Check that the page loads and that it shows the Scala use before you add it.
