@@ -1,6 +1,7 @@
 package scalausers.gen
 
 import cats.syntax.all.*
+import extras.render.syntax.*
 import hedgehog.*
 import hedgehog.runner.*
 import refined4s.syntax.*
@@ -76,7 +77,7 @@ object CompaniesDataSpec extends Properties {
           Result
             .assert(Status.all.contains(company.status) && company.status === Status.ofDate(company.evidence.date))
             .log(
-              s"${named(company)}: ${Status.slug(company.status)} with ${EvidenceDate.render(company.evidence.date)}"
+              s"${named(company)}: ${Status.slug(company.status)} with ${company.evidence.date.render}"
             )
         }
       )
@@ -113,13 +114,13 @@ object CompaniesDataSpec extends Properties {
     withCatalog { catalog =>
       val now = YearMonth.now()
       (EvidenceDate.Year.from(now.getYear), now.getMonthValue.refinedNewtype[EvidenceDate.Month])
-        .mapN(EvidenceDate.OfMonth.apply) match {
+        .mapN(EvidenceDate.OfYearMonth.apply) match {
         case Right(today) =>
           Result.all(
             catalog.companies.map { company =>
               Result
                 .assert(EvidenceDate.ordering.lteq(company.evidence.date, today))
-                .log(s"${named(company)}: ${EvidenceDate.render(company.evidence.date)} is in the future")
+                .log(s"${named(company)}: ${company.evidence.date.render} is in the future")
             }
           )
         case Left(error) =>

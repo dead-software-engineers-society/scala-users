@@ -101,7 +101,7 @@ object WebGens {
       "Payments backend",
       "https://alpha.example.com/blog/scala",
       EvidenceType.EngineeringBlog,
-      EvidenceDate.OfMonth(EvidenceDate.Year(2024), EvidenceDate.Month(Month(5)))
+      EvidenceDate.OfYearMonth(EvidenceDate.Year(2024), EvidenceDate.Month(Month(5)))
     ),
     company(
       "Beta",
@@ -110,7 +110,7 @@ object WebGens {
       "Search services",
       "https://github.com/beta/search",
       EvidenceType.OpenSource,
-      EvidenceDate.OfMonth(EvidenceDate.Year(2018), EvidenceDate.Month(Month(1)))
+      EvidenceDate.OfYearMonth(EvidenceDate.Year(2018), EvidenceDate.Month(Month(1)))
     ),
     company(
       "Gamma",
@@ -128,7 +128,7 @@ object WebGens {
       "Scala consultancy",
       "https://zio.dev/adopters",
       EvidenceType.AdopterList,
-      EvidenceDate.OfMonth(EvidenceDate.Year(2026), EvidenceDate.Month(Month(12)))
+      EvidenceDate.OfYearMonth(EvidenceDate.Year(2026), EvidenceDate.Month(Month(12)))
     ),
   )
 

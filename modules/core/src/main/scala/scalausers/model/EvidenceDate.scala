@@ -3,6 +3,7 @@ package scalausers.model
 import cats.Eq
 import cats.derived.*
 import cats.syntax.all.*
+import extras.render.Render
 import extras.render.syntax.*
 import io.circe.{Codec, Decoder, Encoder}
 import refined4s.modules.cats.derivation.{CatsEqShow, CatsOrder}
@@ -15,10 +16,14 @@ import refined4s.{InlinedRefined, Newtype}
 /** The date of the evidence: a year, or a year with a month. */
 enum EvidenceDate derives Eq {
   case OfYear(year: EvidenceDate.Year)
-  case OfMonth(year: EvidenceDate.Year, month: EvidenceDate.Month)
+  case OfYearMonth(year: EvidenceDate.Year, month: EvidenceDate.Month)
 }
-
 object EvidenceDate {
+
+  def ofYear(year: EvidenceDate.Year): EvidenceDate = EvidenceDate.OfYear(year)
+
+  def ofYearMonth(year: EvidenceDate.Year, month: EvidenceDate.Month): EvidenceDate =
+    EvidenceDate.OfYearMonth(year, month)
 
   /** The year of an evidence date, from [[EvidenceDate.FirstYear]] to [[EvidenceDate.LastYear]]. */
   type Year = Year.Type
@@ -68,7 +73,7 @@ object EvidenceDate {
   given evidenceDateCodec: Codec[EvidenceDate] =
     Codec.from(
       Decoder[String].or(Decoder[Int].map(_.toString)).emap(EvidenceDate.from),
-      Encoder[String].contramap(EvidenceDate.render),
+      Encoder[String].contramap(_.render),
     )
 
   /** Parses `yyyy` or `yyyy-MM`. */
@@ -80,7 +85,7 @@ object EvidenceDate {
         for {
           y <- year.toIntOption.flatMap(Year.from(_).toOption)
           m <- month.toIntOption.flatMap(_.refinedNewtype[EvidenceDate.Month].toOption)
-        } yield EvidenceDate.OfMonth(y, m)
+        } yield EvidenceDate.OfYearMonth(y, m)
       case _ =>
         none[EvidenceDate]
     }
@@ -90,27 +95,29 @@ object EvidenceDate {
   }
 
   /** The value in the data file: `yyyy` or `yyyy-MM`. */
-  def render(date: EvidenceDate): String = date match {
-    case EvidenceDate.OfYear(year) => year.render
-    case EvidenceDate.OfMonth(year, month) =>
-      render"$year-${if (month.toValue < 10) "0" else ""}$month"
+  given renderEvidenceDate: Render[EvidenceDate] with {
+    def render(evidenceDate: EvidenceDate): String = evidenceDate match {
+      case EvidenceDate.OfYear(year) => year.render
+      case EvidenceDate.OfYearMonth(year, month) =>
+        render"$year-${if (month.toValue < 10) "0" else ""}$month"
+    }
   }
 
   def year(date: EvidenceDate): Year = date match {
     case EvidenceDate.OfYear(year) => year
-    case EvidenceDate.OfMonth(year, _) => year
+    case EvidenceDate.OfYearMonth(year, _) => year
   }
 
   /** The text on the page, for example `May 2024` or `2016`. */
   def label(date: EvidenceDate): String = date match {
     case EvidenceDate.OfYear(year) => year.render
-    case EvidenceDate.OfMonth(year, month) =>
+    case EvidenceDate.OfYearMonth(year, month) =>
       render"${MonthNames.getOrElse(month.value, "")} $year".trim
   }
 
   /** By the year and then by the month. A year with no month is before the months of that year. */
   given ordering: Ordering[EvidenceDate] = Ordering.by {
     case EvidenceDate.OfYear(year) => (year.value, 0)
-    case EvidenceDate.OfMonth(year, month) => (year.value, month.toValue)
+    case EvidenceDate.OfYearMonth(year, month) => (year.value, month.toValue)
   }
 }
