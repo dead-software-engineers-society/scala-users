@@ -22,6 +22,9 @@ enum Route derives Eq {
 
   /** One country, for example `#/country/au`. */
   case CountryOf(country: CountryCode)
+
+  /** The page about how this website is built with Scala, at `#/built-with-scala`. */
+  case BuiltWithScala
 }
 
 object Route {
@@ -32,6 +35,7 @@ object Route {
     case Route.ContinentOf(continent) => s"#/continent/${Continent.slug(continent)}"
     case Route.Countries => "#/countries"
     case Route.CountryOf(country) => s"#/country/${country.value}"
+    case Route.BuiltWithScala => "#/built-with-scala"
   }
 
   /** Parses a hash, with or without `#`. An empty hash is [[Route.All]]. Upper case is accepted. */
@@ -43,6 +47,7 @@ object Route {
       case List("continent", slug) => Continent.fromSlug(slug).map(Route.ContinentOf.apply)
       case List("countries") => Route.Countries.some
       case List("country", code) => CountryCode.from(code).toOption.map(Route.CountryOf.apply)
+      case List("built-with-scala") => Route.BuiltWithScala.some
       case _ => none[Route]
     }
   }

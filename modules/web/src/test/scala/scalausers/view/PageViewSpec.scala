@@ -5,12 +5,12 @@ import cats.syntax.all.*
 import hedgehog.*
 import hedgehog.runner.*
 import scalausers.{Gens, WebGens}
-import scalausers.app.{Arrival, DataState, Model, Msg, Page}
+import scalausers.app.{Arrival, DataState, LoadError, Model, Msg, Page}
 import scalausers.directory.Query
 import scalausers.model.*
 import scalausers.router.Route
-import scalausers.site.{Site, Theme}
-import tyrian.Tag
+import scalausers.site.{Site, TechStack, Theme}
+import tyrian.{render, Tag}
 
 object PageViewSpec extends Properties {
 
@@ -60,6 +60,16 @@ object PageViewSpec extends Properties {
       "on a continent page, a marker is red only when the country is on the continent and has a match",
       mapOnContinentWithQuery
     ),
+    example(
+      "the page about the site says that this site is built with Scala, also while the data loads or failed",
+      builtWithPage
+    ),
+    example(
+      "the page about the site has a card for each group and the source, with a sentence for each",
+      builtWithCards
+    ),
+    example("the page about the site lists the parts of the site in order", builtWithParts),
+    example("ready gives the same page about the site as content", builtWithReady),
   )
 
   private def cards(model: Model): List[Tag[Msg]] = Rendered.named(model, "li").filter(Rendered.hasClass(_, "card"))
@@ -468,11 +478,13 @@ object PageViewSpec extends Properties {
     } yield {
       val model  = WebGens.sampleModel(route)
       val inputs = Rendered.named(model, "input")
-      // A page with no companies, for example a continent with no data, has no search box.
+      // A page with no companies, for example a continent with no data or the page about the site, has no search box.
       val known  = route match {
         case Route.CountryOf(code) => WebGens.sampleCatalog.country(code).nonEmpty
         case Route.ContinentOf(continent) => WebGens.sampleCatalog.countries.exists(_.continent === continent)
         case Route.All | Route.Continents | Route.Countries => true
+        // The page about the site has no companies, so it has no search box.
+        case Route.BuiltWithScala => false
       }
       inputs.map(Rendered.valueEvent(_, "input", text)) ==== (if (known) List(Some(Msg.SearchChanged(text))) else Nil)
     }
@@ -635,4 +647,72 @@ object PageViewSpec extends Properties {
         )
       )
     }
+
+  private val aboutData: List[DataState] =
+    List(DataState.Ready(WebGens.sampleCatalog), DataState.Loading, DataState.Failed(LoadError.HttpStatus(404)))
+
+  private def about(data: DataState): Model =
+    Model(Page.Known(Route.BuiltWithScala), Arrival.LaterPage, data, Query.empty, Theme.Light)
+
+  private def inMain(model: Model): List[Tag[Msg]] = Rendered.named(model, "main").flatMap(Rendered.elements)
+
+  def builtWithPage: Result =
+    Result.all(
+      aboutData.map { data =>
+        val model = about(data)
+        val text  = inMain(model).headOption.map(Rendered.textOf).getOrElse("")
+        Result
+          .all(
+            List(
+              h1(model) ==== List(TechStack.Heading),
+              Result.assert(text.contains(TechStack.Eyebrow)).log(text),
+              Result.assert(text.contains(TechStack.Intro)).log(text),
+              Result.assert(text.contains(TechStack.Note)).log(text),
+              contentH2(model) ==== List(TechStack.StackHeading, TechStack.PartsHeading),
+              inMain(model).count(tag => Rendered.attribute(tag, "role").nonEmpty) ==== 0,
+              inMain(model).count(_.name === "input") ==== 0,
+            )
+          )
+          .log(data.toString)
+      }
+    )
+
+  def builtWithCards: Result = {
+    val model = about(DataState.Loading)
+    val cards = inMain(model).filter(Rendered.hasClass(_, "stack-card"))
+    val tools = TechStack.groups.flatMap(TechStack.tools) :+ TechStack.Source
+    val terms = cards.flatMap(Rendered.elements).filter(_.name === "dt")
+    val links = terms.flatMap(Rendered.elements).filter(_.name === "a")
+    Result.all(
+      List(
+        cards.flatMap(Rendered.elements).filter(_.name === "h3").map(Rendered.textOf) ==== (TechStack
+          .groups
+          .map(TechStack.label) :+ "Source"),
+        links.map(Rendered.attribute(_, "href")) ==== tools.map(tool => Some(tool.url)),
+        links.map(Rendered.attribute(_, "target")) ==== tools.map(_ => Some("_blank")),
+        terms.map(term => Rendered.textOf(term).takeWhile(_ =!= '(').trim) ==== tools.map(_.name),
+        cards.flatMap(Rendered.elements).filter(_.name === "dd").map(Rendered.textOf) ==== tools.map(_.purpose),
+      )
+    )
+  }
+
+  def builtWithParts: Result = {
+    val model = about(DataState.Loading)
+    val items = inMain(model).filter(Rendered.hasClass(_, "flow")).flatMap(Rendered.elements).filter(_.name === "li")
+    Result.all(
+      List(
+        items.map(item => Rendered.elements(item).filter(_.name === "strong").map(Rendered.textOf)) ==== TechStack
+          .parts
+          .map(part => List(part.name)),
+        items.map(Rendered.textOf) ==== TechStack.parts.map(part => part.name + part.does),
+      )
+    )
+  }
+
+  def builtWithReady: Result = {
+    def html(content: List[tyrian.Html[Msg]]): String = tyrian.Html.div(content).render
+    html(PageView.ready(WebGens.sampleCatalog, Page.Known(Route.BuiltWithScala), Query.empty)) ==== html(
+      PageView.content(about(DataState.Loading))
+    )
+  }
 }

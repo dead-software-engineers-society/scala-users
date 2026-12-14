@@ -52,6 +52,9 @@ object Directory {
       catalog.companies.filter(company => codes.contains(company.country))
     case Route.CountryOf(code) =>
       catalog.companies.filter(_.country === code)
+    // The page about the site lists no companies.
+    case Route.BuiltWithScala =>
+      Nil
   }
 
   /** The companies of `companies` that match the query. */
@@ -87,7 +90,7 @@ object Directory {
       }
 
     route match {
-      case Route.All | Route.CountryOf(_) =>
+      case Route.All | Route.CountryOf(_) | Route.BuiltWithScala =>
         Listing.Flat(matching)
       case Route.Continents =>
         Listing.Grouped(places(catalog).flatMap { place =>

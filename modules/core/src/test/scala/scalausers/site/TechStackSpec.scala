@@ -9,7 +9,10 @@ import scalausers.model.HttpsUrl
 object TechStackSpec extends Properties {
 
   override def tests: List[Test] = List(
-    example("the heading is \"Built with Scala\" and the badge is \"Built with Scala 3\"", texts),
+    example("the heading, the badge and the footer line say that this site is built with Scala", texts),
+    example("the page says that it is about the website and not about the companies", pageTexts),
+    example("each tool and the source have a purpose that is one sentence", purposes),
+    example("the parts go from the data file through gen, core and web to the hosting", parts),
     example("the 5 groups are in the order Language, Web app, Model and data, Tests, Build and hosting", groups),
     example("each group has the tools of the site, and Scala 3 is the first tool", tools),
     example("each tool has a different name and a different https address", addresses),
@@ -22,9 +25,44 @@ object TechStackSpec extends Properties {
   def texts: Result =
     Result.all(
       List(
-        TechStack.Heading ==== "Built with Scala",
-        TechStack.Badge ==== "Built with Scala 3",
+        TechStack.Heading ==== "This site is built with Scala",
+        TechStack.Badge ==== "This site is built with Scala 3",
+        TechStack.FooterLine ==== "This website is built with Scala 3.",
+        TechStack.FooterDetail ==== "Its code runs on the JVM and, with Scala.js, in your browser.",
+        TechStack.MoreLink ==== "How this site is built",
       )
+    )
+
+  def pageTexts: Result =
+    Result.all(
+      List(
+        TechStack.Eyebrow ==== "About this website",
+        Result
+          .assert(TechStack.Intro.startsWith("The Scala Users website itself is written in Scala 3."))
+          .log(TechStack.Intro),
+        Result.assert(TechStack.Note.startsWith("This page is about the website.")).log(TechStack.Note),
+        Result.assert(TechStack.Note.contains("companies")).log(TechStack.Note),
+        TechStack.StackHeading ==== "The tech stack",
+        TechStack.PartsHeading ==== "How the parts fit",
+        TechStack.Source.name ==== s"${Site.Title} on GitHub",
+        TechStack.Source.url ==== Site.RepositoryUrl,
+      )
+    )
+
+  private def isSentence(text: String): Boolean =
+    text.headOption.exists(_.isUpper) && text.endsWith(".") && !text.endsWith("..") && text.trim === text
+
+  def purposes: Result =
+    Result.all(
+      (TechStack.Source :: allTools).map(tool =>
+        Result.assert(isSentence(tool.purpose)).log(s"${tool.name}: ${tool.purpose}")
+      )
+    )
+
+  def parts: Result =
+    Result.all(
+      (TechStack.parts.map(_.name) ==== List("companies.yaml", "gen", "core", "web", "Vite and GitHub Pages")) ::
+        TechStack.parts.map(part => Result.assert(isSentence(part.does)).log(s"${part.name}: ${part.does}"))
     )
 
   def groups: Result =

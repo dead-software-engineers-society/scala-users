@@ -24,7 +24,6 @@ object UpdateSpec extends Properties {
     property("ThemeLoaded sets the theme and does nothing else", themeLoaded),
     property("a link to another site opens that address", followExternal),
     property("the skip button moves the focus to the heading", skipped),
-    property("the Built with Scala 3 badge moves the focus to the Built with Scala section of the footer", builtWith),
     example("each page has its title", titles),
     example("Page.fromHref gives the page of an address", pages),
     example("the first model shows the page of the address while the data loads", initialModel),
@@ -129,11 +128,6 @@ object UpdateSpec extends Properties {
       model <- WebGens.genModel.log("model")
     } yield Update.next(model, Msg.SkippedToContent) ==== ((model, List(Effect.FocusHeading)))
 
-  def builtWith: Property =
-    for {
-      model <- WebGens.genModel.log("model")
-    } yield Update.next(model, Msg.BuiltWithChosen) ==== ((model, List(Effect.FocusBuiltWith)))
-
   def titles: Result = {
     val ready = DataState.Ready(WebGens.sampleCatalog)
     Result.all(
@@ -154,6 +148,11 @@ object UpdateSpec extends Properties {
           ready
         ) ==== "ZZ - Scala Users",
         Update.title(Page.NotFound("#/x"), ready) ==== "Page not found - Scala Users",
+        Update.title(Page.Known(Route.BuiltWithScala), ready) ==== "This site is built with Scala - Scala Users",
+        Update.title(
+          Page.Known(Route.BuiltWithScala),
+          DataState.Loading
+        ) ==== "This site is built with Scala - Scala Users",
       )
     )
   }

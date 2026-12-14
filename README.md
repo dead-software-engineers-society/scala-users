@@ -14,7 +14,7 @@ The site is written in Scala 3. It is a static site on GitHub Pages.
 - A world map with one marker for each country, and an index of places with the number of companies of each continent and country.
 - 3 themes: light, dark and system. The system theme follows the setting of the system, also when it changes while the page is open. The first visit uses the system theme. The choice is kept in `localStorage`.
 - A list of all companies in `<noscript>`, for a browser with no JavaScript.
-- The tech stack of the site in the "Built with Scala" section of the footer, also in `<noscript>`. The "Built with Scala 3" badge in the header moves the focus to it. The list is `TechStack` in `modules/core/src/main/scala/scalausers/site/TechStack.scala`. It has no version numbers, so a library update does not make it wrong.
+- A page about how this website is built with Scala: the tech stack with what each tool does in the site, and how the parts of the site fit. The "This site is built with Scala 3" badge in the header and the line "This website is built with Scala 3." in the footer link to it. The texts name the site, so that nobody reads them as a fact about the companies. The page with no JavaScript has the same tech stack. The texts and the list are `TechStack` in `modules/core/src/main/scala/scalausers/site/TechStack.scala`. The list has no version numbers, so a library update does not make it wrong.
 
 ### Routes
 
@@ -27,6 +27,7 @@ Each view and each country has its own address, so a link opens it directly.
 | `#/continent/{continent}` | One continent, for example `#/continent/europe` or `#/continent/north-america` |
 | `#/countries` | The companies in groups by country |
 | `#/country/{code}` | One country, for example `#/country/au` |
+| `#/built-with-scala` | How this website is built with Scala |
 
 ### Status
 
