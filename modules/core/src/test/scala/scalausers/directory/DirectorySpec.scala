@@ -1,9 +1,9 @@
 package scalausers.directory
 
-import refined4s.types.all.*
 import cats.syntax.all.*
 import hedgehog.*
 import hedgehog.runner.*
+import refined4s.types.all.*
 import scalausers.Gens
 import scalausers.model.*
 import scalausers.router.Route
@@ -240,7 +240,8 @@ object DirectorySpec extends Properties {
         continent,
         GeoPoint(Latitude.unsafeFrom(10.0), Longitude.unsafeFrom(10.0)),
       )
-    def company(name: String, code: String): Company                       =
+
+    def company(name: String, code: String): Company =
       Company(
         CompanyName.unsafeFrom(NonBlankString.unsafeFrom(name)),
         CountryCode.unsafeFrom(code),
@@ -249,14 +250,16 @@ object DirectorySpec extends Properties {
         Evidence(
           HttpsUrl.unsafeFrom(Uri("https://example.com/a")),
           EvidenceType.Talk,
-          EvidenceDate.OfMonth(EvidenceYear.unsafeFrom(2024), EvidenceMonth.unsafeFrom(1))
+          EvidenceDate.OfMonth(EvidenceDate.EvidenceYear.unsafeFrom(2024), EvidenceDate.EvidenceMonth(Month(1)))
         ),
         Status.Active,
       )
-    val result                                                             = Catalog.from(
+
+    val result = Catalog.from(
       List(country("au", "Australia", Continent.Oceania), country("jp", "Japan", Continent.Asia)),
       List(company("Alpha", "au"), company("Beta", "au"), company("Gamma", "jp")),
     )
+
     result match {
       case Right(catalog) =>
         Result.all(

@@ -1,10 +1,10 @@
 package scalausers.model
 
-import refined4s.types.all.*
 import cats.data.NonEmptyList
 import cats.syntax.all.*
 import hedgehog.*
 import hedgehog.runner.*
+import refined4s.types.all.*
 import scalausers.Gens
 
 object CatalogSpec extends Properties {
@@ -44,8 +44,10 @@ object CatalogSpec extends Properties {
       status,
     )
 
-  private val recent = EvidenceDate.OfMonth(EvidenceYear.unsafeFrom(2024), EvidenceMonth.unsafeFrom(5))
-  private val old    = EvidenceDate.OfMonth(EvidenceYear.unsafeFrom(2019), EvidenceMonth.unsafeFrom(3))
+  private val recent =
+    EvidenceDate.OfMonth(EvidenceDate.EvidenceYear.unsafeFrom(2024), EvidenceDate.EvidenceMonth(Month(5)))
+  private val old    =
+    EvidenceDate.OfMonth(EvidenceDate.EvidenceYear.unsafeFrom(2019), EvidenceDate.EvidenceMonth(Month(3)))
 
   def valid: Property =
     for {

@@ -1,9 +1,9 @@
 package scalausers.gen
 
-import refined4s.types.all.*
 import cats.syntax.all.*
 import hedgehog.*
 import hedgehog.runner.*
+import refined4s.types.all.*
 import scalausers.Gens
 import scalausers.directory.Directory
 import scalausers.html.HtmlText
@@ -183,7 +183,7 @@ object IndexHtmlSpec extends Properties {
       Evidence(
         HttpsUrl.unsafeFrom(Uri("https://example.com/a?b=1&c='2'")),
         EvidenceType.EngineeringBlog,
-        EvidenceDate.OfMonth(EvidenceYear.unsafeFrom(2024), EvidenceMonth.unsafeFrom(5)),
+        EvidenceDate.OfMonth(EvidenceDate.EvidenceYear.unsafeFrom(2024), EvidenceDate.EvidenceMonth(Month(5))),
       ),
       Status.Active,
     )

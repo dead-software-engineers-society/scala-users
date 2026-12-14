@@ -3,6 +3,7 @@ package scalausers.gen
 import cats.syntax.all.*
 import hedgehog.*
 import hedgehog.runner.*
+import refined4s.syntax.*
 import scalausers.directory.Search
 import scalausers.model.*
 
@@ -111,7 +112,8 @@ object CompaniesDataSpec extends Properties {
   def dates: Result =
     withCatalog { catalog =>
       val now = YearMonth.now()
-      (EvidenceYear.from(now.getYear), EvidenceMonth.from(now.getMonthValue)).mapN(EvidenceDate.OfMonth.apply) match {
+      (EvidenceDate.EvidenceYear.from(now.getYear), now.getMonthValue.refinedNewtype[EvidenceDate.EvidenceMonth])
+        .mapN(EvidenceDate.OfMonth.apply) match {
         case Right(today) =>
           Result.all(
             catalog.companies.map { company =>

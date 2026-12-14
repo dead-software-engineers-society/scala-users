@@ -31,6 +31,9 @@ lazy val core = crossProject(JSPlatform, JVMPlatform)
       libs.refined4sCore,
       libs.refined4sCirce,
       libs.refined4sCats,
+      libs.refined4sExtrasRender,
+      libs.extrasRender,
+      libs.extrasCats,
     ),
     hedgehogSettings,
   )

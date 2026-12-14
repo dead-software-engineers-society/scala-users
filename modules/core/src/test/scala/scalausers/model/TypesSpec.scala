@@ -1,9 +1,10 @@
 package scalausers.model
 
-import refined4s.types.all.*
 import cats.syntax.all.*
 import hedgehog.*
 import hedgehog.runner.*
+import refined4s.syntax.*
+import refined4s.types.all.*
 
 object TypesSpec extends Properties {
 
@@ -129,8 +130,8 @@ object TypesSpec extends Properties {
       value <- Gen.int(Range.linear(-10, 2200)).log("value")
     } yield Result.all(
       List(
-        EvidenceYear.from(value).isRight ==== (value >= 2003 && value <= 2100),
-        EvidenceMonth.from(value).isRight ==== (value >= 1 && value <= 12),
+        EvidenceDate.EvidenceYear.from(value).isRight ==== (value >= 2003 && value <= 2100),
+        value.refinedNewtype[EvidenceDate.EvidenceMonth].isRight ==== (value >= 1 && value <= 12),
       )
     )
 }

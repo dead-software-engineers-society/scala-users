@@ -3,21 +3,62 @@ package scalausers.model
 import cats.Eq
 import cats.derived.*
 import cats.syntax.all.*
+import extras.render.syntax.*
+import refined4s.modules.cats.derivation.{CatsEqShow, CatsOrder}
+import refined4s.modules.extras.derivation.*
+import refined4s.modules.extras.derivation.types.all.given
+import refined4s.syntax.*
+import refined4s.types.all.{Month as RMonth, *}
+import refined4s.{InlinedRefined, Newtype}
 
 /** The date of the evidence: a year, or a year with a month. */
 enum EvidenceDate derives Eq {
-  case OfYear(year: EvidenceYear)
-  case OfMonth(year: EvidenceYear, month: EvidenceMonth)
+  case OfYear(year: EvidenceDate.EvidenceYear)
+  case OfMonth(year: EvidenceDate.EvidenceYear, month: EvidenceDate.EvidenceMonth)
 }
 
 object EvidenceDate {
+
+  /** The year of an evidence date, from [[EvidenceDate.FirstYear]] to [[EvidenceDate.LastYear]]. */
+  type EvidenceYear = EvidenceYear.Type
+  object EvidenceYear extends InlinedRefined[Int], CatsEqShow[Int], CatsOrder[Int], ExtrasRender[Int] {
+
+    override def invalidReason(a: Int): String =
+      expectedMessage(s"a year from ${EvidenceDate.FirstYear.toString} to ${EvidenceDate.LastYear.toString}")
+
+    override def predicate(a: Int): Boolean = a >= EvidenceDate.FirstYear && a <= EvidenceDate.LastYear
+
+    override inline def inlinedExpectedValue =
+      s"a year from ${EvidenceDate.FirstYear.toString} to ${EvidenceDate.LastYear.toString}"
+
+    override inline def inlinedPredicate(inline a: Int): Boolean =
+      a >= EvidenceDate.FirstYear && a <= EvidenceDate.LastYear
+
+  }
+
+  /** The month of an evidence date, from 1 (January) to 12 (December). */
+  type EvidenceMonth = EvidenceMonth.Type
+  object EvidenceMonth extends Newtype[RMonth], CatsEqShow[RMonth], CatsOrder[RMonth], ExtrasRender[RMonth]
 
   /** The year of the first public release of Scala. No evidence is older. */
   val FirstYear: Int = 2003
   val LastYear: Int  = 2100
 
-  private val MonthNames: Vector[String] =
-    Vector("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+  private val MonthNames: Map[RMonth, String] =
+    Map(
+      RMonth(1)  -> "Jan",
+      RMonth(2)  -> "Feb",
+      RMonth(3)  -> "Mar",
+      RMonth(4)  -> "Apr",
+      RMonth(5)  -> "May",
+      RMonth(6)  -> "Jun",
+      RMonth(7)  -> "Jul",
+      RMonth(8)  -> "Aug",
+      RMonth(9)  -> "Sep",
+      RMonth(10) -> "Oct",
+      RMonth(11) -> "Nov",
+      RMonth(12) -> "Dec"
+    )
 
   private val YearPattern  = """(\d{4})""".r
   private val MonthPattern = """(\d{4})-(\d{2})""".r
@@ -30,7 +71,7 @@ object EvidenceDate {
       case MonthPattern(year, month) =>
         for {
           y <- year.toIntOption.flatMap(EvidenceYear.from(_).toOption)
-          m <- month.toIntOption.flatMap(EvidenceMonth.from(_).toOption)
+          m <- month.toIntOption.flatMap(_.refinedNewtype[EvidenceDate.EvidenceMonth].toOption)
         } yield EvidenceDate.OfMonth(y, m)
       case _ =>
         none[EvidenceDate]
@@ -44,7 +85,7 @@ object EvidenceDate {
   def render(date: EvidenceDate): String = date match {
     case EvidenceDate.OfYear(year) => year.value.toString
     case EvidenceDate.OfMonth(year, month) =>
-      s"${year.value.toString}-${if (month.value < 10) "0" else ""}${month.value.toString}"
+      render"$year-${if (month.toValue < 10) "0" else ""}$month"
   }
 
   def year(date: EvidenceDate): EvidenceYear = date match {
@@ -56,12 +97,12 @@ object EvidenceDate {
   def label(date: EvidenceDate): String = date match {
     case EvidenceDate.OfYear(year) => year.value.toString
     case EvidenceDate.OfMonth(year, month) =>
-      s"${MonthNames.lift(month.value - 1).getOrElse("")} ${year.value.toString}".trim
+      render"${MonthNames.getOrElse(month.value, "")} $year".trim
   }
 
   /** By the year and then by the month. A year with no month is before the months of that year. */
   given ordering: Ordering[EvidenceDate] = Ordering.by {
     case EvidenceDate.OfYear(year) => (year.value, 0)
-    case EvidenceDate.OfMonth(year, month) => (year.value, month.value)
+    case EvidenceDate.OfMonth(year, month) => (year.value, month.toValue)
   }
 }

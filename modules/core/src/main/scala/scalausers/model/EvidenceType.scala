@@ -3,6 +3,8 @@ package scalausers.model
 import cats.Eq
 import cats.derived.*
 import cats.syntax.all.*
+import io.circe.Codec
+import scalausers.data.CatalogCodecs
 
 /** The kinds of first-party evidence that the site accepts. */
 enum EvidenceType derives Eq {
@@ -40,6 +42,9 @@ object EvidenceType {
     EvidenceType.CaseStudy,
     EvidenceType.AdopterList,
   )
+
+  given evidenceTypeCodec: Codec[EvidenceType] =
+    CatalogCodecs.slugCodec("evidence type", EvidenceType.all)(EvidenceType.slug, EvidenceType.fromSlug)
 
   def label(kind: EvidenceType): String = kind match {
     case EvidenceType.EngineeringBlog => "Engineering blog"

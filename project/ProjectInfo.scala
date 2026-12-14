@@ -25,6 +25,8 @@ object ProjectInfo {
 
     val Refined4sVersion = "1.21.0"
 
+    val ExtrasVersion = "0.57.0"
+
     val TyrianVersion = "0.30.0-M6"
 
     val ScalaJsDomVersion = "2.8.1"
@@ -53,6 +55,11 @@ object ProjectInfo {
     lazy val refined4sCore  = "io.kevinlee" %% "refined4s-core"  % props.Refined4sVersion
     lazy val refined4sCirce = "io.kevinlee" %% "refined4s-circe" % props.Refined4sVersion
     lazy val refined4sCats  = "io.kevinlee" %% "refined4s-cats"  % props.Refined4sVersion
+
+    lazy val refined4sExtrasRender = "io.kevinlee" %% "refined4s-extras-render" % props.Refined4sVersion
+
+    lazy val extrasRender = "io.kevinlee" %% "extras-render" % props.ExtrasVersion
+    lazy val extrasCats   = "io.kevinlee" %% "extras-cats"   % props.ExtrasVersion
 
     /* The Tyrian app (Scala.js). */
     lazy val tyrianIo = "io.indigoengine" %% "tyrian-io" % props.TyrianVersion
