@@ -82,7 +82,9 @@ object Layout {
             Ui.current(model.page === Page.Known(Route.BuiltWithScala))
         )(
           span(cls := "built-with-mark", attribute("aria-hidden", "true"))(),
-          text(TechStack.Badge),
+          // A narrow screen shows only the logo, and the text is for a screen reader only (see `main.css`).
+          Icons.scalaLogo("built-with-logo", 16),
+          span(cls := "built-with-text")(text(TechStack.Badge)),
         ),
         nav(cls := "views", attribute("aria-label", "Views"))(
           List(View.AllCompanies, View.Continents, View.Countries).map(viewLink(model.page))

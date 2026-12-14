@@ -29,6 +29,10 @@ object LayoutSpec extends Properties {
       "the header has the badge after the name of the site, as a link to the page about how the site is built",
       badge
     ),
+    property(
+      "the badge has the Scala logo for a narrow screen, hidden from a screen reader, and its text in its own element",
+      badgeLogo
+    ),
     property("the footer says that this website is built with Scala 3, and links the page about it", builtWith),
     property("the header link to add a company opens the issue form on GitHub", addCompanyLink),
     example("while the data loads, the page says so", loading),
@@ -218,6 +222,27 @@ object LayoutSpec extends Properties {
           badges.map(Rendered.attribute(_, "aria-current")) ==== List(current),
           Result.assert(brand >= 0 && position > brand).log(s"brand at $brand, badge at $position"),
           Rendered.all(model).count(Rendered.hasClass(_, "built-with")) ==== 1,
+        )
+      )
+    }
+
+  /** On a screen of 640px or less, the CSS shows only the logo of the badge, and the text is for a screen reader only. */
+  def badgeLogo: Property =
+    for {
+      model <- WebGens.genModel.log("model")
+    } yield {
+      val inBadge = Rendered.all(model).filter(Rendered.hasClass(_, "built-with")).flatMap(Rendered.elements).drop(1)
+      val logos   = inBadge.filter(Rendered.hasClass(_, "built-with-logo"))
+      val texts   = inBadge.filter(Rendered.hasClass(_, "built-with-text"))
+      Result.all(
+        List(
+          logos.map(_.name) ==== List("svg"),
+          logos.map(Rendered.attribute(_, "aria-hidden")) ==== List(Some("true")),
+          logos.map(Rendered.attribute(_, "focusable")) ==== List(Some("false")),
+          logos.map(Rendered.textOf) ==== List(""),
+          logos.map(Rendered.elements(_).count(_.name === "path")) ==== List(3),
+          texts.map(_.name) ==== List("span"),
+          texts.map(Rendered.textOf) ==== List(TechStack.Badge),
         )
       )
     }

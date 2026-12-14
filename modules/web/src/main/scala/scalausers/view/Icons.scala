@@ -44,4 +44,22 @@ object Icons {
   def external(size: Int): Html[Nothing] = icon(size, List("M7 7h10v10", "M7 17 17 7"))
 
   def chevron(size: Int): Html[Nothing] = icon(size, List("m9 18 6-6-6-6"))
+
+  /** The 3 stacked, slanted bars of the Scala logo, filled with the color of the text. The class is `className`. */
+  def scalaLogo(className: String, size: Int): Html[Nothing] =
+    svg(
+      cls := className,
+      viewBox := "0 0 16 16",
+      attribute("width", size.toString),
+      attribute("height", size.toString),
+      attribute("fill", "currentColor"),
+      attribute("aria-hidden", "true"),
+      attribute("focusable", "false"),
+    )(
+      List(
+        "M3 2.6c0-.5 10-1.8 10-2.6v3.4c0 .8-10 2.1-10 2.6Z",
+        "M3 7.3c0-.5 10-1.8 10-2.6v3.4c0 .8-10 2.1-10 2.6Z",
+        "M3 12c0-.5 10-1.8 10-2.6v3.4c0 .8-10 2.1-10 2.6Z",
+      ).map(data => path(d := data))
+    )
 }
