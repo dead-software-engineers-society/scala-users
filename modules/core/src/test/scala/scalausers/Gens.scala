@@ -7,8 +7,8 @@ import scalausers.model.*
 /** Generators of valid model values for the tests. */
 object Gens {
 
-  val genCountryCode: Gen[CountryCode] =
-    Gen.string(Gen.lower, Range.singleton(2)).map(CountryCode.unsafeFrom)
+  val genCountryCode: Gen[Country.Code] =
+    Gen.string(Gen.lower, Range.singleton(2)).map(Country.Code.unsafeFrom)
 
   val genContinent: Gen[Continent] = Gen.elementUnsafe(Continent.all)
 
@@ -49,21 +49,21 @@ object Gens {
     } yield Evidence(url, kind, date)
 
   /** A company whose status agrees with its evidence date. */
-  def genCompany(name: String, country: CountryCode): Gen[Company] =
+  def genCompany(name: String, country: Country.Code): Gen[Company] =
     for {
       city     <- genWords(2)
       use      <- genWords(8)
       evidence <- genEvidence
     } yield Company(
-      CompanyName.unsafeFrom(NonBlankString.unsafeFrom(name)),
+      Company.Name.unsafeFrom(NonBlankString.unsafeFrom(name)),
       country,
-      City.unsafeFrom(NonBlankString.unsafeFrom(city)),
-      ScalaUse.unsafeFrom(NonBlankString.unsafeFrom(use)),
+      Company.City.unsafeFrom(NonBlankString.unsafeFrom(city)),
+      Company.ScalaUse.unsafeFrom(NonBlankString.unsafeFrom(use)),
       evidence,
       Status.ofDate(evidence.date),
     )
 
-  def genCountry(code: CountryCode): Gen[Country] =
+  def genCountry(code: Country.Code): Gen[Country] =
     for {
       name      <- genWords(2)
       continent <- genContinent
@@ -71,9 +71,9 @@ object Gens {
       longitude <- Gen.double(Range.linearFrac(-170.0, 180.0))
     } yield Country(
       code,
-      CountryName.unsafeFrom(NonBlankString.unsafeFrom(name)),
+      Country.Name.unsafeFrom(NonBlankString.unsafeFrom(name)),
       continent,
-      GeoPoint(Latitude.unsafeFrom(latitude), Longitude.unsafeFrom(longitude)),
+      GeoPoint(GeoPoint.Latitude.unsafeFrom(latitude), GeoPoint.Longitude.unsafeFrom(longitude)),
     )
 
   /** Countries with different codes, and 1 to 4 companies with different names in each country. */

@@ -62,10 +62,10 @@ object WebGens {
 
   private def country(code: String, name: String, continent: Continent, latitude: Double, longitude: Double): Country =
     Country(
-      CountryCode.unsafeFrom(code),
-      CountryName.unsafeFrom(NonBlankString.unsafeFrom(name)),
+      Country.Code.unsafeFrom(code),
+      Country.Name.unsafeFrom(NonBlankString.unsafeFrom(name)),
       continent,
-      GeoPoint(Latitude.unsafeFrom(latitude), Longitude.unsafeFrom(longitude)),
+      GeoPoint(GeoPoint.Latitude.unsafeFrom(latitude), GeoPoint.Longitude.unsafeFrom(longitude)),
     )
 
   private def company(
@@ -78,17 +78,17 @@ object WebGens {
     date: EvidenceDate,
   ): Company =
     Company(
-      CompanyName.unsafeFrom(NonBlankString.unsafeFrom(name)),
-      CountryCode.unsafeFrom(code),
-      City.unsafeFrom(NonBlankString.unsafeFrom(city)),
-      ScalaUse.unsafeFrom(NonBlankString.unsafeFrom(use)),
+      Company.Name.unsafeFrom(NonBlankString.unsafeFrom(name)),
+      Country.Code.unsafeFrom(code),
+      Company.City.unsafeFrom(NonBlankString.unsafeFrom(city)),
+      Company.ScalaUse.unsafeFrom(NonBlankString.unsafeFrom(use)),
       Evidence(HttpsUrl.unsafeFrom(Uri.unsafeFrom(url)), kind, date),
       Status.ofDate(date),
     )
 
-  val au: CountryCode = CountryCode.unsafeFrom("au")
-  val jp: CountryCode = CountryCode.unsafeFrom("jp")
-  val pl: CountryCode = CountryCode.unsafeFrom("pl")
+  val au: Country.Code = Country.Code.unsafeFrom("au")
+  val jp: Country.Code = Country.Code.unsafeFrom("jp")
+  val pl: Country.Code = Country.Code.unsafeFrom("pl")
 
   /** 4 companies in 3 countries on 3 continents. Oceania has the most companies. Europe and Asia have 1 each,
     * so they are in the order of `Continent.all`: Europe and then Asia.

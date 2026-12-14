@@ -6,7 +6,7 @@ import hedgehog.*
 import hedgehog.runner.*
 import scalausers.{Gens, WebGens}
 import scalausers.directory.Query
-import scalausers.model.{Catalog, Continent, CountryCode, EvidenceType, Status}
+import scalausers.model.{Catalog, Continent, Country, EvidenceType, Status}
 import scalausers.router.Route
 import scalausers.site.Theme
 
@@ -144,7 +144,7 @@ object UpdateSpec extends Properties {
           DataState.Failed(LoadError.RequestFailed("x"))
         ) ==== "AU - Scala Users",
         Update.title(
-          Page.Known(Route.CountryOf(CountryCode.unsafeFrom("zz"))),
+          Page.Known(Route.CountryOf(Country.Code.unsafeFrom("zz"))),
           ready
         ) ==== "ZZ - Scala Users",
         Update.title(Page.NotFound("#/x"), ready) ==== "Page not found - Scala Users",

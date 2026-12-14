@@ -3,7 +3,7 @@ package scalausers.router
 import hedgehog.*
 import hedgehog.runner.*
 import scalausers.Gens
-import scalausers.model.{Continent, CountryCode}
+import scalausers.model.{Continent, Country}
 
 object RouteSpec extends Properties {
 
@@ -39,7 +39,7 @@ object RouteSpec extends Properties {
         Route.render(Route.Continents) ==== "#/continents",
         Route.render(Route.ContinentOf(Continent.NorthAmerica)) ==== "#/continent/north-america",
         Route.render(Route.Countries) ==== "#/countries",
-        Route.render(Route.CountryOf(CountryCode.unsafeFrom("au"))) ==== "#/country/au",
+        Route.render(Route.CountryOf(Country.Code.unsafeFrom("au"))) ==== "#/country/au",
         Route.render(Route.BuiltWithScala) ==== "#/built-with-scala",
       )
     )
@@ -52,7 +52,7 @@ object RouteSpec extends Properties {
       List(
         Route.parse("#/countries/") ==== Some(Route.Countries),
         Route.parse("#countries") ==== Some(Route.Countries),
-        Route.parse("#/country/AU") ==== Some(Route.CountryOf(CountryCode.unsafeFrom("au"))),
+        Route.parse("#/country/AU") ==== Some(Route.CountryOf(Country.Code.unsafeFrom("au"))),
         Route.parse("#/continent/Europe") ==== Some(Route.ContinentOf(Continent.Europe)),
         Route.parse("#/Built-With-Scala/") ==== Some(Route.BuiltWithScala),
       )

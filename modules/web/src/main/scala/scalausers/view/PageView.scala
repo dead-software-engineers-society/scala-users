@@ -24,7 +24,7 @@ object PageView {
     )
 
   /** The number of matching companies of each country that has a match. `None` means no search and no filter. */
-  private type Matches = Option[Map[CountryCode, Int]]
+  private type Matches = Option[Map[Country.Code, Int]]
 
   /** While the search box has text, the page is in results mode: the index of places does not show, so that the
     * companies start under the heading, and the number of matches shows at the search box.

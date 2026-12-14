@@ -14,7 +14,7 @@ final case class Catalog private (countries: List[Country], companies: List[Comp
 object Catalog {
 
   /** The name of a company for the duplicate check: lower case, with each run of white space as one space. */
-  private def nameKey(name: CompanyName): String = name.value.value.toLowerCase.split("\\s+").mkString(" ")
+  private def nameKey(name: Company.Name): String = name.value.value.toLowerCase.split("\\s+").mkString(" ")
 
   private def duplicates[A, K](values: List[A])(key: A => K): List[A] =
     values
@@ -63,7 +63,7 @@ object Catalog {
 
   extension (catalog: Catalog) {
 
-    def country(code: CountryCode): Option[Country] = catalog.countries.find(_.code === code)
+    def country(code: Country.Code): Option[Country] = catalog.countries.find(_.code === code)
   }
 }
 
@@ -71,19 +71,19 @@ object Catalog {
 enum CatalogError derives Eq {
 
   /** The same country code is in the list of countries more than one time. */
-  case DuplicateCountry(country: CountryCode)
+  case DuplicateCountry(country: Country.Code)
 
   /** A company has a country that is not in the list of countries. */
-  case UnknownCountry(company: CompanyName, country: CountryCode)
+  case UnknownCountry(company: Company.Name, country: Country.Code)
 
   /** The same company is in one country more than one time. */
-  case DuplicateCompany(company: CompanyName, country: CountryCode)
+  case DuplicateCompany(company: Company.Name, country: Country.Code)
 
   /** The status does not agree with the evidence date (see [[Status.ofDate]]). */
-  case StatusMismatch(company: CompanyName, country: CountryCode, status: Status, date: EvidenceDate)
+  case StatusMismatch(company: Company.Name, country: Country.Code, status: Status, date: EvidenceDate)
 
   /** A country of the list has no company. */
-  case UnusedCountry(country: CountryCode)
+  case UnusedCountry(country: Country.Code)
 }
 
 object CatalogError {

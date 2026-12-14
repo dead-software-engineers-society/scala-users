@@ -3,7 +3,7 @@ package scalausers.view
 import cats.syntax.all.*
 import scalausers.app.Msg
 import scalausers.directory.{ContinentCount, CountryCount}
-import scalausers.model.{Continent, CountryCode}
+import scalausers.model.{Continent, Country}
 import scalausers.router.Route
 import scalausers.worldmap.WorldMap
 import tyrian.*
@@ -65,7 +65,7 @@ object MapView {
   def plate(
     places: List[ContinentCount],
     highlight: Option[Continent],
-    matches: Option[Map[CountryCode, Int]],
+    matches: Option[Map[Country.Code, Int]],
   ): Html[Msg] = {
     def matchesOf(marker: WorldMap.Marker): Option[Int] =
       matches.map(_.getOrElse(marker.place.country.code, 0))

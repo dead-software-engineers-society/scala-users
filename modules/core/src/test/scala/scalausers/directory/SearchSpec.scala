@@ -22,17 +22,17 @@ object SearchSpec extends Properties {
   )
 
   private val poland: Country = Country(
-    CountryCode.unsafeFrom("pl"),
-    CountryName.unsafeFrom(NonBlankString("Poland")),
+    Country.Code.unsafeFrom("pl"),
+    Country.Name.unsafeFrom(NonBlankString("Poland")),
     Continent.Europe,
-    GeoPoint(Latitude.unsafeFrom(52.0), Longitude.unsafeFrom(19.5)),
+    GeoPoint(GeoPoint.Latitude.unsafeFrom(52.0), GeoPoint.Longitude.unsafeFrom(19.5)),
   )
 
   private val company: Company = Company(
-    CompanyName.unsafeFrom(NonBlankString("VirtusLab")),
+    Company.Name.unsafeFrom(NonBlankString("VirtusLab")),
     poland.code,
-    City.unsafeFrom(NonBlankString("Kraków")),
-    ScalaUse.unsafeFrom(NonBlankString("Scala tooling, including Scala CLI")),
+    Company.City.unsafeFrom(NonBlankString("Kraków")),
+    Company.ScalaUse.unsafeFrom(NonBlankString("Scala tooling, including Scala CLI")),
     Evidence(
       HttpsUrl.unsafeFrom(Uri("https://github.com/VirtusLab/scala-cli")),
       EvidenceType.OpenSource,

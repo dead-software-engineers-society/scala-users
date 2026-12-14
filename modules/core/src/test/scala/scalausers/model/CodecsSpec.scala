@@ -55,18 +55,18 @@ object CodecsSpec extends Properties {
   private val expected: (List[Country], List[Company]) = (
     List(
       Country(
-        CountryCode.unsafeFrom("au"),
-        CountryName.unsafeFrom(NonBlankString("Australia")),
+        Country.Code.unsafeFrom("au"),
+        Country.Name.unsafeFrom(NonBlankString("Australia")),
         Continent.Oceania,
-        GeoPoint(Latitude.unsafeFrom(-25.0), Longitude.unsafeFrom(134.0)),
+        GeoPoint(GeoPoint.Latitude.unsafeFrom(-25.0), GeoPoint.Longitude.unsafeFrom(134.0)),
       )
     ),
     List(
       Company(
-        CompanyName.unsafeFrom(NonBlankString("Scala Shop")),
-        CountryCode.unsafeFrom("au"),
-        City.unsafeFrom(NonBlankString("Sydney")),
-        ScalaUse.unsafeFrom(NonBlankString("Payments backend with Cats Effect")),
+        Company.Name.unsafeFrom(NonBlankString("Scala Shop")),
+        Country.Code.unsafeFrom("au"),
+        Company.City.unsafeFrom(NonBlankString("Sydney")),
+        Company.ScalaUse.unsafeFrom(NonBlankString("Payments backend with Cats Effect")),
         Evidence(
           HttpsUrl.unsafeFrom(Uri("https://example.com/blog/scala")),
           EvidenceType.EngineeringBlog,

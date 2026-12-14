@@ -68,7 +68,7 @@ object Directory {
   /** The number of companies of each country that match the query, from all companies of the catalog.
     * A country with no company that matches is not in the result.
     */
-  def matchCounts(catalog: Catalog, query: Query): Map[CountryCode, Int] =
+  def matchCounts(catalog: Catalog, query: Query): Map[Country.Code, Int] =
     matching(catalog, catalog.companies, query).groupMapReduce(_.country)(_ => 1)(_ + _)
 
   private def sorted(companies: List[Company]): List[Company] =

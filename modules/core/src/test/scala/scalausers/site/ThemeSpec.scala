@@ -2,7 +2,7 @@ package scalausers.site
 
 import hedgehog.*
 import hedgehog.runner.*
-import scalausers.model.CountryCode
+import scalausers.model.Country
 
 object ThemeSpec extends Properties {
 
@@ -60,5 +60,5 @@ object ThemeSpec extends Properties {
       )
     )
 
-  def flagPath: Result = Site.flagPath(CountryCode.unsafeFrom("au")) ==== "flags/au.svg"
+  def flagPath: Result = Site.flagPath(Country.Code.unsafeFrom("au")) ==== "flags/au.svg"
 }

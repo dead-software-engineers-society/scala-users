@@ -3,7 +3,7 @@ package scalausers.router
 import cats.Eq
 import cats.derived.*
 import cats.syntax.all.*
-import scalausers.model.{Continent, CountryCode}
+import scalausers.model.{Continent, Country}
 
 /** The pages of the site. Each one has its own hash, so that a link opens it directly. */
 enum Route derives Eq {
@@ -21,7 +21,7 @@ enum Route derives Eq {
   case Countries
 
   /** One country, for example `#/country/au`. */
-  case CountryOf(country: CountryCode)
+  case CountryOf(country: Country.Code)
 
   /** The page about how this website is built with Scala, at `#/built-with-scala`. */
   case BuiltWithScala
@@ -46,7 +46,7 @@ object Route {
       case List("continents") => Route.Continents.some
       case List("continent", slug) => Continent.fromSlug(slug).map(Route.ContinentOf.apply)
       case List("countries") => Route.Countries.some
-      case List("country", code) => CountryCode.from(code).toOption.map(Route.CountryOf.apply)
+      case List("country", code) => Country.Code.from(code).toOption.map(Route.CountryOf.apply)
       case List("built-with-scala") => Route.BuiltWithScala.some
       case _ => none[Route]
     }

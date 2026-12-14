@@ -9,21 +9,6 @@ import refined4s.modules.extras.derivation.*
 import refined4s.modules.extras.derivation.types.all.given
 import refined4s.types.all.*
 
-/** An ISO 3166-1 alpha-2 country code in lower case, for example `au`.
-  *
-  * The type checks only the shape. `CountriesSpec` in the `gen` module checks each code of the data file
-  * against the ISO list of the JDK.
-  */
-type CountryCode = CountryCode.Type
-object CountryCode extends Refined[String], CirceRefinedCodec[String], CatsEqShow[String], ExtrasRender[String] {
-
-  override def invalidReason(a: String): String =
-    expectedMessage("an ISO 3166-1 alpha-2 country code in lower case, for example `au`")
-
-  override def predicate(a: String): Boolean =
-    a.matches("[a-z]{2}")
-}
-
 /** A URI that uses `https` and has a host with a dot, for example `https://example.org/a`. */
 type HttpsUrl = HttpsUrl.Type
 object HttpsUrl extends Refined[Uri], CirceRefinedCodec[Uri], CatsEqShow[Uri], ExtrasRender[Uri] {
@@ -49,66 +34,4 @@ private[model] object Text {
     !a.value.charAt(0).isWhitespace && !a.value.charAt(a.value.length - 1).isWhitespace
 
   val Expected: String = "a text that has no white space at the start or at the end"
-}
-
-type CompanyName = CompanyName.Type
-object CompanyName
-    extends Refined[NonBlankString],
-      CirceRefinedCodec[NonBlankString],
-      CatsEqShow[NonBlankString],
-      ExtrasRender[NonBlankString] {
-  override def invalidReason(a: NonBlankString): String = expectedMessage(Text.Expected)
-  override def predicate(a: NonBlankString): Boolean    = Text.isTrimmed(a)
-}
-
-type City = City.Type
-object City
-    extends Refined[NonBlankString],
-      CirceRefinedCodec[NonBlankString],
-      CatsEqShow[NonBlankString],
-      ExtrasRender[NonBlankString] {
-  override def invalidReason(a: NonBlankString): String = expectedMessage(Text.Expected)
-  override def predicate(a: NonBlankString): Boolean    = Text.isTrimmed(a)
-}
-
-/** What the company uses Scala for, as one short text. */
-type ScalaUse = ScalaUse.Type
-object ScalaUse
-    extends Refined[NonBlankString],
-      CirceRefinedCodec[NonBlankString],
-      CatsEqShow[NonBlankString],
-      ExtrasRender[NonBlankString] {
-  override def invalidReason(a: NonBlankString): String = expectedMessage(Text.Expected)
-  override def predicate(a: NonBlankString): Boolean    = Text.isTrimmed(a)
-}
-
-type CountryName = CountryName.Type
-object CountryName
-    extends Refined[NonBlankString],
-      CirceRefinedCodec[NonBlankString],
-      CatsEqShow[NonBlankString],
-      ExtrasRender[NonBlankString] {
-  override def invalidReason(a: NonBlankString): String = expectedMessage(Text.Expected)
-  override def predicate(a: NonBlankString): Boolean    = Text.isTrimmed(a)
-}
-
-type Latitude = Latitude.Type
-object Latitude extends Refined[Double], CirceRefinedCodec[Double], CatsEqShow[Double], ExtrasRender[Double] {
-  override def invalidReason(a: Double): String = expectedMessage("a latitude from -90 to 90")
-  override def predicate(a: Double): Boolean    = a >= -90.0 && a <= 90.0
-}
-
-type Longitude = Longitude.Type
-object Longitude
-    extends InlinedRefined[Double],
-      CirceRefinedCodec[Double],
-      CatsEqShow[Double],
-      CatsOrder[Double],
-      ExtrasRender[Double] {
-  override def invalidReason(a: Double): String = expectedMessage("a longitude from -180 to 180")
-  override def predicate(a: Double): Boolean    = a >= -180.0 && a <= 180.0
-
-  override inline def inlinedExpectedValue = "a longitude from -180 to 180"
-
-  override inline def inlinedPredicate(inline a: Double): Boolean = a >= -180.0 && a <= 180.0
 }

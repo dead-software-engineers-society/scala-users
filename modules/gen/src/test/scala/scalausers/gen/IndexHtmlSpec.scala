@@ -168,18 +168,18 @@ object IndexHtmlSpec extends Properties {
     }
 
   def escaped: Result = {
-    val au      = CountryCode.unsafeFrom("au")
+    val au      = Country.Code.unsafeFrom("au")
     val country = Country(
       au,
-      CountryName.unsafeFrom(NonBlankString("Aus<tralia>")),
+      Country.Name.unsafeFrom(NonBlankString("Aus<tralia>")),
       Continent.Oceania,
-      GeoPoint(Latitude.unsafeFrom(-25.0), Longitude.unsafeFrom(134.0)),
+      GeoPoint(GeoPoint.Latitude.unsafeFrom(-25.0), GeoPoint.Longitude.unsafeFrom(134.0)),
     )
     val company = Company(
-      CompanyName.unsafeFrom(NonBlankString("""Fish & <Chips> "Ltd"""")),
+      Company.Name.unsafeFrom(NonBlankString("""Fish & <Chips> "Ltd"""")),
       au,
-      City.unsafeFrom(NonBlankString("Syd'ney")),
-      ScalaUse.unsafeFrom(NonBlankString("<script>alert(1)</script>")),
+      Company.City.unsafeFrom(NonBlankString("Syd'ney")),
+      Company.ScalaUse.unsafeFrom(NonBlankString("<script>alert(1)</script>")),
       Evidence(
         HttpsUrl.unsafeFrom(Uri("https://example.com/a?b=1&c='2'")),
         EvidenceType.EngineeringBlog,
