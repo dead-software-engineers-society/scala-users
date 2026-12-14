@@ -183,7 +183,7 @@ object IndexHtmlSpec extends Properties {
       Evidence(
         HttpsUrl.unsafeFrom(Uri("https://example.com/a?b=1&c='2'")),
         EvidenceType.EngineeringBlog,
-        EvidenceDate.OfMonth(EvidenceDate.Year(2024), EvidenceDate.Month(Month(5))),
+        EvidenceDate.OfYearMonth(EvidenceDate.Year(2024), EvidenceDate.Month(Month(5))),
       ),
       Status.Active,
     )

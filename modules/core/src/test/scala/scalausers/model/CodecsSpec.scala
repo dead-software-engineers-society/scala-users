@@ -70,7 +70,7 @@ object CodecsSpec extends Properties {
         Evidence(
           HttpsUrl.unsafeFrom(Uri("https://example.com/blog/scala")),
           EvidenceType.EngineeringBlog,
-          EvidenceDate.OfMonth(EvidenceDate.Year(2024), EvidenceDate.Month(Month(5))),
+          EvidenceDate.OfYearMonth(EvidenceDate.Year(2024), EvidenceDate.Month(Month(5))),
         ),
         Status.Active,
       )
@@ -149,7 +149,7 @@ object CodecsSpec extends Properties {
     Result.all(
       List(
         decoded("\"2024-05\"", "active") ==== Right(
-          List(EvidenceDate.OfMonth(EvidenceDate.Year(2024), EvidenceDate.Month(Month(5))))
+          List(EvidenceDate.OfYearMonth(EvidenceDate.Year(2024), EvidenceDate.Month(Month(5))))
         ),
         decoded("\"2016\"", "old-evidence") ==== Right(
           List(EvidenceDate.OfYear(EvidenceDate.Year(2016)))

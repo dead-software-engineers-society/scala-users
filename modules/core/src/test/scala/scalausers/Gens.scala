@@ -28,7 +28,7 @@ object Gens {
       for {
         year  <- genYear
         month <- genMonth
-      } yield EvidenceDate.OfMonth(year, month),
+      } yield EvidenceDate.OfYearMonth(year, month),
     )
 
   /** Text with letters, digits and single spaces, and no space at the start or at the end. */

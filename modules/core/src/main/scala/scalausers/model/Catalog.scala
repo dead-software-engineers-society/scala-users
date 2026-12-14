@@ -91,15 +91,15 @@ object CatalogError {
 
   def message(error: CatalogError): String = error match {
     case CatalogError.DuplicateCountry(country) =>
-      s"The country `${country.render}` is in `countries` more than one time."
+      render"The country `$country` is in `countries` more than one time."
     case CatalogError.UnknownCountry(company, country) =>
-      s"The company `${company.render}` has the country `${country.render}`, which is not in `countries`."
+      render"The company `$company` has the country `$country`, which is not in `countries`."
     case CatalogError.DuplicateCompany(company, country) =>
-      s"The company `${company.render}` is in the country `${country.render}` more than one time."
+      render"The company `$company` is in the country `$country` more than one time."
     case CatalogError.StatusMismatch(company, country, status, date) =>
       s"The company `${company.render}` (`${country.render}`) has the status `${Status.slug(status)}`, but its evidence date " +
-        s"${EvidenceDate.render(date)} needs the status `${Status.slug(Status.ofDate(date))}`."
+        s"${date.render} needs the status `${Status.slug(Status.ofDate(date))}`."
     case CatalogError.UnusedCountry(country) =>
-      s"The country `${country.render}` has no company."
+      render"The country `$country` has no company."
   }
 }
