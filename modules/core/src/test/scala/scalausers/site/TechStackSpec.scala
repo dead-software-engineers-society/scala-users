@@ -106,7 +106,7 @@ object TechStackSpec extends Properties {
         TechStack.groups.map(group => TechStack.tools(group).map(nameOf)) ==== List(
           List("Scala 3", "Scala.js"),
           List("Tyrian", "Cats Effect", "scalajs-dom"),
-          List("Cats", "Kittens", "circe", "circe-yaml", "refined4s"),
+          List("Cats", "Kittens", "circe", "circe-yaml", "refined4s", "extras"),
           List("Hedgehog"),
           List("sbt", "Vite", "GitHub Pages"),
         ),
