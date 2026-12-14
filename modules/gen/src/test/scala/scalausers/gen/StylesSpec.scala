@@ -18,12 +18,12 @@ object StylesSpec extends Properties {
       badge
     ),
     example(
-      "the header has two rows from 641px to 1120px: the name, the badge and the theme buttons, then the views and the link to add a company",
+      "the header has two rows from 641px to 1220px: the name, the badge and the theme buttons, then the views and the link to add a company",
       tabletHeader
     ),
     example(
-      "on a phone, the link to add a company is an outlined button with the full width in the third row of the header, and its icons show only on a phone",
-      phoneAddCompany
+      "the link to add a company is an outlined button with its icons at every width, and on a phone it has the full width in the third row of the header",
+      addCompanyButton
     ),
   )
 
@@ -86,7 +86,7 @@ object StylesSpec extends Properties {
   private def narrowScreen(css: String): String = mediaBlock(css, "@media (max-width: 640px) {")
 
   /** The text of the media query for a tablet or a narrow window, up to the next media query. */
-  private def tabletScreen(css: String): String = mediaBlock(css, "@media (min-width: 641px) and (max-width: 1120px) {")
+  private def tabletScreen(css: String): String = mediaBlock(css, "@media (min-width: 641px) and (max-width: 1220px) {")
 
   /** The declarations of the rule that has only the selector `name`, with the indentation `indent`, if there is one. */
   private def declarations(css: String, indent: String, name: String): Option[String] = {
@@ -150,7 +150,7 @@ object StylesSpec extends Properties {
       case Left(error) => Result.failure.log(error)
     }
 
-  def phoneAddCompany: Result =
+  def addCompanyButton: Result =
     styles match {
       case Right(css) =>
         val narrow                = narrowScreen(css)
@@ -158,17 +158,20 @@ object StylesSpec extends Properties {
         def onPhone(name: String) = declarations(narrow, "  ", name)
         Result.all(
           List(
-            has(wide(".gh .icon"), "display: none;"),
+            has(wide(".gh"), "display: flex;"),
+            has(wide(".gh"), "height: 40px;"),
+            has(wide(".gh"), "padding: 0 14px;"),
+            has(wide(".gh"), "border: 1.5px solid var(--accent);"),
+            has(wide(".gh"), "color: var(--accent-ink);"),
+            has(wide(".gh"), "font-size: 15px;"),
+            has(wide(".gh"), "flex: none;"),
+            Result.assert(!css.contains(".gh .icon {\n  display: none;")).log("the icons show at every width"),
             Result.assert(!onPhone(".gh").exists(_.contains("display: none;"))).log(onPhone(".gh").toString),
             has(onPhone(".top-right"), "display: contents;"),
             has(onPhone(".gh"), "order: 4;"),
             has(onPhone(".gh"), "flex: 1 1 100%;"),
-            has(onPhone(".gh"), "display: flex;"),
-            has(onPhone(".gh"), "height: 40px;"),
-            has(onPhone(".gh"), "border: 1.5px solid var(--accent);"),
-            has(onPhone(".gh"), "color: var(--accent-ink);"),
-            has(onPhone(".gh .icon"), "display: block;"),
             has(onPhone(".views"), "order: 3;"),
+            Result.assert(!css.contains("max-width: 1120px")).log("one row starts at 1221px, not 1121px"),
           )
         )
       case Left(error) => Result.failure.log(error)

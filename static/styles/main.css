@@ -289,20 +289,32 @@ h1:focus {
   gap: 16px;
 }
 
+/* The link to add a company is an outlined button with a plus sign and an arrow, so that a user sees it and sees that
+   it is a button. */
 .gh {
-  font-size: 14px;
-  color: var(--text2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: none;
+  height: 40px;
+  padding: 0 14px;
+  border: 1.5px solid var(--accent);
+  border-radius: 10px;
+  color: var(--accent-ink);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 140ms var(--ease);
 }
 
 .gh:hover {
-  color: var(--text);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  background: var(--raised);
 }
 
-/* The icons of the link to add a company show only on a phone (see the end of this file). */
 .gh .icon {
-  display: none;
+  flex: none;
+  stroke-width: 2;
 }
 
 .theme-switch {
@@ -1211,34 +1223,11 @@ select {
     white-space: nowrap;
   }
 
-  /* The link to add a company is a button with the full width in a third row, so that a phone user sees it and sees
-     that it is a button. */
+  /* The button to add a company has the full width, in a third row. */
   .gh {
     order: 4;
     flex: 1 1 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    height: 40px;
     margin-top: 6px;
-    border: 1.5px solid var(--accent);
-    border-radius: 10px;
-    color: var(--accent-ink);
-    font-size: 15px;
-    font-weight: 600;
-  }
-
-  .gh:hover {
-    background: var(--raised);
-    color: var(--accent-ink);
-    text-decoration: none;
-  }
-
-  .gh .icon {
-    display: block;
-    flex: none;
-    stroke-width: 2;
   }
 
   .stack-cards {
@@ -1311,10 +1300,10 @@ select {
   }
 }
 
-/* The header needs about 1074px for one row. From 641px to 1120px (with space for a font that is a little wider in a
+/* The header needs about 1165px for one row. From 641px to 1220px (with space for a font that is a little wider in a
    different browser), it has two rows: the name of the site, the badge and the theme buttons, then the views and the
-   link to add a company. */
-@media (min-width: 641px) and (max-width: 1120px) {
+   button to add a company. */
+@media (min-width: 641px) and (max-width: 1220px) {
   .top .wrap {
     height: auto;
     flex-wrap: wrap;
