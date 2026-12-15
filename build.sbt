@@ -28,6 +28,7 @@ lazy val core = crossProject(JSPlatform, JVMPlatform)
       libs.kittens,
       libs.circeCore,
       libs.circeParser,
+      libs.circeGeneric,
       libs.refined4sCore,
       libs.refined4sCirce,
       libs.refined4sCats,

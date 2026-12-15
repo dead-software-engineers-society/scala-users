@@ -44,8 +44,9 @@ object ProjectInfo {
     /* Derives the type class instances of Cats, for example `derives Eq`. */
     lazy val kittens = "org.typelevel" %% "kittens" % props.KittensVersion
 
-    lazy val circeCore   = "io.circe" %% "circe-core"   % props.CirceVersion
-    lazy val circeParser = "io.circe" %% "circe-parser" % props.CirceVersion
+    lazy val circeCore    = "io.circe" %% "circe-core"    % props.CirceVersion
+    lazy val circeParser  = "io.circe" %% "circe-parser"  % props.CirceVersion
+    lazy val circeGeneric = "io.circe" %% "circe-generic" % props.CirceVersion
 
     /* JVM only: `gen` reads the YAML data file with it. `v12` is the parser for YAML 1.2, in which the
      * country code of Norway, `no`, is a string and not the boolean `false`.

@@ -3,6 +3,7 @@ package scalausers.model
 import hedgehog.*
 import hedgehog.runner.*
 import cats.syntax.all.*
+import hedgehog.core.SourcePos
 import io.circe.parser.decode
 import io.circe.syntax.*
 import refined4s.types.all.*
@@ -97,7 +98,7 @@ object CodecsSpec extends Properties {
     ),
   )
 
-  private def failsWith(raw: String, part: String): Result =
+  private def failsWith(raw: String, part: String)(using SourcePos): Result =
     decode[Catalog](raw) match {
       case Left(error) =>
         Result.assert(error.getMessage.contains(part)).log(s"The error [${error.getMessage}] has no [$part]")
