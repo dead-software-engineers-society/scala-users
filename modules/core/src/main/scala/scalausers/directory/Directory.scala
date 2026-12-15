@@ -19,6 +19,12 @@ final case class ContinentCount(continent: Continent, count: Int, countries: Lis
 final case class CompanyGroup(title: String, route: Route, country: Option[Country], companies: List[CompanyLocation])
     derives Eq
 
+/** An office of a company with no Scala work of its own, for the list of the company page. */
+final case class OfficePlace(country: Country, city: Option[Company.City]) derives Eq
+
+/** The offices of a company on one continent, in the order of the names of their countries. */
+final case class OfficeGroup(continent: Continent, offices: List[OfficePlace]) derives Eq
+
 /** The companies of a page: one list, or groups with headings. */
 enum Listing derives Eq {
   case Flat(companies: List[CompanyLocation])
@@ -62,8 +68,41 @@ object Directory {
       .sortBy(place => -place.count)
   }
 
+  private def countryName(catalog: Catalog, code: Country.Code): String =
+    catalog.country(code).fold(code.value)(_.name.value.value)
+
+  /** The cards of a company page: the headquarters, then each office with its own Scala work, in the order of the
+    * names of their countries.
+    */
+  def workCards(catalog: Catalog, company: Company): List[CompanyLocation] =
+    CompanyLocation(company, company.headquarters) ::
+      company
+        .offices
+        .filter(_.work.isDefined)
+        .sortBy(office => countryName(catalog, office.country))
+        .map(CompanyLocation(company, _))
+
+  /** The offices of a company with no Scala work of their own, in groups by continent, in the order of
+    * [[Continent.all]]. A continent with no such office is not in the result.
+    */
+  def otherOffices(catalog: Catalog, company: Company): List[OfficeGroup] = {
+    val places = company
+      .offices
+      .filter(_.work.isEmpty)
+      .flatMap(office => catalog.country(office.country).map(OfficePlace(_, office.city)))
+      .sortBy(_.country.name.value.value)
+    Continent.all.flatMap { continent =>
+      val offices = places.filter(_.country.continent === continent)
+      Option.when(offices.nonEmpty)(OfficeGroup(continent, offices))
+    }
+  }
+
+  /** The countries where a company has its headquarters or an office. */
+  def countriesOf(company: Company): Set[Country.Code] = company.locations.map(_.country).toSet
+
   /** The companies that belong to a page, before the search and the filters. The page of all companies has each
-    * company one time, in its headquarters. The continents view has each company one time in each continent.
+    * company one time, in its headquarters. The continents view has each company one time in each continent. A
+    * company page has the cards of [[workCards]].
     */
   def inScope(catalog: Catalog, route: Route): List[CompanyLocation] = route match {
     case Route.All =>
@@ -77,6 +116,8 @@ object Directory {
       entries(catalog).filter(entry => codes.contains(entry.location.country))
     case Route.CountryOf(code) =>
       entries(catalog).filter(_.location.country === code)
+    case Route.CompanyOf(slug) =>
+      catalog.company(slug).toList.flatMap(workCards(catalog, _))
     // The page about the site lists no companies.
     case Route.BuiltWithScala =>
       Nil
@@ -104,7 +145,8 @@ object Directory {
     */
   def listing(catalog: Catalog, route: Route, query: Query): Listing = {
     val continents = continentOf(catalog)
-    val matching   = sorted(Directory.matching(catalog, inScope(catalog, route), query))
+    val found      = Directory.matching(catalog, inScope(catalog, route), query)
+    val matching   = sorted(found)
 
     def byCountry(countries: List[Country]): List[CompanyGroup] =
       countries.sortBy(_.name.value.value).flatMap { country =>
@@ -117,6 +159,9 @@ object Directory {
     route match {
       case Route.All | Route.CountryOf(_) | Route.BuiltWithScala =>
         Listing.Flat(matching)
+      // The headquarters stays first.
+      case Route.CompanyOf(_) =>
+        Listing.Flat(found)
       case Route.Continents =>
         Listing.Grouped(places(catalog).flatMap { place =>
           val companies = matching.filter(entry => continents.get(entry.location.country).contains(place.continent))

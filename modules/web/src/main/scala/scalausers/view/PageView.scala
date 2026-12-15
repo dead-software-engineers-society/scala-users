@@ -3,7 +3,7 @@ package scalausers.view
 import cats.syntax.all.*
 import extras.render.syntax.*
 import scalausers.app.{DataState, LoadError, Model, Msg, Page}
-import scalausers.directory.{ContinentCount, Directory, Query}
+import scalausers.directory.{ContinentCount, Directory, OfficeGroup, OfficePlace, Query}
 import scalausers.model.*
 import scalausers.router.Route
 import scalausers.site.Site
@@ -120,6 +120,71 @@ object PageView {
       )
     )
 
+  /** "Headquarters in Singapore, Singapore, and offices in 23 other countries". */
+  def companyLede(catalog: Catalog, company: Company): String = {
+    val headquarters = company.headquarters
+    val country = catalog.country(headquarters.country).fold(headquarters.country.render.toUpperCase)(_.name.render)
+    val place   = s"Headquarters in ${headquarters.city.render}, $country"
+    company.offices.length match {
+      case 0 => place
+      case 1 => s"$place, and an office in 1 other country"
+      case count => s"$place, and offices in ${count.toString} other countries"
+    }
+  }
+
+  private def officePlace(place: OfficePlace): Html[Msg] =
+    li(
+      a(href := Route.render(Route.CountryOf(place.country.code)))(
+        Ui.flag(place.country.code),
+        text((place.city.map(_.render).toList :+ place.country.name.render).mkString(", ")),
+      )
+    )
+
+  private def officeGroup(group: OfficeGroup): Html[Msg] =
+    div(cls := "office-group")(
+      h3(text(Continent.name(group.continent))),
+      ul(cls := "office-list")(group.offices.map(officePlace)),
+    )
+
+  /** The page of one company: the head with the map, the cards of the headquarters and of each office with Scala work,
+    * then the other offices as links to their countries. The page has no search box and no filters.
+    */
+  private def companyOf(catalog: Catalog, places: List[ContinentCount], company: Company): List[Html[Msg]] = {
+    val headquarters = catalog.country(company.headquarters.country)
+    val crumbsTo     = ("Continents" -> Route.Continents) :: headquarters
+      .toList
+      .flatMap(country =>
+        List(
+          Continent.name(country.continent) -> Route.ContinentOf(country.continent),
+          country.name.render               -> Route.CountryOf(country.code),
+        )
+      )
+    val others       = Directory.otherOffices(catalog, company)
+    val otherCount   = others.map(_.offices.length).sum
+    val head         = section(cls := "head split")(
+      div(
+        crumbs(crumbsTo),
+        pageTitle(List(text(company.name.render))),
+        p(cls := "lede")(text(companyLede(catalog, company))),
+      ),
+      MapView.companyPlate(places, company, Directory.countriesOf(company)),
+    )
+    val cards        = section(cls := "group")(
+      h2(cls := "sec")(text("Headquarters and Scala work")),
+      ul(cls := "cards")(
+        Directory
+          .workCards(catalog, company)
+          .map(CardsView.card(catalog, CardsView.NameLevel.Three, CardsView.CardPlace.OnCompanyPage))
+      ),
+    )
+    val offices      = Option.when(others.nonEmpty)(
+      section(cls := "group offices-of")(
+        h2(cls := "sec")(text(s"Other offices, ${Ui.countries(otherCount)}")) :: others.map(officeGroup)
+      )
+    )
+    List(head, cards) ++ offices.toList
+  }
+
   private def message(heading: String, body: String, link: (String, Route)): List[Html[Msg]] = {
     val (name, route) = link
     List(
@@ -147,7 +212,7 @@ object PageView {
       case Route.All => none[FiltersView.SearchSize]
       case Route.Continents | Route.Countries | Route.ContinentOf(_) | Route.CountryOf(_) =>
         FiltersView.SearchSize.Small.some
-      case Route.BuiltWithScala => none[FiltersView.SearchSize]
+      case Route.CompanyOf(_) | Route.BuiltWithScala => none[FiltersView.SearchSize]
     }
     List[Html[Msg]](
       h2(cls := "vh")(text("Companies")),
@@ -177,6 +242,17 @@ object PageView {
               "No companies for this country",
               s"The data has no company in a country with the code ${code.render.toUpperCase}.",
               "All countries" -> Route.Countries,
+            )
+        }
+      case Page.Known(Route.CompanyOf(slug)) =>
+        catalog.company(slug) match {
+          case Some(company) =>
+            companyOf(catalog, places, company)
+          case None =>
+            message(
+              "No company with this address",
+              s"The data has no company with the address ${slug.render}.",
+              "All companies" -> Route.All,
             )
         }
       case Page.Known(Route.BuiltWithScala) => BuiltWithView.page
@@ -215,7 +291,8 @@ object PageView {
     case Page.Known(Route.BuiltWithScala) => BuiltWithView.page
     // Each route is named, so that the compiler asks about a new route: does its page need the data?
     case Page.Known(
-          Route.All | Route.Continents | Route.Countries | Route.ContinentOf(_) | Route.CountryOf(_)
+          Route.All | Route.Continents | Route.Countries | Route.ContinentOf(_) | Route.CountryOf(_) |
+          Route.CompanyOf(_)
         ) | Page.NotFound(_) =>
       model.data match {
         case DataState.Loading => loading

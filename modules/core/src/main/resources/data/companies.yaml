@@ -4,6 +4,9 @@
 # it to `offices` of the company, in the order of the country codes. The build decodes and validates this file
 # (`sbt test`), and fails when an entry is not valid.
 #
+# - `slug`: the last part of the address of the company page, for example `x-twitter` for `#/company/x-twitter`. Use
+#   lower-case letters and digits, with one `-` between 2 groups. Make it from the name, and do not change it when the
+#   name changes, so that the links to the page continue to work. Each company must have its own slug.
 # - `headquarters`: the country and the city of the main office of the company.
 # - `offices`: each other country where the company has an office. The city is optional.
 # - `country`: the ISO 3166-1 alpha-2 code in lower case, in quotation marks. It must be in `countries`.
@@ -502,6 +505,7 @@ countries:
 
 companies:
   - name: "Adevinta / Marktplaats"
+    slug: "adevinta-marktplaats"
     headquarters:
       country: "nl"
       city: "Amsterdam"
@@ -512,6 +516,7 @@ companies:
         date: "2024-10"
       status: active
   - name: "Adevinta Spain"
+    slug: "adevinta-spain"
     headquarters:
       country: "es"
       city: "Barcelona"
@@ -522,6 +527,7 @@ companies:
         date: "2024-10"
       status: active
   - name: "Adidas"
+    slug: "adidas"
     headquarters:
       country: "de"
       city: "Herzogenaurach"
@@ -555,6 +561,7 @@ companies:
       - country: "us"
       - country: "za"
   - name: "Agile Lab"
+    slug: "agile-lab"
     headquarters:
       country: "it"
       city: "Turin"
@@ -565,6 +572,7 @@ companies:
         date: "2026-06"
       status: active
   - name: "Agoda"
+    slug: "agoda"
     headquarters:
       country: "sg"
       city: "Singapore"
@@ -607,6 +615,7 @@ companies:
       - country: "us"
       - country: "vn"
   - name: "Airbnb"
+    slug: "airbnb"
     headquarters:
       country: "us"
       city: "San Francisco, CA"
@@ -630,6 +639,7 @@ companies:
       - country: "mx"
       - country: "sg"
   - name: "Alibaba"
+    slug: "alibaba"
     headquarters:
       country: "cn"
       city: "Hangzhou"
@@ -653,6 +663,7 @@ companies:
       - country: "tw"
       - country: "us"
   - name: "Allan Gray"
+    slug: "allan-gray"
     headquarters:
       country: "za"
       city: "Cape Town"
@@ -666,6 +677,7 @@ companies:
       - country: "bw"
       - country: "na"
   - name: "Allegro"
+    slug: "allegro"
     headquarters:
       country: "pl"
       city: "Poznań"
@@ -678,6 +690,7 @@ companies:
     offices:
       - country: "cz"
   - name: "Anduin Transactions"
+    slug: "anduin-transactions"
     headquarters:
       country: "us"
       city: "Los Altos"
@@ -691,6 +704,7 @@ companies:
           date: "2026"
         status: active
   - name: "Assured"
+    slug: "assured"
     headquarters:
       country: "jp"
       city: "Tokyo"
@@ -701,6 +715,7 @@ companies:
         date: "2024-06"
       status: active
   - name: "AutoScout24"
+    slug: "autoscout24"
     headquarters:
       country: "de"
       city: "Munich"
@@ -716,6 +731,7 @@ companies:
       - country: "it"
       - country: "nl"
   - name: "Avast"
+    slug: "avast"
     headquarters:
       country: "cz"
       city: "Prague"
@@ -726,6 +742,7 @@ companies:
         date: "2026-06"
       status: active
   - name: "AVSystem"
+    slug: "avsystem"
     headquarters:
       country: "pl"
       city: "Kraków"
@@ -741,6 +758,7 @@ companies:
       - country: "se"
       - country: "us"
   - name: "BBC"
+    slug: "bbc"
     headquarters:
       country: "gb"
       city: "London / Salford"
@@ -767,6 +785,7 @@ companies:
       - country: "us"
       - country: "za"
   - name: "Bestmile"
+    slug: "bestmile"
     headquarters:
       country: "ch"
       city: "Lausanne"
@@ -778,6 +797,7 @@ companies:
       status: old-evidence
     closed: "2023-11"
   - name: "Bol.com"
+    slug: "bol-com"
     headquarters:
       country: "nl"
       city: "Utrecht"
@@ -788,6 +808,7 @@ companies:
         date: "2021-09"
       status: old-evidence
   - name: "Box"
+    slug: "box"
     headquarters:
       country: "us"
       city: "Redwood City, CA"
@@ -807,6 +828,7 @@ companies:
       - country: "nl"
       - country: "pl"
   - name: "buildo"
+    slug: "buildo"
     headquarters:
       country: "it"
       city: "Milan"
@@ -817,6 +839,7 @@ companies:
         date: "2026-11"
       status: active
   - name: "Capital One"
+    slug: "capital-one"
     headquarters:
       country: "us"
       city: "Tysons"
@@ -833,6 +856,7 @@ companies:
       - country: "in"
       - country: "mx"
   - name: "CERN"
+    slug: "cern"
     headquarters:
       country: "ch"
       city: "Meyrin"
@@ -846,6 +870,7 @@ companies:
     offices:
       - country: "fr"
   - name: "Chatwork"
+    slug: "chatwork"
     headquarters:
       country: "jp"
       city: "Tokyo"
@@ -857,6 +882,7 @@ companies:
       status: old-evidence
       team-city: "Osaka"
   - name: "ClearScore"
+    slug: "clearscore"
     headquarters:
       country: "gb"
       city: "London"
@@ -871,6 +897,7 @@ companies:
       - country: "ca"
       - country: "za"
   - name: "Cleverbase"
+    slug: "cleverbase"
     headquarters:
       country: "nl"
       city: "The Hague"
@@ -881,6 +908,7 @@ companies:
         date: "2026-09"
       status: active
   - name: "Codacy"
+    slug: "codacy"
     headquarters:
       country: "pt"
       city: "Lisbon"
@@ -891,6 +919,7 @@ companies:
         date: "2026-12"
       status: active
   - name: "codecentric"
+    slug: "codecentric"
     headquarters:
       country: "de"
       city: "Solingen"
@@ -901,6 +930,7 @@ companies:
         date: "2026-12"
       status: active
   - name: "Codestar"
+    slug: "codestar"
     headquarters:
       country: "nl"
       city: "Nieuwegein"
@@ -911,6 +941,7 @@ companies:
         date: "2020-04"
       status: old-evidence
   - name: "Cognite"
+    slug: "cognite"
     headquarters:
       country: "us"
       city: "Tempe"
@@ -926,6 +957,7 @@ companies:
           date: "2026-12"
         status: active
   - name: "Colisweb"
+    slug: "colisweb"
     headquarters:
       country: "fr"
       city: "Lille"
@@ -936,6 +968,7 @@ companies:
         date: "2023-09"
       status: active
   - name: "Collibra"
+    slug: "collibra"
     headquarters:
       country: "be"
       city: "Brussels"
@@ -958,6 +991,7 @@ companies:
       - country: "se"
       - country: "us"
   - name: "commercetools"
+    slug: "commercetools"
     headquarters:
       country: "de"
       city: "Munich"
@@ -974,6 +1008,7 @@ companies:
       - country: "sg"
       - country: "us"
   - name: "Conduktor"
+    slug: "conduktor"
     headquarters:
       country: "us"
       city: "New York"
@@ -988,6 +1023,7 @@ companies:
         status: active
       - country: "gb"
   - name: "Contentsquare"
+    slug: "contentsquare"
     headquarters:
       country: "fr"
       city: "Paris"
@@ -1012,6 +1048,7 @@ companies:
       - country: "sg"
       - country: "us"
   - name: "Coralogix"
+    slug: "coralogix"
     headquarters:
       country: "il"
       city: "Ramat Gan"
@@ -1030,6 +1067,7 @@ companies:
       - country: "ro"
       - country: "us"
   - name: "Coursera"
+    slug: "coursera"
     headquarters:
       country: "us"
       city: "Mountain View, CA"
@@ -1044,6 +1082,7 @@ companies:
       - country: "ca"
       - country: "gb"
   - name: "Creditas"
+    slug: "creditas"
     headquarters:
       country: "br"
       city: "São Paulo"
@@ -1057,6 +1096,7 @@ companies:
       - country: "es"
       - country: "mx"
   - name: "Criteo"
+    slug: "criteo"
     headquarters:
       country: "fr"
       city: "Paris"
@@ -1086,6 +1126,7 @@ companies:
       - country: "sg"
       - country: "us"
   - name: "CyberAgent"
+    slug: "cyberagent"
     headquarters:
       country: "jp"
       city: "Tokyo"
@@ -1096,6 +1137,7 @@ companies:
         date: "2023-04"
       status: active
   - name: "Databricks"
+    slug: "databricks"
     headquarters:
       country: "us"
       city: "San Francisco, CA"
@@ -1127,6 +1169,7 @@ companies:
       - country: "se"
       - country: "sg"
   - name: "DBS Bank"
+    slug: "dbs-bank"
     headquarters:
       country: "sg"
       city: "Singapore"
@@ -1156,6 +1199,7 @@ companies:
       - country: "us"
       - country: "vn"
   - name: "dé VakantieDiscounter"
+    slug: "de-vakantiediscounter"
     headquarters:
       country: "nl"
       city: "Amsterdam"
@@ -1166,6 +1210,7 @@ companies:
         date: "2026-12"
       status: active
   - name: "Despegar"
+    slug: "despegar"
     headquarters:
       country: "ar"
       city: "Buenos Aires"
@@ -1176,6 +1221,7 @@ companies:
         date: "2021-06"
       status: old-evidence
   - name: "Deutsche Bank"
+    slug: "deutsche-bank"
     headquarters:
       country: "de"
       city: "Frankfurt am Main"
@@ -1202,6 +1248,7 @@ companies:
       - country: "sg"
       - country: "us"
   - name: "Deutsche Telekom IoT"
+    slug: "deutsche-telekom-iot"
     headquarters:
       country: "de"
       city: "Bonn"
@@ -1212,6 +1259,7 @@ companies:
         date: "2026-12"
       status: active
   - name: "Devsisters"
+    slug: "devsisters"
     headquarters:
       country: "kr"
       city: "Seoul"
@@ -1226,6 +1274,7 @@ companies:
       - country: "tw"
       - country: "us"
   - name: "DHL Parcel The Netherlands"
+    slug: "dhl-parcel-the-netherlands"
     headquarters:
       country: "nl"
       city: "Utrecht"
@@ -1236,6 +1285,7 @@ companies:
         date: "2026-12"
       status: active
   - name: "Didi"
+    slug: "didi"
     headquarters:
       country: "cn"
       city: "Beijing"
@@ -1246,6 +1296,7 @@ companies:
         date: "2021-01"
       status: old-evidence
   - name: "Disney Streaming"
+    slug: "disney-streaming"
     headquarters:
       country: "us"
       city: "New York, NY"
@@ -1256,6 +1307,7 @@ companies:
         date: "2026-12"
       status: active
   - name: "Dream11"
+    slug: "dream11"
     headquarters:
       country: "in"
       city: "Mumbai"
@@ -1266,6 +1318,7 @@ companies:
         date: "2022-05"
       status: active
   - name: "Dwango"
+    slug: "dwango"
     headquarters:
       country: "jp"
       city: "Tokyo"
@@ -1276,6 +1329,7 @@ companies:
         date: "2019-09"
       status: old-evidence
   - name: "Dynatrace"
+    slug: "dynatrace"
     headquarters:
       country: "us"
       city: "Boston"
@@ -1308,6 +1362,7 @@ companies:
       - country: "pl"
       - country: "sg"
   - name: "e.near"
+    slug: "e-near"
     headquarters:
       country: "pt"
       city: "Lisbon"
@@ -1318,6 +1373,7 @@ companies:
         date: "2026-12"
       status: active
   - name: "E.ON"
+    slug: "e-on"
     headquarters:
       country: "de"
       city: "Essen"
@@ -1331,6 +1387,7 @@ companies:
       - country: "gb"
       - country: "se"
   - name: "eBay"
+    slug: "ebay"
     headquarters:
       country: "us"
       city: "San Jose, CA"
@@ -1345,6 +1402,7 @@ companies:
       - country: "de"
       - country: "il"
   - name: "EDF"
+    slug: "edf"
     headquarters:
       country: "fr"
       city: "Paris"
@@ -1362,6 +1420,7 @@ companies:
       - country: "gb"
       - country: "us"
   - name: "Ematiq"
+    slug: "ematiq"
     headquarters:
       country: "cz"
       city: "Prague"
@@ -1372,6 +1431,7 @@ companies:
         date: "2023-05"
       status: active
   - name: "Enel X"
+    slug: "enel-x"
     headquarters:
       country: "it"
       city: "Rome"
@@ -1386,6 +1446,7 @@ companies:
       - country: "br"
       - country: "jp"
   - name: "Evolution"
+    slug: "evolution"
     headquarters:
       country: "se"
       city: "Stockholm"
@@ -1412,6 +1473,7 @@ companies:
       - country: "ro"
       - country: "us"
   - name: "Famly"
+    slug: "famly"
     headquarters:
       country: "dk"
       city: "Copenhagen"
@@ -1426,6 +1488,7 @@ companies:
       - country: "gb"
       - country: "us"
   - name: "Feedzai"
+    slug: "feedzai"
     headquarters:
       country: "us"
       city: "New York"
@@ -1440,6 +1503,7 @@ companies:
           date: "2026-08"
         status: active
   - name: "FINN.no"
+    slug: "finn-no"
     headquarters:
       country: "no"
       city: "Oslo"
@@ -1450,6 +1514,7 @@ companies:
         date: "2022-01"
       status: active
   - name: "FLINTERS"
+    slug: "flinters"
     headquarters:
       country: "jp"
       city: "Tokyo"
@@ -1462,6 +1527,7 @@ companies:
     offices:
       - country: "vn"
   - name: "FLINTERS VIETNAM"
+    slug: "flinters-vietnam"
     headquarters:
       country: "vn"
       city: "Hanoi"
@@ -1474,6 +1540,7 @@ companies:
     offices:
       - country: "jp"
   - name: "Flipkart"
+    slug: "flipkart"
     headquarters:
       country: "in"
       city: "Bengaluru"
@@ -1484,6 +1551,7 @@ companies:
         date: "2018-07"
       status: old-evidence
   - name: "FOLIO"
+    slug: "folio"
     headquarters:
       country: "jp"
       city: "Tokyo"
@@ -1494,6 +1562,7 @@ companies:
         date: "2024-06"
       status: active
   - name: "Foursquare"
+    slug: "foursquare"
     headquarters:
       country: "us"
       city: "New York, NY"
@@ -1507,6 +1576,7 @@ companies:
       - country: "rs"
       - country: "sg"
   - name: "Free2Move"
+    slug: "free2move"
     headquarters:
       country: "fr"
       city: "Paris"
@@ -1520,6 +1590,7 @@ companies:
       - country: "es"
       - country: "it"
   - name: "Funds"
+    slug: "funds"
     headquarters:
       country: "jp"
       city: "Tokyo"
@@ -1532,6 +1603,7 @@ companies:
     offices:
       - country: "sg"
   - name: "Globo"
+    slug: "globo"
     headquarters:
       country: "br"
       city: "Rio de Janeiro"
@@ -1542,6 +1614,7 @@ companies:
         date: "2022-04"
       status: active
   - name: "Grab"
+    slug: "grab"
     headquarters:
       country: "sg"
       city: "Singapore"
@@ -1560,6 +1633,7 @@ companies:
       - country: "th"
       - country: "vn"
   - name: "Halcyon"
+    slug: "halcyon"
     headquarters:
       country: "us"
       city: "San Diego"
@@ -1570,6 +1644,7 @@ companies:
         date: "2026-11"
       status: active
   - name: "Hatena"
+    slug: "hatena"
     headquarters:
       country: "jp"
       city: "Kyoto"
@@ -1580,6 +1655,7 @@ companies:
         date: "2015-02"
       status: old-evidence
   - name: "HelloSoda"
+    slug: "hellosoda"
     headquarters:
       country: "gb"
       city: "Manchester"
@@ -1591,6 +1667,7 @@ companies:
       status: old-evidence
     closed: "2021"
   - name: "HMRC"
+    slug: "hmrc"
     headquarters:
       country: "gb"
       city: "London / Newcastle"
@@ -1601,6 +1678,7 @@ companies:
         date: "2026-12"
       status: active
   - name: "Hootsuite"
+    slug: "hootsuite"
     headquarters:
       country: "ca"
       city: "Vancouver"
@@ -1620,6 +1698,7 @@ companies:
       - country: "mx"
       - country: "ro"
   - name: "Huemul Solutions"
+    slug: "huemul-solutions"
     headquarters:
       country: "cl"
       city: "Santiago"
@@ -1630,6 +1709,7 @@ companies:
         date: "2025-12"
       status: active
   - name: "Hyperconnect"
+    slug: "hyperconnect"
     headquarters:
       country: "kr"
       city: "Seoul"
@@ -1640,6 +1720,7 @@ companies:
         date: "2023-11"
       status: active
   - name: "iHeartRadio"
+    slug: "iheartradio"
     headquarters:
       country: "us"
       city: "San Antonio"
@@ -1651,6 +1732,7 @@ companies:
       status: old-evidence
       team-city: "New York, NY"
   - name: "ImmobilienScout24"
+    slug: "immobilienscout24"
     headquarters:
       country: "de"
       city: "Berlin"
@@ -1663,6 +1745,7 @@ companies:
     offices:
       - country: "at"
   - name: "Indix"
+    slug: "indix"
     headquarters:
       country: "us"
       city: "Seattle"
@@ -1677,6 +1760,7 @@ companies:
           date: "2014-05"
         status: old-evidence
   - name: "ING"
+    slug: "ing"
     headquarters:
       country: "nl"
       city: "Amsterdam"
@@ -1721,6 +1805,7 @@ companies:
       - country: "us"
       - country: "vn"
   - name: "Intellias"
+    slug: "intellias"
     headquarters:
       country: "us"
       city: "Chicago"
@@ -1747,6 +1832,7 @@ companies:
       - country: "sa"
       - country: "ua"
   - name: "Intent HQ"
+    slug: "intent-hq"
     headquarters:
       country: "gb"
       city: "London"
@@ -1762,6 +1848,7 @@ companies:
       - country: "pt"
       - country: "us"
   - name: "Iterators"
+    slug: "iterators"
     headquarters:
       country: "pl"
       city: "Warsaw"
@@ -1772,6 +1859,7 @@ companies:
         date: "2026-12"
       status: active
   - name: "ITV"
+    slug: "itv"
     headquarters:
       country: "gb"
       city: "London"
@@ -1795,6 +1883,7 @@ companies:
       - country: "se"
       - country: "us"
   - name: "Kakao"
+    slug: "kakao"
     headquarters:
       country: "kr"
       city: "Jeju"
@@ -1806,6 +1895,7 @@ companies:
       status: active
       team-city: "Seongnam"
   - name: "Kaluza"
+    slug: "kaluza"
     headquarters:
       country: "gb"
       city: "London / Bristol"
@@ -1819,6 +1909,7 @@ companies:
       - country: "au"
       - country: "jp"
   - name: "Kensu"
+    slug: "kensu"
     headquarters:
       country: "us"
       city: "San Francisco"
@@ -1833,6 +1924,7 @@ companies:
         status: active
       - country: "it"
   - name: "KKBOX"
+    slug: "kkbox"
     headquarters:
       country: "tw"
       city: "Taipei"
@@ -1847,6 +1939,7 @@ companies:
       - country: "jp"
       - country: "sg"
   - name: "Ledger"
+    slug: "ledger"
     headquarters:
       country: "fr"
       city: "Paris"
@@ -1862,6 +1955,7 @@ companies:
       - country: "sg"
       - country: "us"
   - name: "Lightbend"
+    slug: "lightbend"
     headquarters:
       country: "us"
       city: "San Francisco, CA"
@@ -1876,6 +1970,7 @@ companies:
       - country: "ch"
       - country: "se"
   - name: "LinkedIn"
+    slug: "linkedin"
     headquarters:
       country: "us"
       city: "Sunnyvale, CA"
@@ -1907,6 +2002,7 @@ companies:
       - country: "se"
       - country: "sg"
   - name: "LSEG"
+    slug: "lseg"
     headquarters:
       country: "gb"
       city: "London"
@@ -1929,6 +2025,7 @@ companies:
       - country: "th"
       - country: "us"
   - name: "Lunatech"
+    slug: "lunatech"
     headquarters:
       country: "nl"
       city: "Rotterdam"
@@ -1941,6 +2038,7 @@ companies:
     offices:
       - country: "fr"
   - name: "M3"
+    slug: "m3"
     headquarters:
       country: "jp"
       city: "Tokyo"
@@ -1957,6 +2055,7 @@ companies:
       - country: "kr"
       - country: "us"
   - name: "Mercari"
+    slug: "mercari"
     headquarters:
       country: "jp"
       city: "Tokyo"
@@ -1970,6 +2069,7 @@ companies:
       - country: "in"
       - country: "us"
   - name: "Morgan Stanley"
+    slug: "morgan-stanley"
     headquarters:
       country: "us"
       city: "New York, NY"
@@ -2014,6 +2114,7 @@ companies:
       - country: "tr"
       - country: "za"
   - name: "N-iX"
+    slug: "n-ix"
     headquarters:
       country: "mt"
       city: "Valletta"
@@ -2035,6 +2136,7 @@ companies:
         status: old-evidence
       - country: "us"
   - name: "NCSoft"
+    slug: "ncsoft"
     headquarters:
       country: "kr"
       city: "Seongnam"
@@ -2049,6 +2151,7 @@ companies:
       - country: "tw"
       - country: "us"
   - name: "NetEase"
+    slug: "netease"
     headquarters:
       country: "cn"
       city: "Hangzhou"
@@ -2064,6 +2167,7 @@ companies:
       - country: "kr"
       - country: "us"
   - name: "Netflix"
+    slug: "netflix"
     headquarters:
       country: "us"
       city: "Los Gatos, CA"
@@ -2099,6 +2203,7 @@ companies:
       - country: "tr"
       - country: "tw"
   - name: "Nextbeat"
+    slug: "nextbeat"
     headquarters:
       country: "jp"
       city: "Tokyo"
@@ -2112,6 +2217,7 @@ companies:
       - country: "sg"
       - country: "tw"
   - name: "Nezasa"
+    slug: "nezasa"
     headquarters:
       country: "ch"
       city: "Zurich"
@@ -2124,6 +2230,7 @@ companies:
     offices:
       - country: "pt"
   - name: "Nike"
+    slug: "nike"
     headquarters:
       country: "us"
       city: "Beaverton, OR"
@@ -2142,6 +2249,7 @@ companies:
       - country: "ec"
       - country: "nl"
   - name: "Nubank"
+    slug: "nubank"
     headquarters:
       country: "br"
       city: "São Paulo"
@@ -2159,6 +2267,7 @@ companies:
       - country: "us"
       - country: "uy"
   - name: "Nulab"
+    slug: "nulab"
     headquarters:
       country: "jp"
       city: "Fukuoka"
@@ -2172,6 +2281,7 @@ companies:
       - country: "nl"
       - country: "us"
   - name: "openForce Information Technology"
+    slug: "openforce-information-technology"
     headquarters:
       country: "at"
       city: "Vienna"
@@ -2182,6 +2292,7 @@ companies:
         date: "2016-03"
       status: old-evidence
   - name: "Opt"
+    slug: "opt"
     headquarters:
       country: "jp"
       city: "Tokyo"
@@ -2192,6 +2303,7 @@ companies:
         date: "2023-03"
       status: active
   - name: "Optum"
+    slug: "optum"
     headquarters:
       country: "us"
       city: "Eden Prairie"
@@ -2209,6 +2321,7 @@ companies:
       - country: "in"
       - country: "ph"
   - name: "Outbrain"
+    slug: "outbrain"
     headquarters:
       country: "us"
       city: "New York"
@@ -2243,6 +2356,7 @@ companies:
       - country: "si"
       - country: "za"
   - name: "OVO Energy"
+    slug: "ovo-energy"
     headquarters:
       country: "gb"
       city: "Bristol"
@@ -2254,6 +2368,7 @@ companies:
       status: active
       team-city: "London / Bristol"
   - name: "Packlink"
+    slug: "packlink"
     headquarters:
       country: "es"
       city: "Madrid"
@@ -2264,6 +2379,7 @@ companies:
         date: "2026-12"
       status: active
   - name: "Permutive"
+    slug: "permutive"
     headquarters:
       country: "gb"
       city: "London"
@@ -2276,6 +2392,7 @@ companies:
     offices:
       - country: "us"
   - name: "PingCAP"
+    slug: "pingcap"
     headquarters:
       country: "us"
       city: "Sunnyvale"
@@ -2292,6 +2409,7 @@ companies:
       - country: "my"
       - country: "sg"
   - name: "Qiniu"
+    slug: "qiniu"
     headquarters:
       country: "cn"
       city: "Shanghai"
@@ -2302,6 +2420,7 @@ companies:
         date: "2021-10"
       status: old-evidence
   - name: "Quantexa"
+    slug: "quantexa"
     headquarters:
       country: "gb"
       city: "London"
@@ -2326,6 +2445,7 @@ companies:
       - country: "sg"
       - country: "us"
   - name: "Radicalbit"
+    slug: "radicalbit"
     headquarters:
       country: "it"
       city: "Milan"
@@ -2336,6 +2456,7 @@ companies:
         date: "2021-12"
       status: old-evidence
   - name: "Rakuten"
+    slug: "rakuten"
     headquarters:
       country: "jp"
       city: "Tokyo"
@@ -2357,6 +2478,7 @@ companies:
       - country: "tw"
       - country: "us"
   - name: "Randstad Groep Nederland"
+    slug: "randstad-groep-nederland"
     headquarters:
       country: "nl"
       city: "Diemen"
@@ -2367,6 +2489,7 @@ companies:
         date: "2026-12"
       status: active
   - name: "Reality Games"
+    slug: "reality-games"
     headquarters:
       country: "gb"
       city: "London"
@@ -2380,6 +2503,7 @@ companies:
           date: "2026-12"
         status: active
   - name: "Redbubble"
+    slug: "redbubble"
     headquarters:
       country: "au"
       city: "Melbourne"
@@ -2393,6 +2517,7 @@ companies:
       - country: "de"
       - country: "us"
   - name: "Revonte"
+    slug: "revonte"
     headquarters:
       country: "fi"
       city: "Tampere"
@@ -2404,6 +2529,7 @@ companies:
       status: active
     closed: "2023-09"
   - name: "Risk Ident"
+    slug: "risk-ident"
     headquarters:
       country: "de"
       city: "Hamburg"
@@ -2414,6 +2540,7 @@ companies:
         date: "2026-12"
       status: active
   - name: "Riskified"
+    slug: "riskified"
     headquarters:
       country: "il"
       city: "Tel Aviv"
@@ -2433,6 +2560,7 @@ companies:
       - country: "sg"
       - country: "us"
   - name: "Scalac"
+    slug: "scalac"
     headquarters:
       country: "us"
       city: "San Francisco"
@@ -2446,6 +2574,7 @@ companies:
           date: "2026-12"
         status: active
   - name: "SEEK"
+    slug: "seek"
     headquarters:
       country: "au"
       city: "Melbourne"
@@ -2459,6 +2588,7 @@ companies:
       - country: "my"
       - country: "nz"
   - name: "Signicat"
+    slug: "signicat"
     headquarters:
       country: "no"
       city: "Trondheim"
@@ -2481,6 +2611,7 @@ companies:
       - country: "ro"
       - country: "se"
   - name: "SmartNews"
+    slug: "smartnews"
     headquarters:
       country: "jp"
       city: "Tokyo"
@@ -2494,6 +2625,7 @@ companies:
       - country: "sg"
       - country: "us"
   - name: "Snowplow"
+    slug: "snowplow"
     headquarters:
       country: "gb"
       city: "London"
@@ -2506,6 +2638,7 @@ companies:
     offices:
       - country: "us"
   - name: "SoftwareMill"
+    slug: "softwaremill"
     headquarters:
       country: "pl"
       city: "Warsaw"
@@ -2516,6 +2649,7 @@ companies:
         date: "2025-06"
       status: active
   - name: "SoundCloud"
+    slug: "soundcloud"
     headquarters:
       country: "de"
       city: "Berlin"
@@ -2529,6 +2663,7 @@ companies:
       - country: "gb"
       - country: "us"
   - name: "Spotahome"
+    slug: "spotahome"
     headquarters:
       country: "es"
       city: "Madrid"
@@ -2542,6 +2677,7 @@ companies:
       - country: "it"
       - country: "pt"
   - name: "Spotify"
+    slug: "spotify"
     headquarters:
       country: "se"
       city: "Stockholm"
@@ -2577,6 +2713,7 @@ companies:
       - country: "us"
       - country: "za"
   - name: "Springer Nature"
+    slug: "springer-nature"
     headquarters:
       country: "de"
       city: "Berlin"
@@ -2600,6 +2737,7 @@ companies:
       - country: "mx"
       - country: "us"
   - name: "SRF"
+    slug: "srf"
     headquarters:
       country: "ch"
       city: "Zurich"
@@ -2610,6 +2748,7 @@ companies:
         date: "2026-12"
       status: active
   - name: "Standard Chartered"
+    slug: "standard-chartered"
     headquarters:
       country: "gb"
       city: "London"
@@ -2671,6 +2810,7 @@ companies:
       - country: "vn"
       - country: "zm"
   - name: "Stripe"
+    slug: "stripe"
     headquarters:
       country: "us"
       city: "South San Francisco, CA"
@@ -2698,6 +2838,7 @@ companies:
       - country: "se"
       - country: "sg"
   - name: "Stuart"
+    slug: "stuart"
     headquarters:
       country: "fr"
       city: "Paris"
@@ -2711,6 +2852,7 @@ companies:
       - country: "gb"
       - country: "pl"
   - name: "Swiggy"
+    slug: "swiggy"
     headquarters:
       country: "in"
       city: "Bengaluru"
@@ -2721,6 +2863,7 @@ companies:
         date: "2024-02"
       status: active
   - name: "SwissBorg"
+    slug: "swissborg"
     headquarters:
       country: "ch"
       city: "Lausanne"
@@ -2733,6 +2876,7 @@ companies:
     offices:
       - country: "ee"
   - name: "Takealot"
+    slug: "takealot"
     headquarters:
       country: "za"
       city: "Cape Town"
@@ -2743,6 +2887,7 @@ companies:
         date: "2026-03"
       status: active
   - name: "Teads"
+    slug: "teads"
     headquarters:
       country: "us"
       city: "New York"
@@ -2790,6 +2935,7 @@ companies:
       - country: "tw"
       - country: "za"
   - name: "Tecsisa"
+    slug: "tecsisa"
     headquarters:
       country: "es"
       city: "Madrid"
@@ -2800,6 +2946,7 @@ companies:
         date: "2026-12"
       status: active
   - name: "The Guardian"
+    slug: "the-guardian"
     headquarters:
       country: "gb"
       city: "London"
@@ -2813,6 +2960,7 @@ companies:
       - country: "au"
       - country: "us"
   - name: "TomTom"
+    slug: "tomtom"
     headquarters:
       country: "nl"
       city: "Amsterdam"
@@ -2831,6 +2979,7 @@ companies:
       - country: "cl"
       - country: "us"
   - name: "TouK"
+    slug: "touk"
     headquarters:
       country: "pl"
       city: "Warsaw"
@@ -2841,6 +2990,7 @@ companies:
         date: "2026-09"
       status: active
   - name: "Tranzzo"
+    slug: "tranzzo"
     headquarters:
       country: "ua"
       city: "Kyiv"
@@ -2853,6 +3003,7 @@ companies:
     offices:
       - country: "gb"
   - name: "Tubi"
+    slug: "tubi"
     headquarters:
       country: "us"
       city: "San Francisco, CA"
@@ -2867,6 +3018,7 @@ companies:
       - country: "cn"
       - country: "gb"
   - name: "Tumblr"
+    slug: "tumblr"
     headquarters:
       country: "us"
       city: "New York, NY"
@@ -2877,6 +3029,7 @@ companies:
         date: "2021-08"
       status: old-evidence
   - name: "Underscore"
+    slug: "underscore"
     headquarters:
       country: "gb"
       city: "Brighton"
@@ -2887,6 +3040,7 @@ companies:
         date: "2024-10"
       status: active
   - name: "Univalence"
+    slug: "univalence"
     headquarters:
       country: "fr"
       city: "Paris"
@@ -2897,6 +3051,7 @@ companies:
         date: "2026-12"
       status: active
   - name: "Valamis"
+    slug: "valamis"
     headquarters:
       country: "fi"
       city: "Joensuu"
@@ -2913,6 +3068,7 @@ companies:
       - country: "nl"
       - country: "us"
   - name: "Verbund"
+    slug: "verbund"
     headquarters:
       country: "at"
       city: "Vienna"
@@ -2929,6 +3085,7 @@ companies:
       - country: "it"
       - country: "ro"
   - name: "VirtusLab"
+    slug: "virtuslab"
     headquarters:
       country: "pl"
       city: "Kraków"
@@ -2942,6 +3099,7 @@ companies:
       - country: "de"
       - country: "gb"
   - name: "Visional (BizReach)"
+    slug: "visional-bizreach"
     headquarters:
       country: "jp"
       city: "Tokyo"
@@ -2952,6 +3110,7 @@ companies:
         date: "2020-10"
       status: old-evidence
   - name: "Walmart"
+    slug: "walmart"
     headquarters:
       country: "us"
       city: "Bentonville, AR"
@@ -2969,6 +3128,7 @@ companies:
       - country: "mx"
       - country: "sv"
   - name: "Wehkamp"
+    slug: "wehkamp"
     headquarters:
       country: "nl"
       city: "Zwolle"
@@ -2979,6 +3139,7 @@ companies:
         date: "2026-12"
       status: active
   - name: "Wix"
+    slug: "wix"
     headquarters:
       country: "il"
       city: "Tel Aviv"
@@ -2998,6 +3159,7 @@ companies:
       - country: "ua"
       - country: "us"
   - name: "Wolt"
+    slug: "wolt"
     headquarters:
       country: "fi"
       city: "Helsinki"
@@ -3037,6 +3199,7 @@ companies:
       - country: "si"
       - country: "sk"
   - name: "Workday"
+    slug: "workday"
     headquarters:
       country: "us"
       city: "Pleasanton"
@@ -3082,6 +3245,7 @@ companies:
       - country: "vn"
       - country: "za"
   - name: "X (Twitter)"
+    slug: "x-twitter"
     headquarters:
       country: "us"
       city: "Bastrop"
@@ -3093,6 +3257,7 @@ companies:
       status: active
       team-city: "San Francisco, CA"
   - name: "Xebia Functional (47 Degrees)"
+    slug: "xebia-functional-47-degrees"
     headquarters:
       country: "us"
       city: "Seattle"
@@ -3108,6 +3273,7 @@ companies:
         status: active
       - country: "gb"
   - name: "Xiaomi"
+    slug: "xiaomi"
     headquarters:
       country: "cn"
       city: "Beijing"
@@ -3122,6 +3288,7 @@ companies:
       - country: "nl"
       - country: "sg"
   - name: "XITE"
+    slug: "xite"
     headquarters:
       country: "nl"
       city: "Amsterdam"
@@ -3134,6 +3301,7 @@ companies:
     offices:
       - country: "us"
   - name: "Zalando"
+    slug: "zalando"
     headquarters:
       country: "de"
       city: "Berlin"
@@ -3156,6 +3324,7 @@ companies:
         status: old-evidence
       - country: "se"
   - name: "Zendesk"
+    slug: "zendesk"
     headquarters:
       country: "us"
       city: "San Francisco"
@@ -3188,6 +3357,7 @@ companies:
       - country: "rs"
       - country: "sg"
   - name: "Ziverge"
+    slug: "ziverge"
     headquarters:
       country: "us"
       city: "New York, NY"
@@ -3198,6 +3368,7 @@ companies:
         date: "2024-02"
       status: active
   - name: "Zivver"
+    slug: "zivver"
     headquarters:
       country: "nl"
       city: "Amsterdam"

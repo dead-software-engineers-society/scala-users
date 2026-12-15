@@ -32,6 +32,23 @@ object PageViewSpec extends Properties {
     ),
     example("a card in an office with its own Scala work shows that work, with no other country", ownOfficeWork),
     example("a card of a closed company has the status Closed in each location", closedCard),
+    example(
+      "the card of a headquarters with offices links the company page with the number of offices and their flags",
+      officesLine
+    ),
+    example(
+      "the offices line shows at most 8 flags and +N for the other offices, and the company page counts all offices",
+      officesFlags
+    ),
+    example(
+      "a company page has the breadcrumbs to the headquarters, the name, the lede, and a map with the countries of the company",
+      companyHead
+    ),
+    example(
+      "a company page has the card of the headquarters and of each office with Scala work, then the other offices as links",
+      companyCards
+    ),
+    example("a slug that no company has gives a message with a link to all companies", unknownCompany),
     example("a card names the city of the Scala team when it is not the city of the location", teamCityCard),
     example("the map has one marker for each country, with its name and count, as a link to the country", mapMarkers),
     example("the map is one land path and the markers, with a label for screen readers", mapShape),
@@ -510,8 +527,8 @@ object PageViewSpec extends Properties {
         case Route.CountryOf(code) => WebGens.sampleCatalog.country(code).nonEmpty
         case Route.ContinentOf(continent) => WebGens.sampleCatalog.countries.exists(_.continent === continent)
         case Route.All | Route.Continents | Route.Countries => true
-        // The page about the site has no companies, so it has no search box.
-        case Route.BuiltWithScala => false
+        // The page about the site has no companies, and a company page has no search box.
+        case Route.CompanyOf(_) | Route.BuiltWithScala => false
       }
       inputs.map(Rendered.valueEvent(_, "input", text)) ==== (if (known) List(Some(Msg.SearchChanged(text))) else Nil)
     }
@@ -793,7 +810,11 @@ object PageViewSpec extends Properties {
         officeFlags ==== List(Some("flags/jp.svg"), Some("flags/au.svg")),
         Result.assert(officeLinks.headOption.flatten.contains("#/country/jp")).log(officeLinks.toString),
         Result.assert(!inHome.contains("Headquarters")).log(inHome),
-        homeLinks ==== List(Some("#/country/au"), Some("https://alpha.example.com/blog/scala")),
+        homeLinks ==== List(
+          Some("#/country/au"),
+          Some("#/company/alpha"),
+          Some("https://alpha.example.com/blog/scala"),
+        ),
       )
     )
   }
@@ -886,6 +907,141 @@ object PageViewSpec extends Properties {
         Result
           .assert(text(Route.CountryOf(WebGens.jp)).contains("Scala work in Melbourne, Australia"))
           .log(text(Route.CountryOf(WebGens.jp))),
+      )
+    )
+  }
+
+  private def alpha: Company.Slug = Company.Slug("alpha")
+
+  /** The links with the class `offices` on the page of `route` with the offices of [[WebGens.officeCatalog]]. */
+  private def officeLinks(route: Route): List[Tag[Msg]] =
+    cards(officeModel(route)).flatMap(Rendered.elements).filter(Rendered.hasClass(_, "offices"))
+
+  def officesLine: Result = {
+    val onAll  = officeLinks(Route.All)
+    val flags  = onAll.flatMap(Rendered.elements).filter(_.name === "img").map(Rendered.attribute(_, "src"))
+    val hidden = onAll.flatMap(Rendered.elements).filter(Rendered.hasClass(_, "offices-flags"))
+    Result.all(
+      List(
+        // Alpha has an office in Japan, and Delta in Australia. Beta and Gamma have no office.
+        onAll.map(Rendered.attribute(_, "href")) ==== List(Some("#/company/alpha"), Some("#/company/delta")),
+        onAll.map(Rendered.textOf) ==== List("Offices in 1 country of Alpha", "Offices in 1 country of Delta"),
+        flags ==== List(Some("flags/jp.svg"), Some("flags/au.svg")),
+        hidden.map(Rendered.attribute(_, "aria-hidden")) ==== List(Some("true"), Some("true")),
+        // A card in an office has no offices line, also when the office has its own Scala work.
+        officeLinks(Route.CountryOf(WebGens.jp)).map(Rendered.attribute(_, "href")) ==== Nil,
+        officeLinks(Route.CountryOf(WebGens.au)).map(Rendered.attribute(_, "href")) ==== List(Some("#/company/alpha")),
+        // The page of the headquarters country and the continents view show it too.
+        officeLinks(Route.CountryOf(WebGens.pl)).map(Rendered.attribute(_, "href")) ==== List(Some("#/company/delta")),
+        officeLinks(Route.Continents).length ==== 2,
+      )
+    )
+  }
+
+  def officesFlags: Result = {
+    val codes     = List("au", "at", "be", "br", "ca", "ch", "cl", "de", "dk", "es", "fi")
+    val countries = codes.map(code =>
+      Country(
+        Country.Code.unsafeFrom(code),
+        Country.Name.unsafeFrom(NonBlankString.unsafeFrom(code.toUpperCase)),
+        Continent.Europe,
+        GeoPoint(GeoPoint.Latitude(50.0), GeoPoint.Longitude(10.0)),
+      )
+    )
+    val company   = WebGens
+      .sampleCompanies
+      .headOption
+      .map(_.copy(offices = codes.drop(1).map(code => Location.Office(Country.Code.unsafeFrom(code), none, none))))
+      .toList
+    Catalog.from(countries, company) match {
+      case Right(catalog) =>
+        val model = WebGens.sampleModel(Route.All).copy(data = DataState.Ready(catalog))
+        val line  = cards(model).flatMap(Rendered.elements).filter(Rendered.hasClass(_, "offices"))
+        val parts = line.flatMap(Rendered.elements)
+        Result.all(
+          List(
+            line.map(Rendered.textOf).map(_.startsWith("Offices in 10 countries")) ==== List(true),
+            parts.filter(_.name === "img").map(Rendered.attribute(_, "src")) ==== codes
+              .slice(1, 9)
+              .map(code => Some(s"flags/$code.svg")),
+            parts.filter(Rendered.hasClass(_, "more")).map(Rendered.textOf) ==== List("+2"),
+            lede(model.copy(page = Page.Known(Route.CompanyOf(alpha)))) ==== List(
+              "Headquarters in Sydney, AU, and offices in 10 other countries"
+            ),
+          )
+        )
+      case Left(errors) => Result.failure.log(errors.toList.mkString(", "))
+    }
+  }
+
+  private def lede(model: Model): List[String] =
+    Rendered.all(model).filter(Rendered.hasClass(_, "lede")).map(Rendered.textOf)
+
+  def companyHead: Result = {
+    val page = officeModel(Route.CompanyOf(alpha))
+    Result.all(
+      List(
+        h1(page) ==== List("Alpha"),
+        hrefs(Rendered.named(page, "nav").filter(Rendered.hasClass(_, "crumbs"))) ==== List(
+          "#/continents",
+          "#/continent/oceania",
+          "#/country/au",
+        ),
+        lede(page) ==== List("Headquarters in Sydney, Australia, and an office in 1 other country"),
+        lede(officeModel(Route.CompanyOf(Company.Slug("beta")))) ==== List("Headquarters in Melbourne, Australia"),
+        // The markers of the company are red and over the grey markers.
+        markerClasses(page) ==== List(Some("mark dim"), Some("mark"), Some("mark")),
+        markerLabels(page) ==== List(
+          Some("Poland, 1 company"),
+          Some("Australia, the headquarters of Alpha"),
+          Some("Japan, an office of Alpha"),
+        ),
+        // The page has no search box and no filters, also with a query from another page.
+        Rendered.named(page.copy(query = Query("x", none, none)), "input") ==== Nil,
+        Rendered.named(page, "select") ==== Nil,
+      )
+    )
+  }
+
+  private def places(model: Model): List[String] =
+    cards(model).flatMap(Rendered.elements).filter(Rendered.hasClass(_, "place")).map(Rendered.textOf)
+
+  def companyCards: Result = {
+    val alphaPage = officeModel(Route.CompanyOf(alpha))
+    val deltaPage = officeModel(Route.CompanyOf(Company.Slug("delta")))
+    val groups    = Rendered.all(alphaPage).filter(Rendered.hasClass(_, "office-group"))
+    Result.all(
+      List(
+        contentH2(alphaPage) ==== List("Headquarters and Scala work", "Other offices, 1 country"),
+        places(alphaPage) ==== List("Sydney, Australia"),
+        groups.flatMap(Rendered.elements).filter(_.name === "h3").map(Rendered.textOf) ==== List("Asia"),
+        groups.flatMap(Rendered.elements).filter(_.name === "li").map(Rendered.textOf) ==== List("Japan"),
+        hrefs(groups) ==== List("#/country/jp"),
+        // The office of Delta in Australia has its own Scala work, so it has a card, and there are no other offices.
+        cardNames(deltaPage) ==== List("Delta", "Delta"),
+        places(deltaPage) ==== List("Kraków, Poland", "Perth, Australia"),
+        contentH2(deltaPage) ==== List("Headquarters and Scala work"),
+        // A card on the company page does not link the same page, and an office card does not repeat the headquarters.
+        cards(alphaPage).flatMap(Rendered.elements).filter(Rendered.hasClass(_, "offices")) ==== Nil,
+        cards(deltaPage).flatMap(Rendered.elements).filter(Rendered.hasClass(_, "offices")) ==== Nil,
+        cards(deltaPage).flatMap(Rendered.elements).filter(Rendered.hasClass(_, "hq")) ==== Nil,
+        // The same office card in the list of its country has the headquarters line.
+        cards(officeModel(Route.CountryOf(WebGens.au)))
+          .flatMap(Rendered.elements)
+          .filter(Rendered.hasClass(_, "hq"))
+          .map(Rendered.textOf) ==== List("Headquarters: Poland"),
+      )
+    )
+  }
+
+  def unknownCompany: Result = {
+    val page = officeModel(Route.CompanyOf(Company.Slug("nobody")))
+    Result.all(
+      List(
+        h1(page) ==== List("No company with this address"),
+        lede(page) ==== List("The data has no company with the address nobody."),
+        hrefs(Rendered.all(page).filter(Rendered.hasClass(_, "more"))) ==== List("#/"),
+        cards(page).length ==== 0,
       )
     )
   }

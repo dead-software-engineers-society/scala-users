@@ -70,6 +70,19 @@ object Gens {
       work <- genScalaWork.option
     } yield Location.Office(country, city, work)
 
+  /** A valid slug: 1 to 4 groups of lower-case letters and digits, with one `-` between 2 groups. */
+  val genSlug: Gen[Company.Slug] =
+    Gen
+      .string(Gen.choice1(Gen.lower, Gen.digit), Range.linear(1, 8))
+      .list(Range.linear(1, 4))
+      .map(groups => Company.Slug.unsafeFrom(groups.mkString("-")))
+
+  /** The slug of a test company: its name in lower case, with each run of other characters than letters and digits as
+    * one `-`.
+    */
+  def slugOf(name: String): Company.Slug =
+    Company.Slug.unsafeFrom(name.toLowerCase.replaceAll("[^a-z0-9]+", "-").stripPrefix("-").stripSuffix("-"))
+
   /** A company with its headquarters in `headquarters` and an office in each of `offices`. Each location can have
     * Scala work, and at least one has some. The company can be closed.
     */
@@ -84,6 +97,7 @@ object Gens {
       val hasWork = work.isDefined || others.exists(_.work.isDefined)
       Company(
         Company.Name.unsafeFrom(NonBlankString.unsafeFrom(name)),
+        slugOf(name),
         Location.Headquarters(headquarters, city, if (hasWork) work else fallback.some),
         others,
         closed,

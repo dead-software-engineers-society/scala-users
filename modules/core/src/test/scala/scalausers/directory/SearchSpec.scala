@@ -38,6 +38,7 @@ object SearchSpec extends Properties {
 
   private val virtusLab: Company = Company(
     Company.Name(NonBlankString("VirtusLab")),
+    Company.Slug("virtuslab"),
     Location.Headquarters(
       poland.code,
       Company.City(NonBlankString("Kraków")),

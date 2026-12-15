@@ -6,7 +6,7 @@ import hedgehog.runner.*
 import scalausers.WebGens
 import scalausers.app.{Arrival, DataState, LoadError, Model, Msg, Page}
 import scalausers.directory.Query
-import scalausers.model.Continent
+import scalausers.model.{Company, Continent}
 import scalausers.router.Route
 import scalausers.site.{Site, TechStack, Theme}
 
@@ -96,6 +96,7 @@ object LayoutSpec extends Properties {
         current(Page.Known(Route.CountryOf(WebGens.au))) ==== List(None, None, Some("true")),
         current(Page.NotFound("#/x")) ==== List(None, None, None),
         current(Page.Known(Route.BuiltWithScala)) ==== List(None, None, None),
+        current(Page.Known(Route.CompanyOf(Company.Slug("alpha")))) ==== List(None, None, None),
       )
     )
   }

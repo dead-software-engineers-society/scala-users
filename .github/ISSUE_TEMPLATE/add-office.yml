@@ -15,7 +15,7 @@ body:
     id: name
     attributes:
       label: "Company name"
-      description: "The name of the company as the site shows it"
+      description: "The name of the company as the site shows it, or the address of its company page, for example `https://scala-users.dses.io/#/company/scala-shop`"
     validations:
       required: true
   - type: input

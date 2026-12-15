@@ -19,6 +19,10 @@ object WebGens {
       Gen.constant(Route.Countries),
       Gens.genContinent.map(Route.ContinentOf.apply),
       Gens.genCountryCode.map(Route.CountryOf.apply),
+      // The 4 sample companies, and a slug that no company has.
+      Gen
+        .element1("alpha", "beta", "gamma", "delta", "nobody")
+        .map(slug => Route.CompanyOf(Company.Slug.unsafeFrom(slug))),
       Gen.constant(Route.BuiltWithScala),
     )
 
@@ -80,6 +84,7 @@ object WebGens {
   ): Company =
     Company(
       Company.Name.unsafeFrom(NonBlankString.unsafeFrom(name)),
+      Gens.slugOf(name),
       Location.Headquarters(
         Country.Code.unsafeFrom(code),
         Company.City.unsafeFrom(NonBlankString.unsafeFrom(city)),

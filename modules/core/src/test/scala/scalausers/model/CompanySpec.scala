@@ -35,6 +35,7 @@ object CompanySpec extends Properties {
   private def company(headquarters: Option[ScalaWork], offices: List[Location.Office]): Company =
     Company(
       Company.Name(NonBlankString("Scala Shop")),
+      Company.Slug("scala-shop"),
       Location.Headquarters(au, Company.City(NonBlankString("Sydney")), headquarters),
       offices,
       none[EvidenceDate],

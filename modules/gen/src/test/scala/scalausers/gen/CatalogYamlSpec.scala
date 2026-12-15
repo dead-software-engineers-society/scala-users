@@ -38,6 +38,7 @@ object CatalogYamlSpec extends Properties {
        |
        |companies:
        |  - name: "Cognite"
+       |    slug: "cognite"
        |    headquarters:
        |      country: $code
        |      city: "Oslo"
@@ -84,6 +85,7 @@ object CatalogYamlSpec extends Properties {
           List(
             Company(
               Company.Name(NonBlankString("Cognite")),
+              Company.Slug("cognite"),
               Location.Headquarters(
                 Country.Code("no"),
                 Company.City(NonBlankString("Oslo")),

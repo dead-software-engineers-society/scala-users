@@ -18,6 +18,14 @@ body:
     validations:
       required: true
   - type: input
+    id: slug
+    attributes:
+      label: "Address of the company page"
+      description: "The last part of the address of the company page on the site, for example `scala-shop` for `#/company/scala-shop`. Use lower-case letters and digits, with one `-` between words. If you leave it empty, the maintainers make it from the name."
+      placeholder: "scala-shop"
+    validations:
+      required: false
+  - type: input
     id: headquarters-country
     attributes:
       label: "Headquarters country"
