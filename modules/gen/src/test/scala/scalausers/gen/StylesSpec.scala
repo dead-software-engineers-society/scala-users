@@ -18,7 +18,7 @@ object StylesSpec extends Properties {
       badge
     ),
     example(
-      "the header has two rows from 641px to 1220px: the name, the badge and the theme buttons, then the views and the button \"Add a company\"",
+      "the header has two rows from 641px to 1150px: the name, the badge and the theme buttons, then the views and the button \"Add a company\"",
       tabletHeader
     ),
     example(
@@ -90,7 +90,7 @@ object StylesSpec extends Properties {
   private def narrowScreen(css: String): String = mediaBlock(css, "@media (max-width: 640px) {")
 
   /** The text of the media query for a tablet or a narrow window, up to the next media query. */
-  private def tabletScreen(css: String): String = mediaBlock(css, "@media (min-width: 641px) and (max-width: 1220px) {")
+  private def tabletScreen(css: String): String = mediaBlock(css, "@media (min-width: 641px) and (max-width: 1150px) {")
 
   /** The declarations of the rule that has only the selector `name`, with the indentation `indent`, if there is one. */
   private def declarations(css: String, indent: String, name: String): Option[String] = {
@@ -181,7 +181,7 @@ object StylesSpec extends Properties {
             has(onPhone(".add"), "flex: 1 1 100%;"),
             has(onPhone(".gh"), "width: 100%;"),
             has(onPhone(".views"), "order: 3;"),
-            Result.assert(!css.contains("max-width: 1120px")).log("one row starts at 1221px, not 1121px"),
+            Result.assert(!css.contains("max-width: 1220px")).log("one row starts at 1151px, not 1221px"),
           )
         )
       case Left(error) => Result.failure.log(error)

@@ -1473,10 +1473,10 @@ select {
   }
 }
 
-/* The header needs about 1090px for one row. From 641px to 1220px (with space for a font that is a little wider in a
+/* The header needs about 1090px for one row. From 641px to 1150px (with space for a font that is a little wider in a
    different browser), it has two rows: the name of the site, the badge and the theme buttons, then the views and the
    button "Add a company". */
-@media (min-width: 641px) and (max-width: 1220px) {
+@media (min-width: 641px) and (max-width: 1150px) {
   .top .wrap {
     height: auto;
     flex-wrap: wrap;
