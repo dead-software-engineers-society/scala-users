@@ -1,6 +1,7 @@
 package scalausers.gen
 
 import cats.syntax.all.*
+import extras.render.syntax.*
 import io.circe.syntax.*
 import scalausers.model.Catalog
 import scalausers.site.Site
@@ -51,25 +52,36 @@ object GenerateSite {
       }
       .leftMap(error => GenError.WriteFailed(path, error.toString))
 
-  /** Writes all files, or nothing when the data is not valid or a flag is missing. */
-  def generate(yaml: String, paths: SitePaths): Either[GenError, Catalog] =
+  /** Writes all files, or nothing when the data is not valid or a flag is missing. `index.html` has the Google tag
+    * when `analytics` has IDs.
+    */
+  def generate(yaml: String, paths: SitePaths, analytics: Option[Analytics]): Either[GenError, Catalog] =
     for {
       catalog <- CatalogYaml.decode(yaml)
       _       <- Flags.copy(catalog.countries.map(_.code), paths.flagSource, paths.flagTarget)
       _       <- write(paths.dataJson, catalog.asJson.noSpaces)
-      _       <- write(paths.indexHtml, IndexHtml.render(catalog))
+      _       <- write(paths.indexHtml, IndexHtml.render(catalog, analytics))
       _       <- write(paths.mainJs, MainJsContent)
     } yield catalog
 
   def main(args: Array[String]): Unit =
-    CatalogYaml.readResource.flatMap(generate(_, SitePaths.under(Paths.get("")))) match {
+    (for {
+      analytics <- Analytics.fromSetting(sys.env.get(Analytics.SettingName))
+      yaml      <- CatalogYaml.readResource
+      catalog   <- generate(yaml, SitePaths.under(Paths.get("")), analytics)
+    } yield (catalog, analytics)) match {
       case Left(error) =>
         Console.err.println(GenError.message(error))
         sys.exit(1)
-      case Right(catalog) =>
+      case Right((catalog, analytics)) =>
         println(
           s"Generated index.html, main.js, ${Site.DataPath} and the flags of ${catalog.countries.length.toString} countries " +
             s"from ${catalog.companies.length.toString} companies."
+        )
+        println(
+          analytics.fold(s"index.html has no Google Analytics, because ${Analytics.SettingName} is not set.")(found =>
+            s"index.html has Google Analytics for ${found.ids.toList.map(_.render).mkString(", ")}."
+          )
         )
     }
 }

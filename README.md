@@ -161,4 +161,14 @@ If `sbt test` fails with `Referring to non-existent class` or `Referring to non-
 
 Repository settings: Settings, Pages, Deploy from a branch, `gh-pages` and `/ (root)`.
 
+### Google Analytics
+
+The site uses Google Analytics 4 (GA4) when the repository has the Actions secret `GA_TRACKING_ID`, as the docs projects of sbt-docusaur do. The value is one GA4 Measurement ID, for example `G-ABC123`, or more IDs separated by commas. `deploy.yml` gives it to `sbt gen/run`, which adds the Google tag to `index.html`. With no secret, and in a local build, `index.html` has no Google tag. A value that is not a Measurement ID stops the build.
+
+The routes are in the hash, for example `#/company/zalando`, and the default page view of GA4 drops the hash. So the Google tag has `send_page_view: false`, and the web app sends each page view itself, with the full address and the title of the page. In the GA4 data stream, turn off Enhanced measurement, Page views, "Page changes based on browser history events". Else GA4 counts each move to another page 2 times.
+
+To try it locally: `GA_TRACKING_ID=G-ABC123 sbt gen/run`.
+
+### Custom domain
+
 The custom domain is in [`static/public/CNAME`](static/public/CNAME). Vite copies it to `dist/CNAME`, so each deploy has it. The Vite `base` is `./`, so the site also works at the `github.io` project path.

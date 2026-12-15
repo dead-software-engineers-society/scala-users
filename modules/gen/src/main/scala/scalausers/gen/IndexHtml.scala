@@ -126,30 +126,42 @@ object IndexHtml {
       )
     )
 
-  private def page(catalog: Catalog): Html[Nothing] = {
+  /** The Google tag: the library, loaded with `async`, and the script that configures each ID. The config is before
+    * the script of the app, so that `gtag` exists when the app sends the first page view.
+    */
+  private def googleTag(analytics: Analytics): List[Html[Nothing]] =
+    List(
+      script(attribute("async", ""), src := HtmlText.escape(analytics.loaderSrc))(),
+      raw("script")(analytics.configScript),
+    )
+
+  private def page(catalog: Catalog, analytics: Option[Analytics]): Html[Nothing] = {
     val description = Site.description(catalog.companies.length, catalog.countries.length)
     html(lang := "en")(
       head(
-        meta(charset := "utf-8"),
-        metaName("viewport", "width=device-width, initial-scale=1"),
-        title(escaped(PageTitle)),
-        metaName("description", description),
-        metaName("color-scheme", "light dark"),
-        link(rel := "canonical", href := Site.Url.value),
-        link(rel := "icon", tpe := "image/png", href := "/favicon.png"),
-        metaProperty("og:title", PageTitle),
-        metaProperty("og:description", description),
-        metaProperty("og:url", Site.Url.value),
-        metaProperty("og:type", "website"),
-        metaProperty("og:site_name", Site.Title),
-        metaProperty("og:image", SocialCardUrl),
-        metaName("twitter:card", "summary_large_image"),
-        metaName("twitter:title", PageTitle),
-        metaName("twitter:description", description),
-        metaName("twitter:image", SocialCardUrl),
-        raw("script")(ThemeScript),
-        link(rel := "stylesheet", href := "/static/styles/main.css"),
-        noscript(raw("style")(NoScriptStyle)),
+        List(
+          meta(charset := "utf-8"),
+          metaName("viewport", "width=device-width, initial-scale=1"),
+          title(escaped(PageTitle)),
+          metaName("description", description),
+          metaName("color-scheme", "light dark"),
+          link(rel := "canonical", href := Site.Url.value),
+          link(rel := "icon", tpe := "image/png", href := "/favicon.png"),
+          metaProperty("og:title", PageTitle),
+          metaProperty("og:description", description),
+          metaProperty("og:url", Site.Url.value),
+          metaProperty("og:type", "website"),
+          metaProperty("og:site_name", Site.Title),
+          metaProperty("og:image", SocialCardUrl),
+          metaName("twitter:card", "summary_large_image"),
+          metaName("twitter:title", PageTitle),
+          metaName("twitter:description", description),
+          metaName("twitter:image", SocialCardUrl),
+          raw("script")(ThemeScript),
+        ) ++ analytics.toList.flatMap(googleTag) ++ List(
+          link(rel := "stylesheet", href := "/static/styles/main.css"),
+          noscript(raw("style")(NoScriptStyle)),
+        )
       ),
       body(
         boot,
@@ -159,6 +171,7 @@ object IndexHtml {
     )
   }
 
-  def render(catalog: Catalog): String =
-    "<!DOCTYPE html>" + HtmlText.withoutVoidEndTags(page(catalog).render)
+  /** The page, with the Google tag when `analytics` has IDs. */
+  def render(catalog: Catalog, analytics: Option[Analytics]): String =
+    "<!DOCTYPE html>" + HtmlText.withoutVoidEndTags(page(catalog, analytics).render)
 }

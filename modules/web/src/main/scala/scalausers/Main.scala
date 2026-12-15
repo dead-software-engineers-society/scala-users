@@ -35,6 +35,7 @@ object Main extends TyrianIOApp[Msg, Model] {
     case Effect.ShowTheme(theme) => Cmd.SideEffect(Browser.showTheme(theme))
     case Effect.SetTitle(title) => Cmd.SideEffect(Browser.setTitle(title))
     case Effect.FocusHeading => Cmd.SideEffect(Browser.focusHeading)
+    case Effect.TrackPageView(title) => Cmd.SideEffect(Browser.trackPageView(title))
   }
 
   def update(model: Model): Msg => (Model, Cmd[IO, Msg]) = { msg =>

@@ -6,6 +6,8 @@ import org.scalajs.dom
 import scalausers.site.{Site, Theme}
 import scalausers.view.Ids
 
+import scala.scalajs.js
+
 /** The side effects of the app in the browser. */
 object Browser {
 
@@ -27,6 +29,21 @@ object Browser {
   def setTitle(title: String): IO[Unit] = IO { dom.document.title = title }
 
   def open(href: String): IO[Unit] = IO { dom.window.location.href = href }
+
+  /** Sends a page view to Google Analytics, with the full address, hash included, because the routes are in the hash.
+    * `index.html` defines `gtag` only when the site is built with Measurement IDs, so with no `gtag` this does nothing.
+    * A browser extension can also block the Google tag.
+    */
+  def trackPageView(title: String): IO[Unit] = IO(sendPageView(title)).handleError(_ => ())
+
+  /** The work of [[trackPageView]], with no `IO`, so that a test can run it. */
+  private[service] def sendPageView(title: String): Unit = {
+    val gtag = js.Dynamic.global.globalThis.gtag
+    if (js.typeOf(gtag) === "function") {
+      val _ =
+        gtag("event", "page_view", js.Dynamic.literal(page_location = dom.window.location.href, page_title = title))
+    }
+  }
 
   private def nextFrame: IO[Unit] =
     IO.async_[Unit] { callback =>

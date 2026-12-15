@@ -1,5 +1,6 @@
 package scalausers.gen
 
+import cats.data.NonEmptyList
 import cats.syntax.all.*
 import hedgehog.*
 import hedgehog.runner.*
@@ -29,6 +30,8 @@ object IndexHtmlSpec extends Properties {
     property("the noscript page ends with the Built with Scala section, with a link for each tool", noscriptStack),
     example("text and addresses from the data are escaped", escaped),
     example("the theme script sets the stored theme, or else the theme of the system", themeScript),
+    property("with no analytics, the page has no Google tag", noAnalytics),
+    property("with analytics, the head loads the Google tag and runs its config before the app", withAnalytics),
   )
 
   private def count(text: String, part: String): Int = text.sliding(part.length).count(_ === part)
@@ -42,7 +45,7 @@ object IndexHtmlSpec extends Properties {
     for {
       catalog <- Gens.genCatalog.log("catalog")
     } yield {
-      val html = IndexHtml.render(catalog)
+      val html = IndexHtml.render(catalog, none[Analytics])
       Result.all(
         List(
           Result.assert(html.startsWith("<!DOCTYPE html><html lang=\"en\">")).log(html.take(60)),
@@ -58,7 +61,7 @@ object IndexHtmlSpec extends Properties {
     for {
       catalog <- Gens.genCatalog.log("catalog")
     } yield {
-      val html        = IndexHtml.render(catalog)
+      val html        = IndexHtml.render(catalog, none[Analytics])
       val description = HtmlText.escape(Site.description(catalog.companies.length, catalog.countries.length))
       Result.all(
         List(
@@ -84,7 +87,7 @@ object IndexHtmlSpec extends Properties {
     for {
       catalog <- Gens.genCatalog.log("catalog")
     } yield {
-      val html = IndexHtml.render(catalog)
+      val html = IndexHtml.render(catalog, none[Analytics])
       Result.all(
         List(
           Result.assert(html.contains("""<div id="app">""")).log("app root"),
@@ -104,7 +107,7 @@ object IndexHtmlSpec extends Properties {
     for {
       catalog <- Gens.genCatalog.log("catalog")
     } yield {
-      val html = IndexHtml.render(catalog)
+      val html = IndexHtml.render(catalog, none[Analytics])
       Result.all(List("</meta>", "</link>", "</img>", "</br>").map(tag => Result.assert(!html.contains(tag)).log(tag)))
     }
 
@@ -135,7 +138,7 @@ object IndexHtmlSpec extends Properties {
     for {
       catalog <- Gens.genCatalog.log("catalog")
     } yield {
-      val list = noscriptOf(IndexHtml.render(catalog))
+      val list = noscriptOf(IndexHtml.render(catalog, none[Analytics]))
       Result.all(
         (count(list, "<li>") ==== Directory.entries(catalog).length) ::
           Directory.entries(catalog).map { entry =>
@@ -172,7 +175,7 @@ object IndexHtmlSpec extends Properties {
     )
     Catalog.from(List(country("au", "Australia"), country("nz", "New Zealand")), List(company)) match {
       case Right(catalog) =>
-        val list = noscriptOf(IndexHtml.render(catalog))
+        val list = noscriptOf(IndexHtml.render(catalog, none[Analytics]))
         Result.all(
           List(
             "<li><strong>Scala Shop</strong>, Sydney, Australia. Payments backend. " +
@@ -190,7 +193,7 @@ object IndexHtmlSpec extends Properties {
     for {
       catalog <- Gens.genCatalog.log("catalog")
     } yield {
-      val list     = noscriptOf(IndexHtml.render(catalog))
+      val list     = noscriptOf(IndexHtml.render(catalog, none[Analytics]))
       val places   = Directory.places(catalog)
       val expected = places.flatMap { place =>
         s"<h2>${Continent.name(place.continent)}</h2>" :: place
@@ -210,7 +213,7 @@ object IndexHtmlSpec extends Properties {
     for {
       catalog <- Gens.genCatalog.log("catalog")
     } yield {
-      val list    = noscriptOf(IndexHtml.render(catalog))
+      val list    = noscriptOf(IndexHtml.render(catalog, none[Analytics]))
       val section = list.substring(math.max(list.indexOf("<section class=\"no-js-stack\">"), 0))
       val groups  = TechStack.groups.map { group =>
         val links = TechStack
@@ -260,7 +263,7 @@ object IndexHtmlSpec extends Properties {
     )
     Catalog.from(List(country), List(company)) match {
       case Right(catalog) =>
-        val html = IndexHtml.render(catalog)
+        val html = IndexHtml.render(catalog, none[Analytics])
         Result.all(
           List(
             Result.assert(html.contains("<strong>Fish &amp; &lt;Chips&gt; &quot;Ltd&quot;</strong>")).log("name"),
@@ -296,4 +299,37 @@ object IndexHtmlSpec extends Properties {
         Result.assert(!IndexHtml.ThemeScript.contains("</")).log("the script must not close the script element"),
       )
     )
+
+  def noAnalytics: Property =
+    for {
+      catalog <- Gens.genCatalog.log("catalog")
+    } yield {
+      val html = IndexHtml.render(catalog, none[Analytics])
+      Result.all(
+        List("googletagmanager", "gtag(", "dataLayer").map(part => Result.assert(!html.contains(part)).log(part))
+      )
+    }
+
+  def withAnalytics: Property =
+    for {
+      catalog <- Gens.genCatalog.log("catalog")
+    } yield {
+      val analytics =
+        Analytics(NonEmptyList.of(Analytics.MeasurementId("G-ABC123"), Analytics.MeasurementId("G-XYZ789")))
+      val html      = IndexHtml.render(catalog, analytics.some)
+      val loader    = """<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-ABC123"></script>"""
+      val config    = s"<script>${analytics.configScript}</script>"
+      Result.all(
+        List(
+          Result.assert(html.contains(loader)).log(s"missing: $loader"),
+          Result.assert(html.contains(config)).log(s"missing: $config"),
+          count(html, "googletagmanager.com/gtag/js") ==== 1,
+          Result.assert(html.indexOf(config) < html.indexOf("</head>")).log("the config is in the head"),
+          Result.assert(html.indexOf(loader) < html.indexOf(config)).log("the loader is before the config"),
+          Result
+            .assert(html.indexOf(config) < html.indexOf("/main.js"))
+            .log("the config runs before the app, so that gtag exists for the first page view"),
+        )
+      )
+    }
 }

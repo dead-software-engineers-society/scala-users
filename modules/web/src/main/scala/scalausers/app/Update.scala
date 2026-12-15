@@ -26,6 +26,9 @@ enum Effect {
     * a screen reader reads the new page.
     */
   case FocusHeading
+
+  /** Sends a page view to Google Analytics with the full address of the page, hash included, and this title. */
+  case TrackPageView(title: String)
 }
 
 /** The update logic of the app, with no side effects. */
@@ -56,28 +59,41 @@ object Update {
     name.fold(Site.Title)(value => s"$value - ${Site.Title}")
   }
 
+  /** The page view for a move to `page`. While the data loads, the title of a country or a company page is not known
+    * yet, so the page view waits for [[Msg.DataLoaded]].
+    */
+  private def pageView(page: Page, data: DataState): List[Effect] = data match {
+    case DataState.Loading => Nil
+    case DataState.Ready(_) | DataState.Failed(_) => List(Effect.TrackPageView(title(page, data)))
+  }
+
   def next(model: Model, msg: Msg): (Model, List[Effect]) = msg match {
     case Msg.NoOp =>
       (model, Nil)
 
     case Msg.RouteChanged(page) =>
       val updated = model.copy(page = page, arrival = Arrival.LaterPage)
-      val focus   = model.arrival match {
-        // The first address comes through the router too. It must not take the focus.
+      val moved   = model.arrival match {
+        // The first address comes through the router too. It must not take the focus, and its page view is sent
+        // when the data loads.
         case Arrival.FirstPage if model.page === page => Nil
-        case Arrival.FirstPage | Arrival.LaterPage => List(Effect.FocusHeading)
+        case Arrival.FirstPage | Arrival.LaterPage => Effect.FocusHeading :: pageView(page, model.data)
       }
-      (updated, Effect.SetTitle(title(page, model.data)) :: focus)
+      (updated, Effect.SetTitle(title(page, model.data)) :: moved)
 
     case Msg.FollowExternal(href) =>
       (model, List(Effect.OpenExternal(href)))
 
     case Msg.DataLoaded(Right(catalog)) =>
       val data = DataState.Ready(catalog)
-      (model.copy(data = data), List(Effect.SetTitle(title(model.page, data))))
+      (
+        model.copy(data = data),
+        List(Effect.SetTitle(title(model.page, data)), Effect.TrackPageView(title(model.page, data)))
+      )
 
     case Msg.DataLoaded(Left(error)) =>
-      (model.copy(data = DataState.Failed(error)), Nil)
+      val data = DataState.Failed(error)
+      (model.copy(data = data), List(Effect.TrackPageView(title(model.page, data))))
 
     case Msg.SearchChanged(text) =>
       (model.copy(query = model.query.copy(text = text)), Nil)
