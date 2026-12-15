@@ -5,7 +5,7 @@ import cats.syntax.all.*
 import hedgehog.*
 import hedgehog.runner.*
 import scalausers.{Gens, WebGens}
-import scalausers.app.{Arrival, DataState, LoadError, Model, Msg, Page}
+import scalausers.app.{AddMenu, Arrival, DataState, LoadError, Model, Msg, Page}
 import scalausers.directory.Query
 import scalausers.model.*
 import scalausers.router.Route
@@ -141,7 +141,14 @@ object PageViewSpec extends Properties {
     for {
       catalog <- Gens.genCatalog.log("catalog")
     } yield {
-      val model = Model(Page.Known(Route.All), Arrival.LaterPage, DataState.Ready(catalog), Query.empty, Theme.Light)
+      val model = Model(
+        Page.Known(Route.All),
+        Arrival.LaterPage,
+        DataState.Ready(catalog),
+        Query.empty,
+        Theme.Light,
+        AddMenu.Closed
+      )
       Result.all(
         List(
           cardNames(model).sorted ==== catalog.companies.map(_.name.value.value).sorted,
@@ -696,7 +703,7 @@ object PageViewSpec extends Properties {
     List(DataState.Ready(WebGens.sampleCatalog), DataState.Loading, DataState.Failed(LoadError.HttpStatus(404)))
 
   private def about(data: DataState): Model =
-    Model(Page.Known(Route.BuiltWithScala), Arrival.LaterPage, data, Query.empty, Theme.Light)
+    Model(Page.Known(Route.BuiltWithScala), Arrival.LaterPage, data, Query.empty, Theme.Light, AddMenu.Closed)
 
   private def inMain(model: Model): List[Tag[Msg]] = Rendered.named(model, "main").flatMap(Rendered.elements)
 
@@ -763,7 +770,14 @@ object PageViewSpec extends Properties {
   }
 
   private def officeModel(route: Route): Model =
-    Model(Page.Known(route), Arrival.LaterPage, DataState.Ready(WebGens.officeCatalog), Query.empty, Theme.Light)
+    Model(
+      Page.Known(route),
+      Arrival.LaterPage,
+      DataState.Ready(WebGens.officeCatalog),
+      Query.empty,
+      Theme.Light,
+      AddMenu.Closed
+    )
 
   /** The text, the links and the flags of the card of `name` on the page of `route`. */
   private def officeCard(route: Route, name: String): (String, List[Option[String]], List[Option[String]]) = {
@@ -854,7 +868,7 @@ object PageViewSpec extends Properties {
   }
 
   private def modelOf(catalog: Catalog, route: Route): Model =
-    Model(Page.Known(route), Arrival.LaterPage, DataState.Ready(catalog), Query.empty, Theme.Light)
+    Model(Page.Known(route), Arrival.LaterPage, DataState.Ready(catalog), Query.empty, Theme.Light, AddMenu.Closed)
 
   private def withCompany(name: String)(change: Company => Company): Catalog =
     Catalog

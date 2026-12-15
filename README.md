@@ -38,9 +38,11 @@ Each view and each country has its own address, so a link opens it directly.
 
 ## Add or change a company
 
-To ask for a new company without a change to the data, [open an issue with the form "Add a company"](https://github.com/dead-software-engineers-society/scala-users/issues/new?template=add-company.yml). The link "Add a company on GitHub" on the site opens the same form, which is [`.github/ISSUE_TEMPLATE/add-company.yml`](.github/ISSUE_TEMPLATE/add-company.yml).
+To ask for a new company without a change to the data, [open an issue with the form "Add a company"](https://github.com/dead-software-engineers-society/scala-users/issues/new?template=add-company.yml). The form is [`.github/ISSUE_TEMPLATE/add-company.yml`](.github/ISSUE_TEMPLATE/add-company.yml).
 
 To ask for a new office of a company that the site lists already, [open an issue with the form "Add an office"](https://github.com/dead-software-engineers-society/scala-users/issues/new?template=add-office.yml), which is [`.github/ISSUE_TEMPLATE/add-office.yml`](.github/ISSUE_TEMPLATE/add-office.yml). Each form links the other.
+
+On the site, the button "Add a company" in the header opens a menu with a link to each form: "A new company" opens the form "Add a company", and "An office of a listed company" opens the form "Add an office".
 
 Both forms add the label `add scala user` to the new issue. Their lists of evidence types must have the same kinds as `EvidenceType`, and a test checks that.
 

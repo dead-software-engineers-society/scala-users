@@ -289,8 +289,14 @@ h1:focus {
   gap: 16px;
 }
 
-/* The link to add a company is an outlined button with a plus sign and an arrow, so that a user sees it and sees that
-   it is a button. */
+/* The button "Add a company" and its menu. The menu shows under the button, over the page. */
+.add {
+  position: relative;
+  flex: none;
+}
+
+/* The button "Add a company" is an outlined button with a plus sign and a down arrow, so that a user sees it and sees
+   that it opens a menu. */
 .gh {
   display: flex;
   align-items: center;
@@ -301,20 +307,83 @@ h1:focus {
   padding: 0 14px;
   border: 1.5px solid var(--accent);
   border-radius: 10px;
+  background: transparent;
   color: var(--accent-ink);
+  font: inherit;
   font-size: 15px;
   font-weight: 600;
   white-space: nowrap;
+  cursor: pointer;
   transition: background-color 140ms var(--ease);
 }
 
-.gh:hover {
+.gh:hover,
+.gh[aria-expanded="true"] {
   background: var(--raised);
 }
 
 .gh .icon {
   flex: none;
   stroke-width: 2;
+}
+
+.gh .chevron {
+  transition: transform 140ms var(--ease);
+}
+
+.gh[aria-expanded="true"] .chevron {
+  transform: rotate(180deg);
+}
+
+.add-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 20;
+  width: 300px;
+  margin: 0;
+  padding: 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.add-menu[hidden] {
+  display: none;
+}
+
+.add-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 8px;
+  color: var(--text);
+}
+
+.add-option:hover {
+  background: var(--raised);
+}
+
+.add-option .icon {
+  flex: none;
+  margin-top: 3px;
+  color: var(--accent-ink);
+}
+
+.add-text strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.add-note {
+  display: block;
+  margin-top: 2px;
+  color: var(--text2);
+  font-size: 13px;
+  line-height: 18px;
 }
 
 .theme-switch {
@@ -1300,7 +1369,7 @@ select {
     white-space: nowrap;
   }
 
-  /* The link to add a company and the theme buttons are items of the header, so that each one can go on a different
+  /* The button "Add a company" and the theme buttons are items of the header, so that each one can go on a different
      row. */
   .top-right {
     display: contents;
@@ -1318,11 +1387,20 @@ select {
     white-space: nowrap;
   }
 
-  /* The button to add a company has the full width, in a third row. */
-  .gh {
+  /* The button "Add a company" has the full width, in a third row, and its menu has the same width. */
+  .add {
     order: 4;
     flex: 1 1 100%;
     margin-top: 6px;
+  }
+
+  .gh {
+    width: 100%;
+  }
+
+  .add-menu {
+    left: 0;
+    width: auto;
   }
 
   .stack-cards {
@@ -1395,9 +1473,9 @@ select {
   }
 }
 
-/* The header needs about 1165px for one row. From 641px to 1220px (with space for a font that is a little wider in a
+/* The header needs about 1090px for one row. From 641px to 1220px (with space for a font that is a little wider in a
    different browser), it has two rows: the name of the site, the badge and the theme buttons, then the views and the
-   button to add a company. */
+   button "Add a company". */
 @media (min-width: 641px) and (max-width: 1220px) {
   .top .wrap {
     height: auto;
@@ -1414,7 +1492,8 @@ select {
     height: 4px;
   }
 
-  /* The link and the theme buttons are items of the header, so that each one can go on a different row. */
+  /* The button "Add a company" and the theme buttons are items of the header, so that each one can go on a different
+     row. */
   .top-right {
     display: contents;
   }
@@ -1428,7 +1507,7 @@ select {
     order: 3;
   }
 
-  .gh {
+  .add {
     order: 4;
     margin-left: auto;
   }

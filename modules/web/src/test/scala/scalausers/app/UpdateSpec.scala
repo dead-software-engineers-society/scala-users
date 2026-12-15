@@ -15,7 +15,7 @@ object UpdateSpec extends Properties {
   override def tests: List[Test] = List(
     property("NoOp changes nothing", noOp),
     property(
-      "a new address shows its page, sets the title, moves the focus to the heading, and sends a page view when the data is not loading",
+      "a new address shows its page, closes the menu of \"Add a company\", sets the title, moves the focus to the heading, and sends a page view when the data is not loading",
       routeChanged
     ),
     property("the first address does not move the focus and sends no page view", firstAddress),
@@ -31,6 +31,18 @@ object UpdateSpec extends Properties {
     example("each page has its title", titles),
     example("Page.fromHref gives the page of an address", pages),
     example("the first model shows the page of the address while the data loads", initialModel),
+    property(
+      "a click on the button \"Add a company\" opens its menu when it is closed, and closes it when it is open",
+      addMenuToggled
+    ),
+    property("AddMenuClosed closes the menu of \"Add a company\" and does nothing else", addMenuClosed),
+    property("Escape closes the open menu of \"Add a company\" and moves the focus to its button", addMenuEscaped),
+    property("Escape does nothing when the menu of \"Add a company\" is closed", addMenuEscapedClosed),
+    property("only the Escape key closes the menu of \"Add a company\"", addMenuKeys),
+    example(
+      "a pointer press or a focus move outside the menu of \"Add a company\" closes it, and one inside does not",
+      addMenuOutside
+    ),
   )
 
   def noOp: Property =
@@ -44,7 +56,7 @@ object UpdateSpec extends Properties {
       page  <- WebGens.genPage.log("page")
     } yield Update.next(model, Msg.RouteChanged(page)) ==== (
       (
-        model.copy(page = page),
+        model.copy(page = page, addMenu = AddMenu.Closed),
         List(Effect.SetTitle(Update.title(page, model.data)), Effect.FocusHeading) ++ pageView(page, model.data),
       )
     )
@@ -58,9 +70,9 @@ object UpdateSpec extends Properties {
       val (moved, movedEffects) = Update.next(model, Msg.RouteChanged(other))
       Result.all(
         List(
-          same ==== model.copy(arrival = Arrival.LaterPage),
+          same ==== model.copy(arrival = Arrival.LaterPage, addMenu = AddMenu.Closed),
           sameEffects ==== List(Effect.SetTitle(Update.title(model.page, model.data))),
-          moved ==== model.copy(page = other, arrival = Arrival.LaterPage),
+          moved ==== model.copy(page = other, arrival = Arrival.LaterPage, addMenu = AddMenu.Closed),
           movedEffects ==== List(Effect.SetTitle(Update.title(other, model.data)), Effect.FocusHeading) ++
             pageView(other, model.data),
         )
@@ -213,7 +225,14 @@ object UpdateSpec extends Properties {
     val page = Page.Known(Route.CountryOf(WebGens.au))
     Result.all(
       List(
-        Model.initial(page, Theme.Dark) ==== Model(page, Arrival.FirstPage, DataState.Loading, Query.empty, Theme.Dark),
+        Model.initial(page, Theme.Dark) ==== Model(
+          page,
+          Arrival.FirstPage,
+          DataState.Loading,
+          Query.empty,
+          Theme.Dark,
+          AddMenu.Closed,
+        ),
         Update.catalogOf(Model.initial(page, Theme.Dark)) ==== None,
         Update.catalogOf(WebGens.sampleModel(Route.All)) ==== Some(WebGens.sampleCatalog),
         Update.catalogOf(
@@ -224,4 +243,61 @@ object UpdateSpec extends Properties {
       )
     )
   }
+
+  def addMenuToggled: Property =
+    for {
+      model <- WebGens.genModel.log("model")
+    } yield {
+      val (opened, openedEffects) = Update.next(model.copy(addMenu = AddMenu.Closed), Msg.AddMenuToggled)
+      val (closed, closedEffects) = Update.next(model.copy(addMenu = AddMenu.Open), Msg.AddMenuToggled)
+      Result.all(
+        List(
+          opened ==== model.copy(addMenu = AddMenu.Open),
+          openedEffects ==== Nil,
+          closed ==== model.copy(addMenu = AddMenu.Closed),
+          closedEffects ==== Nil,
+        )
+      )
+    }
+
+  def addMenuClosed: Property =
+    for {
+      model <- WebGens.genModel.log("model")
+    } yield Update.next(model, Msg.AddMenuClosed) ==== ((model.copy(addMenu = AddMenu.Closed), Nil))
+
+  def addMenuEscaped: Property =
+    for {
+      model <- WebGens.genModel.map(_.copy(addMenu = AddMenu.Open)).log("model")
+    } yield Update.next(model, Msg.AddMenuEscaped) ==== (
+      (model.copy(addMenu = AddMenu.Closed), List(Effect.FocusAddCompanyButton))
+    )
+
+  def addMenuEscapedClosed: Property =
+    for {
+      model <- WebGens.genModel.map(_.copy(addMenu = AddMenu.Closed)).log("model")
+    } yield Update.next(model, Msg.AddMenuEscaped) ==== ((model, Nil))
+
+  def addMenuKeys: Property =
+    for {
+      key <- Gen
+               .choice1(
+                 Gen.element1("Enter", " ", "Tab", "ArrowDown", "Esc", "escape", "a"),
+                 Gen.string(Gen.alpha, Range.linear(0, 10)),
+               )
+               .filter(_ =!= "Escape")
+               .log("key")
+    } yield Result.all(
+      List(
+        AddMenu.onKey("Escape") ==== Some(Msg.AddMenuEscaped),
+        AddMenu.onKey(key) ==== None,
+      )
+    )
+
+  def addMenuOutside: Result =
+    Result.all(
+      List(
+        AddMenu.onPointerOrFocus(inside = false) ==== Some(Msg.AddMenuClosed),
+        AddMenu.onPointerOrFocus(inside = true) ==== None,
+      )
+    )
 }

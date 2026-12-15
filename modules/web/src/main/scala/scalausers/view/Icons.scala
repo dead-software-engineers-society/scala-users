@@ -7,9 +7,11 @@ import tyrian.SVG.{d, path, viewBox}
 /** Line icons from the Lucide set: 24 by 24 units, with a stroke of 1.5. They take the color of the text. */
 object Icons {
 
-  private def icon(size: Int, paths: List[String]): Html[Nothing] =
+  private def icon(size: Int, paths: List[String]): Html[Nothing] = iconWithClass("icon", size, paths)
+
+  private def iconWithClass(className: String, size: Int, paths: List[String]): Html[Nothing] =
     svg(
-      cls := "icon",
+      cls := className,
       viewBox := "0 0 24 24",
       attribute("width", size.toString),
       attribute("height", size.toString),
@@ -47,6 +49,11 @@ object Icons {
   def plus(size: Int): Html[Nothing] = icon(size, List("M5 12h14", "M12 5v14"))
 
   def chevron(size: Int): Html[Nothing] = icon(size, List("m9 18 6-6-6-6"))
+
+  /** An arrow that points down: the button opens a menu. It has the class `chevron` too, so that the style sheet can
+    * turn it when the menu is open.
+    */
+  def chevronDown(size: Int): Html[Nothing] = iconWithClass("icon chevron", size, List("m6 9 6 6 6-6"))
 
   /** The 3 stacked, slanted bars of the Scala logo, filled with the color of the text. The class is `className`. */
   def scalaLogo(className: String, size: Int): Html[Nothing] =

@@ -63,7 +63,17 @@ object Ui {
 
   /** A link to another site. It opens in a new tab, and says so to a screen reader. */
   def externalLink(className: String, address: Uri, label: List[Elem[Msg]], spoken: String): Html[Msg] =
-    a(cls := className, href := address.value, target := "_blank", rel := "noopener noreferrer")(
+    externalLinkWith(className, address, label, spoken, Nil)
+
+  /** [[externalLink]] with more attributes, for example a click handler. */
+  def externalLinkWith(
+    className: String,
+    address: Uri,
+    label: List[Elem[Msg]],
+    spoken: String,
+    more: List[Attr[Msg]],
+  ): Html[Msg] =
+    a(List(cls := className, href := address.value, target := "_blank", rel := "noopener noreferrer") ++ more)(
       label ++ List(hidden(s" ($spoken, opens in a new tab)"))
     )
 }

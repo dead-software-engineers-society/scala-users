@@ -31,4 +31,13 @@ enum Msg {
 
   /** The visitor used the "Skip to the content" button. */
   case SkippedToContent
+
+  /** A click on the button "Add a company" in the header, which opens and closes its menu. */
+  case AddMenuToggled
+
+  /** A click on a link of the menu, or a click or a focus move outside the menu and its button. */
+  case AddMenuClosed
+
+  /** The visitor pressed Escape while the menu was open. */
+  case AddMenuEscaped
 }

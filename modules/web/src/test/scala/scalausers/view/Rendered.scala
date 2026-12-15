@@ -49,6 +49,12 @@ object Rendered {
 
   def clicks(model: Model): List[Msg] = all(model).flatMap(click)
 
+  /** Whether the handler of the event stops the default action of the browser, if the element has a handler. */
+  def preventsDefault(tag: Tag[Msg], eventName: String): Option[Boolean] =
+    tag.attributes.collectFirst {
+      case event: Event[dom.Event @unchecked, Msg @unchecked] if event.name === eventName => event.preventDefault
+    }
+
   /** The message that the element sends for an event of an input or a list, for example `input` or `change`,
     * when the value of the control is `value`.
     */

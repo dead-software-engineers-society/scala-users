@@ -2,12 +2,13 @@ package scalausers
 
 import cats.effect.IO
 import org.scalajs.dom
-import scalausers.app.{Effect, Model, Msg, Page, Update}
+import scalausers.app.{AddMenu, Effect, Model, Msg, Page, Update}
 import scalausers.service.{Browser, CatalogRepository}
 import scalausers.site.Theme
 import scalausers.view.Layout
 import tyrian.*
 import tyrian.classic.*
+import tyrian.classic.syntax.*
 
 object Main extends TyrianIOApp[Msg, Model] {
 
@@ -36,6 +37,7 @@ object Main extends TyrianIOApp[Msg, Model] {
     case Effect.SetTitle(title) => Cmd.SideEffect(Browser.setTitle(title))
     case Effect.FocusHeading => Cmd.SideEffect(Browser.focusHeading)
     case Effect.TrackPageView(title) => Cmd.SideEffect(Browser.trackPageView(title))
+    case Effect.FocusAddCompanyButton => Cmd.SideEffect(Browser.focusAddCompanyButton)
   }
 
   def update(model: Model): Msg => (Model, Cmd[IO, Msg]) = { msg =>
@@ -45,5 +47,21 @@ object Main extends TyrianIOApp[Msg, Model] {
 
   def view(model: Model): Html[Msg] = Layout.page(model)
 
-  def subscriptions(model: Model): Sub[IO, Msg] = Sub.None
+  /** While the menu of "Add a company" is open: Escape, and a pointer press or a focus move outside the menu, close it.
+    * The page listens for `pointerdown` and not for `click`, because the click handlers of Tyrian stop the propagation
+    * of the event, so a click on a theme button would not get to the document.
+    */
+  def subscriptions(model: Model): Sub[IO, Msg] = model.addMenu match {
+    case AddMenu.Closed => Sub.None
+    case AddMenu.Open =>
+      Sub.Batch(
+        Sub.fromEvent[IO, dom.KeyboardEvent, Msg]("keydown", dom.document)(event => AddMenu.onKey(event.key)),
+        Sub.fromEvent[IO, dom.PointerEvent, Msg]("pointerdown", dom.document)(event =>
+          AddMenu.onPointerOrFocus(Browser.isInAddCompany(event.target))
+        ),
+        Sub.fromEvent[IO, dom.FocusEvent, Msg]("focusin", dom.document)(event =>
+          AddMenu.onPointerOrFocus(Browser.isInAddCompany(event.target))
+        ),
+      )
+  }
 }

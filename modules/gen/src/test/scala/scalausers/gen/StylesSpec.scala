@@ -18,12 +18,16 @@ object StylesSpec extends Properties {
       badge
     ),
     example(
-      "the header has two rows from 641px to 1220px: the name, the badge and the theme buttons, then the views and the link to add a company",
+      "the header has two rows from 641px to 1220px: the name, the badge and the theme buttons, then the views and the button \"Add a company\"",
       tabletHeader
     ),
     example(
-      "the link to add a company is an outlined button with its icons at every width, and on a phone it has the full width in the third row of the header",
+      "the button \"Add a company\" is an outlined button with its icons at every width, and on a phone it has the full width in the third row of the header",
       addCompanyButton
+    ),
+    example(
+      "the menu of \"Add a company\" shows under its button and over the page, and is not in the layout when it is hidden",
+      addCompanyMenu
     ),
   )
 
@@ -142,8 +146,8 @@ object StylesSpec extends Properties {
             has(onTablet(".theme-switch"), "order: 1;"),
             has(onTablet(".theme-switch"), "margin-left: auto;"),
             has(onTablet(".views"), "order: 3;"),
-            has(onTablet(".gh"), "order: 4;"),
-            has(onTablet(".gh"), "margin-left: auto;"),
+            has(onTablet(".add"), "order: 4;"),
+            has(onTablet(".add"), "margin-left: auto;"),
             Result.assert(!tabletScreen(css).contains(".built-with")).log("the badge keeps its sentence on a tablet"),
           )
         )
@@ -165,13 +169,40 @@ object StylesSpec extends Properties {
             has(wide(".gh"), "color: var(--accent-ink);"),
             has(wide(".gh"), "font-size: 15px;"),
             has(wide(".gh"), "flex: none;"),
+            // The button is a `button`, so it needs the look of the link that it replaces.
+            has(wide(".gh"), "background: transparent;"),
+            has(wide(".gh"), "font: inherit;"),
+            has(wide(".gh"), "cursor: pointer;"),
+            has(wide(".add"), "flex: none;"),
             Result.assert(!css.contains(".gh .icon {\n  display: none;")).log("the icons show at every width"),
             Result.assert(!onPhone(".gh").exists(_.contains("display: none;"))).log(onPhone(".gh").toString),
             has(onPhone(".top-right"), "display: contents;"),
-            has(onPhone(".gh"), "order: 4;"),
-            has(onPhone(".gh"), "flex: 1 1 100%;"),
+            has(onPhone(".add"), "order: 4;"),
+            has(onPhone(".add"), "flex: 1 1 100%;"),
+            has(onPhone(".gh"), "width: 100%;"),
             has(onPhone(".views"), "order: 3;"),
             Result.assert(!css.contains("max-width: 1120px")).log("one row starts at 1221px, not 1121px"),
+          )
+        )
+      case Left(error) => Result.failure.log(error)
+    }
+
+  def addCompanyMenu: Result =
+    styles match {
+      case Right(css) =>
+        def wide(name: String)    = declarations(css, "", name)
+        def onPhone(name: String) = declarations(narrowScreen(css), "  ", name)
+        Result.all(
+          List(
+            has(wide(".add"), "position: relative;"),
+            has(wide(".add-menu"), "position: absolute;"),
+            has(wide(".add-menu"), "top: calc(100% + 6px);"),
+            has(wide(".add-menu"), "right: 0;"),
+            has(wide(".add-menu"), "z-index: 20;"),
+            has(wide(".add-menu[hidden]"), "display: none;"),
+            has(wide(".gh[aria-expanded=\"true\"] .chevron"), "transform: rotate(180deg);"),
+            has(onPhone(".add-menu"), "left: 0;"),
+            has(onPhone(".add-menu"), "width: auto;"),
           )
         )
       case Left(error) => Result.failure.log(error)

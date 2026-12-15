@@ -10,8 +10,9 @@ import scalausers.site.Site
 import java.nio.charset.StandardCharsets
 import java.nio.file.{Files, Path, Paths}
 
-/** Checks of the issue forms: `.github/ISSUE_TEMPLATE/add-company.yml`, which the link "Add a company on GitHub"
-  * opens, and `.github/ISSUE_TEMPLATE/add-office.yml`, for an office of a company that the site lists already.
+/** Checks of the issue forms: `.github/ISSUE_TEMPLATE/add-company.yml`, for a new company, and
+  * `.github/ISSUE_TEMPLATE/add-office.yml`, for an office of a company that the site lists already. The menu of the
+  * button "Add a company" in the header of the site links each one.
   */
 object IssueFormSpec extends Properties {
 

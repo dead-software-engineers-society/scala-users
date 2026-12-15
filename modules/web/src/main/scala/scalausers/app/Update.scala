@@ -29,6 +29,9 @@ enum Effect {
 
   /** Sends a page view to Google Analytics with the full address of the page, hash included, and this title. */
   case TrackPageView(title: String)
+
+  /** Moves the focus to the button "Add a company", after Escape closed its menu. */
+  case FocusAddCompanyButton
 }
 
 /** The update logic of the app, with no side effects. */
@@ -72,7 +75,7 @@ object Update {
       (model, Nil)
 
     case Msg.RouteChanged(page) =>
-      val updated = model.copy(page = page, arrival = Arrival.LaterPage)
+      val updated = model.copy(page = page, arrival = Arrival.LaterPage, addMenu = AddMenu.Closed)
       val moved   = model.arrival match {
         // The first address comes through the router too. It must not take the focus, and its page view is sent
         // when the data loads.
@@ -115,6 +118,22 @@ object Update {
 
     case Msg.SkippedToContent =>
       (model, List(Effect.FocusHeading))
+
+    case Msg.AddMenuToggled =>
+      val toggled = model.addMenu match {
+        case AddMenu.Closed => AddMenu.Open
+        case AddMenu.Open => AddMenu.Closed
+      }
+      (model.copy(addMenu = toggled), Nil)
+
+    case Msg.AddMenuClosed =>
+      (model.copy(addMenu = AddMenu.Closed), Nil)
+
+    case Msg.AddMenuEscaped =>
+      model.addMenu match {
+        case AddMenu.Open => (model.copy(addMenu = AddMenu.Closed), List(Effect.FocusAddCompanyButton))
+        case AddMenu.Closed => (model, Nil)
+      }
   }
 
   /** The catalog of a model whose data is ready. */
