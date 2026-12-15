@@ -12,6 +12,7 @@ object ModelEqSpec extends Properties {
     property("Eq[Model] is reflexive", modelReflexive),
     property("Eq[Model] agrees with == for 2 models", modelAgrees),
     property("Eq[Model] sees a change of one field", modelField),
+    property("Eq[Model] sees a change of the menu of \"Add a company\"", modelAddMenu),
     property("Eq[LoadError] agrees with == for 2 errors", loadErrorAgrees),
   )
 
@@ -31,6 +32,15 @@ object ModelEqSpec extends Properties {
       model <- WebGens.genModel.log("model")
       text  <- Gen.string(Gen.alpha, Range.linear(1, 10)).log("text")
       changed = model.copy(query = model.query.copy(text = model.query.text + text))
+    } yield Result.assert(model =!= changed)
+
+  def modelAddMenu: Property =
+    for {
+      model <- WebGens.genModel.log("model")
+      changed = model.copy(addMenu = model.addMenu match {
+                  case AddMenu.Closed => AddMenu.Open
+                  case AddMenu.Open => AddMenu.Closed
+                })
     } yield Result.assert(model =!= changed)
 
   def loadErrorAgrees: Property = {

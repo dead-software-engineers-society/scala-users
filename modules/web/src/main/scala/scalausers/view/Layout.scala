@@ -3,7 +3,8 @@ package scalausers.view
 import cats.Eq
 import cats.derived.*
 import cats.syntax.all.*
-import scalausers.app.{Model, Msg, Page}
+import refined4s.types.all.*
+import scalausers.app.{AddMenu, Model, Msg, Page}
 import scalausers.model.Status
 import scalausers.router.Route
 import scalausers.site.{Site, TechStack, Theme}
@@ -71,6 +72,53 @@ object Layout {
         )
     )
 
+  /** A link of the menu of "Add a company" to an issue form. A click closes the menu, and the browser opens the form in
+    * a new tab, so the click handler must not stop the default action.
+    */
+  private def addOption(address: Uri, name: String, note: String): Html[Msg] =
+    li(
+      Ui.externalLinkWith(
+        "add-option",
+        address,
+        List(
+          Icons.external(14),
+          span(cls := "add-text")(
+            strong(text(name)),
+            Ui.hidden(". "),
+            span(cls := "add-note")(text(note)),
+          ),
+        ),
+        "a form for a new issue on GitHub",
+        List(onClick(Msg.AddMenuClosed).noPreventDefault),
+      )
+    )
+
+  /** The button "Add a company" and its menu, with a link to each issue form: a new company, or an office of a company
+    * that the site lists already. The menu is a list of links, and the button says with `aria-expanded` whether it
+    * shows.
+    */
+  private def addCompany(menu: AddMenu): Html[Msg] = {
+    val open = menu === AddMenu.Open
+    div(cls := "add", id := Ids.AddCompany)(
+      button(
+        tpe := "button",
+        cls := "gh",
+        id := Ids.AddCompanyButton,
+        attribute("aria-expanded", open.toString),
+        attribute("aria-controls", Ids.AddCompanyMenu),
+        onClick(Msg.AddMenuToggled),
+      )(Icons.plus(16), text("Add a company"), Icons.chevronDown(16)),
+      ul(List(cls := "add-menu", id := Ids.AddCompanyMenu) ++ Option.unless(open)(attribute("hidden", "")).toList)(
+        addOption(Site.AddCompanyUrl, "A new company", "The site does not list it yet"),
+        addOption(
+          Site.AddOfficeUrl,
+          "An office of a listed company",
+          "A country where a company on the site has an office"
+        ),
+      ),
+    )
+  }
+
   private def header(model: Model): Html[Msg] =
     tag("header")(cls := "top")(
       div(cls := "wrap")(
@@ -91,13 +139,8 @@ object Layout {
           List(View.AllCompanies, View.Continents, View.Countries).map(viewLink(model.page))
         ),
         div(cls := "top-right")(
-          // An outlined button with a plus sign and an arrow (see `main.css`).
-          Ui.externalLink(
-            "gh",
-            Site.AddCompanyUrl,
-            List(Icons.plus(16), text("Add a company on GitHub"), Icons.external(14)),
-            "a form for a new issue",
-          ),
+          // An outlined button with a plus sign and a down arrow (see `main.css`).
+          addCompany(model.addMenu),
           themeButtons(model.theme),
         ),
       )

@@ -38,10 +38,41 @@ enum Arrival derives Eq {
   case LaterPage
 }
 
-final case class Model(page: Page, arrival: Arrival, data: DataState, query: Query, theme: Theme) derives Eq
+/** Whether the menu of the button "Add a company" in the header shows. */
+enum AddMenu derives Eq {
+  case Closed
+  case Open
+}
+
+object AddMenu {
+
+  /** The message for a key that the visitor presses while the menu is open. */
+  def onKey(key: String): Option[Msg] = Option.when(key === "Escape")(Msg.AddMenuEscaped)
+
+  /** The message for a pointer press or a focus move while the menu is open. `inside` is `true` when it is in the
+    * menu or its button.
+    */
+  def onPointerOrFocus(inside: Boolean): Option[Msg] = Option.unless(inside)(Msg.AddMenuClosed)
+}
+
+final case class Model(
+  page: Page,
+  arrival: Arrival,
+  data: DataState,
+  query: Query,
+  theme: Theme,
+  addMenu: AddMenu,
+) derives Eq
 
 object Model {
 
   def initial(page: Page, theme: Theme): Model =
-    Model(page = page, arrival = Arrival.FirstPage, data = DataState.Loading, query = Query.empty, theme = theme)
+    Model(
+      page = page,
+      arrival = Arrival.FirstPage,
+      data = DataState.Loading,
+      query = Query.empty,
+      theme = theme,
+      addMenu = AddMenu.Closed,
+    )
 }

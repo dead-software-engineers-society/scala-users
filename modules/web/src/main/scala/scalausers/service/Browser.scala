@@ -61,4 +61,20 @@ object Browser {
         case _ => ()
       }
     }
+
+  /** Moves the focus to the button "Add a company" in the header. */
+  def focusAddCompanyButton: IO[Unit] =
+    IO {
+      Option(dom.document.getElementById(Ids.AddCompanyButton)).foreach {
+        case element: dom.HTMLElement => element.focus()
+        case _ => ()
+      }
+    }
+
+  /** Whether the target of an event is the button "Add a company", its menu, or an element inside them. */
+  def isInAddCompany(target: dom.EventTarget): Boolean =
+    (Option(dom.document.getElementById(Ids.AddCompany)), Option(target)) match {
+      case (Some(group), Some(node: dom.Node)) => group.contains(node)
+      case _ => false
+    }
 }

@@ -4,11 +4,12 @@ import cats.syntax.all.*
 import hedgehog.*
 import hedgehog.runner.*
 import scalausers.WebGens
-import scalausers.app.{Arrival, DataState, LoadError, Model, Msg, Page}
+import scalausers.app.{AddMenu, Arrival, DataState, LoadError, Model, Msg, Page}
 import scalausers.directory.Query
 import scalausers.model.{Company, Continent}
 import scalausers.router.Route
 import scalausers.site.{Site, TechStack, Theme}
+import tyrian.Tag
 
 object LayoutSpec extends Properties {
 
@@ -34,10 +35,17 @@ object LayoutSpec extends Properties {
       badgeLogo
     ),
     property("the footer says that this website is built with Scala 3, and links the page about it", builtWith),
-    property("the header link to add a company opens the issue form on GitHub", addCompanyLink),
     property(
-      "the header link to add a company has a plus icon before its text and an arrow after it, hidden from a screen reader",
+      "the header has the button \"Add a company\", which says whether its menu is open and opens or closes it",
+      addCompanyButton
+    ),
+    property(
+      "the button \"Add a company\" has a plus icon before its text and a down arrow after it, hidden from a screen reader",
       addCompanyIcons
+    ),
+    property(
+      "the menu of \"Add a company\" shows only when it is open, and has a link to each issue form, which closes the menu and opens the form",
+      addCompanyMenu
     ),
     example("while the data loads, the page says so", loading),
     example("when the data did not load, the page shows the reason as an alert", failed),
@@ -182,15 +190,29 @@ object LayoutSpec extends Properties {
         .map(image => Result.assert(Rendered.attribute(image, "alt").nonEmpty).log("an image has no alt"))
     )
 
-  def addCompanyLink: Property =
+  /** The element with the class `gh`: the button "Add a company" in the header. */
+  private def addCompanyButtons(model: Model): List[Tag[Msg]] =
+    Rendered.named(model, "header").flatMap(Rendered.elements).filter(Rendered.hasClass(_, "gh"))
+
+  private def byId(model: Model, value: String): List[Tag[Msg]] =
+    Rendered.all(model).filter(Rendered.attribute(_, "id") === Some(value))
+
+  def addCompanyButton: Property =
     for {
       model <- WebGens.genModel.log("model")
     } yield {
-      val links = Rendered.named(model, "a").filter(Rendered.hasClass(_, "gh"))
+      val buttons = addCompanyButtons(model)
       Result.all(
         List(
-          links.map(Rendered.attribute(_, "href")) ==== List(Some(Site.AddCompanyUrl.value)),
-          links.map(Rendered.textOf) ==== List("Add a company on GitHub (a form for a new issue, opens in a new tab)"),
+          buttons.map(_.name) ==== List("button"),
+          buttons.map(Rendered.attribute(_, "type")) ==== List(Some("button")),
+          buttons.map(Rendered.attribute(_, "id")) ==== List(Some(Ids.AddCompanyButton)),
+          buttons.map(Rendered.textOf) ==== List("Add a company"),
+          buttons.map(Rendered.attribute(_, "aria-expanded")) ==== List(
+            Some((model.addMenu === AddMenu.Open).toString)
+          ),
+          buttons.map(Rendered.attribute(_, "aria-controls")) ==== List(Some(Ids.AddCompanyMenu)),
+          buttons.map(Rendered.click) ==== List(Some(Msg.AddMenuToggled)),
         )
       )
     }
@@ -199,25 +221,62 @@ object LayoutSpec extends Properties {
     for {
       model <- WebGens.genModel.log("model")
     } yield {
-      val links = Rendered.named(model, "a").filter(Rendered.hasClass(_, "gh"))
-      val icons = links.flatMap(Rendered.elements).filter(_.name === "svg")
-      val page  = Rendered.html(model)
-      val start = page.indexOf("class=\"gh\"")
-      val html  = if (start < 0) "" else page.substring(start, page.indexOf("</a>", start))
+      val buttons = addCompanyButtons(model)
+      val icons   = buttons.flatMap(Rendered.elements).filter(_.name === "svg")
+      val page    = Rendered.html(model)
+      val start   = page.indexOf(s"id=\"${Ids.AddCompanyButton}\"")
+      val html    = if (start < 0) "" else page.substring(start, page.indexOf("</button>", start))
       Result.all(
         List(
           icons.map(Rendered.attribute(_, "aria-hidden")) ==== List(Some("true"), Some("true")),
           icons.map(Rendered.textOf) ==== List("", ""),
+          // The style sheet turns the down arrow when the menu is open.
+          icons.map(Rendered.attribute(_, "class")) ==== List(Some("icon"), Some("icon chevron")),
           icons.map(Rendered.elements(_).filter(_.name === "path").map(Rendered.attribute(_, "d"))) ==== List(
             List(Some("M5 12h14"), Some("M12 5v14")),
-            List(Some("M7 7h10v10"), Some("M7 17 17 7")),
+            List(Some("m6 9 6 6 6-6")),
           ),
           Result
             .assert(
-              html.indexOf("M5 12h14") < html.indexOf("Add a company on GitHub") &&
-                html.indexOf("Add a company on GitHub") < html.indexOf("M7 17 17 7")
+              html.indexOf("M5 12h14") >= 0 &&
+                html.indexOf("M5 12h14") < html.indexOf("Add a company") &&
+                html.indexOf("Add a company") < html.indexOf("m6 9 6 6 6-6")
             )
             .log(html),
+        )
+      )
+    }
+
+  def addCompanyMenu: Property =
+    for {
+      model <- WebGens.genModel.log("model")
+    } yield {
+      val groups = byId(model, Ids.AddCompany)
+      val inside = groups.flatMap(Rendered.elements)
+      val menus  = byId(model, Ids.AddCompanyMenu)
+      val links  = menus.flatMap(Rendered.elements).filter(_.name === "a")
+      val hidden = Option.when(model.addMenu === AddMenu.Closed)("")
+      Result.all(
+        List(
+          groups.map(_.name) ==== List("div"),
+          menus.map(_.name) ==== List("ul"),
+          Result
+            .assert(inside.exists(Rendered.hasClass(_, "gh")) && inside.exists(Rendered.hasClass(_, "add-menu")))
+            .log("the group has the button and the menu"),
+          menus.map(Rendered.attribute(_, "hidden")) ==== List(hidden),
+          links.map(Rendered.attribute(_, "href")) ==== List(
+            Some(Site.AddCompanyUrl.value),
+            Some(Site.AddOfficeUrl.value),
+          ),
+          links.map(Rendered.textOf) ==== List(
+            "A new company. The site does not list it yet (a form for a new issue on GitHub, opens in a new tab)",
+            "An office of a listed company. A country where a company on the site has an office " +
+              "(a form for a new issue on GitHub, opens in a new tab)",
+          ),
+          links.map(Rendered.attribute(_, "target")) ==== List(Some("_blank"), Some("_blank")),
+          links.map(Rendered.click) ==== List(Some(Msg.AddMenuClosed), Some(Msg.AddMenuClosed)),
+          // The click must not stop the browser from opening the form in a new tab.
+          links.map(Rendered.preventsDefault(_, "click")) ==== List(Some(false), Some(false)),
         )
       )
     }
@@ -302,7 +361,8 @@ object LayoutSpec extends Properties {
     }
 
   def loading: Result = {
-    val model  = Model(Page.Known(Route.All), Arrival.FirstPage, DataState.Loading, Query.empty, Theme.Light)
+    val model  =
+      Model(Page.Known(Route.All), Arrival.FirstPage, DataState.Loading, Query.empty, Theme.Light, AddMenu.Closed)
     val status = Rendered.all(model).filter(tag => Rendered.attribute(tag, "role").contains("status"))
     Result.all(
       List(
@@ -320,7 +380,8 @@ object LayoutSpec extends Properties {
       Arrival.FirstPage,
       DataState.Failed(LoadError.HttpStatus(404)),
       Query.empty,
-      Theme.Light
+      Theme.Light,
+      AddMenu.Closed,
     )
     val alerts = Rendered.all(model).filter(tag => Rendered.attribute(tag, "role").contains("alert"))
     Result.all(

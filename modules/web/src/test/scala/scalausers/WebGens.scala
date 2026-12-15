@@ -3,7 +3,7 @@ package scalausers
 import cats.syntax.all.*
 import refined4s.types.all.*
 import hedgehog.*
-import scalausers.app.{Arrival, DataState, LoadError, Model, Page}
+import scalausers.app.{AddMenu, Arrival, DataState, LoadError, Model, Page}
 import scalausers.directory.Query
 import scalausers.model.*
 import scalausers.router.Route
@@ -36,6 +36,8 @@ object WebGens {
 
   val genArrival: Gen[Arrival] = Gen.element1(Arrival.FirstPage, Arrival.LaterPage)
 
+  val genAddMenu: Gen[AddMenu] = Gen.element1(AddMenu.Closed, AddMenu.Open)
+
   val genQuery: Gen[Query] =
     for {
       text     <- Gen.frequency1(3 -> Gen.constant(""), 1 -> Gen.string(Gen.alpha, Range.linear(1, 6)))
@@ -63,7 +65,8 @@ object WebGens {
       data    <- genData
       query   <- genQuery
       theme   <- genTheme
-    } yield Model(page, arrival, data, query, theme)
+      addMenu <- genAddMenu
+    } yield Model(page, arrival, data, query, theme, addMenu)
 
   private def country(code: String, name: String, continent: Continent, latitude: Double, longitude: Double): Country =
     Country(
@@ -190,5 +193,12 @@ object WebGens {
       .fold(errors => sys.error(errors.toList.mkString(", ")), identity)
 
   def sampleModel(route: Route): Model =
-    Model(Page.Known(route), Arrival.LaterPage, DataState.Ready(sampleCatalog), Query.empty, Theme.Light)
+    Model(
+      Page.Known(route),
+      Arrival.LaterPage,
+      DataState.Ready(sampleCatalog),
+      Query.empty,
+      Theme.Light,
+      AddMenu.Closed
+    )
 }

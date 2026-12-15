@@ -12,4 +12,15 @@ object Ids {
   val PageTitle: String = "page-title"
 
   val Search: String = "search"
+
+  /** The button "Add a company" in the header and its menu, together. A click or a focus move outside it closes the
+    * menu.
+    */
+  val AddCompany: String = "add-company"
+
+  /** The button "Add a company", which gets the focus back when Escape closes its menu. */
+  val AddCompanyButton: String = "add-company-button"
+
+  /** The menu of the button "Add a company", with a link to each issue form. */
+  val AddCompanyMenu: String = "add-company-menu"
 }
