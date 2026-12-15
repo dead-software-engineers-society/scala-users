@@ -31,8 +31,12 @@ jobs:
         run: npm install
 
       # A data file that is not valid stops the deploy: sbt gen/run fails, and no site is published.
+      # With the secret GA_TRACKING_ID (GA4 Measurement IDs, separated by commas), sbt gen/run adds the Google tag to
+      # index.html, as in the docs projects. With no secret, the site has no analytics. An ID that is not valid stops the deploy.
       - name: Build the site (sbt gen/run, Scala.js fullLinkJS and Vite)
         run: npm run build
+        env:
+          GA_TRACKING_ID: ${{ secrets.GA_TRACKING_ID }}
 
       - name: Publish dist/ to the gh-pages branch (sbt-github-pages)
         run: sbt gitHubPagesCreateGitHubPagesBranchIfNotExist publishToGitHubPages

@@ -1,5 +1,6 @@
 package scalausers.gen
 
+import cats.data.NonEmptyList
 import cats.syntax.all.*
 import hedgehog.*
 import hedgehog.runner.*
@@ -21,6 +22,7 @@ object GenerateSiteSpec extends Properties {
     property("generate fails, and names the countries, when a flag file is missing", missingFlag).withTests(10),
     example("the flags of countries that are no longer in the data are removed", staleFlags),
     example("Flags.copy copies only the flags of the countries", copyFlags),
+    property("generate writes index.html with the Google tag of the analytics", writesAnalytics).withTests(10),
   )
 
   private def read(path: Path): String = new String(Files.readAllBytes(path), StandardCharsets.UTF_8)
@@ -61,11 +63,11 @@ object GenerateSiteSpec extends Properties {
     } yield {
       val codes      = catalog.countries.map(_.code)
       val (_, paths) = siteWith(Country.Code("aq") :: codes)
-      val result     = GenerateSite.generate(catalog.asJson.spaces2, paths)
+      val result     = GenerateSite.generate(catalog.asJson.spaces2, paths, none[Analytics])
       Result.all(
         List(
           result ==== Right(catalog),
-          read(paths.indexHtml) ==== IndexHtml.render(catalog),
+          read(paths.indexHtml) ==== IndexHtml.render(catalog, none[Analytics]),
           read(paths.mainJs) ==== GenerateSite.MainJsContent,
           decode[Catalog](read(paths.dataJson)).leftMap(_.getMessage) ==== Right(catalog),
           Result.all(
@@ -84,7 +86,7 @@ object GenerateSiteSpec extends Properties {
     } yield {
       val (_, paths) = siteWith(catalog.countries.map(_.code))
       val broken     = catalog.asJson.spaces2.replace("\"https://", "\"http://")
-      val result     = GenerateSite.generate(broken, paths)
+      val result     = GenerateSite.generate(broken, paths, none[Analytics])
       Result.all(
         List(
           Result.assert(result.isLeft).log("http URLs must not be valid"),
@@ -101,7 +103,7 @@ object GenerateSiteSpec extends Properties {
     } yield {
       val codes      = catalog.countries.map(_.code)
       val (_, paths) = siteWith(codes.drop(1))
-      GenerateSite.generate(catalog.asJson.spaces2, paths) match {
+      GenerateSite.generate(catalog.asJson.spaces2, paths, none[Analytics]) match {
         case Left(error) =>
           val message = GenError.message(error)
           Result.all(
@@ -147,4 +149,19 @@ object GenerateSiteSpec extends Properties {
       )
     )
   }
+
+  def writesAnalytics: Property =
+    for {
+      catalog <- Gens.genCatalog.log("catalog")
+    } yield {
+      val (_, paths) = siteWith(catalog.countries.map(_.code))
+      val analytics  = Analytics(NonEmptyList.of(Analytics.MeasurementId("G-ABC123")))
+      val result     = GenerateSite.generate(catalog.asJson.spaces2, paths, analytics.some)
+      Result.all(
+        List(
+          result ==== Right(catalog),
+          read(paths.indexHtml) ==== IndexHtml.render(catalog, analytics.some),
+        )
+      )
+    }
 }

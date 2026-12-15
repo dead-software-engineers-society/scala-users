@@ -14,10 +14,14 @@ object UpdateSpec extends Properties {
 
   override def tests: List[Test] = List(
     property("NoOp changes nothing", noOp),
-    property("a new address shows its page, sets the title and moves the focus to the heading", routeChanged),
-    property("the first address does not move the focus", firstAddress),
-    property("the data that loaded is in the model, and the title is set again", dataLoaded),
-    property("data that did not load gives the failed state with the reason", dataFailed),
+    property(
+      "a new address shows its page, sets the title, moves the focus to the heading, and sends a page view when the data is not loading",
+      routeChanged
+    ),
+    property("the first address does not move the focus and sends no page view", firstAddress),
+    property("the data that loaded is in the model, the title is set again, and a page view is sent", dataLoaded),
+    property("data that did not load gives the failed state with the reason, and a page view is sent", dataFailed),
+    example("a page view has the title of the page, and none is sent while the data loads", pageViews),
     property("the search text and the filters change only the query", queryChanges),
     property("FiltersCleared removes the search text and the filters", filtersCleared),
     property("ThemeChosen sets the chosen theme, shows it and stores it", themeChosen),
@@ -41,7 +45,7 @@ object UpdateSpec extends Properties {
     } yield Update.next(model, Msg.RouteChanged(page)) ==== (
       (
         model.copy(page = page),
-        List(Effect.SetTitle(Update.title(page, model.data)), Effect.FocusHeading),
+        List(Effect.SetTitle(Update.title(page, model.data)), Effect.FocusHeading) ++ pageView(page, model.data),
       )
     )
 
@@ -57,7 +61,8 @@ object UpdateSpec extends Properties {
           same ==== model.copy(arrival = Arrival.LaterPage),
           sameEffects ==== List(Effect.SetTitle(Update.title(model.page, model.data))),
           moved ==== model.copy(page = other, arrival = Arrival.LaterPage),
-          movedEffects ==== List(Effect.SetTitle(Update.title(other, model.data)), Effect.FocusHeading),
+          movedEffects ==== List(Effect.SetTitle(Update.title(other, model.data)), Effect.FocusHeading) ++
+            pageView(other, model.data),
         )
       )
     }
@@ -69,7 +74,10 @@ object UpdateSpec extends Properties {
     } yield {
       val data = DataState.Ready(catalog)
       Update.next(model, Msg.DataLoaded(catalog.asRight[LoadError])) ==== (
-        (model.copy(data = data), List(Effect.SetTitle(Update.title(model.page, data))))
+        (
+          model.copy(data = data),
+          List(Effect.SetTitle(Update.title(model.page, data)), Effect.TrackPageView(Update.title(model.page, data))),
+        )
       )
     }
 
@@ -77,8 +85,34 @@ object UpdateSpec extends Properties {
     for {
       model  <- WebGens.genModel.log("model")
       reason <- Gen.string(Gen.alphaNum, Range.linear(1, 30)).map(LoadError.RequestFailed.apply).log("reason")
-    } yield Update
-      .next(model, Msg.DataLoaded(reason.asLeft[Catalog])) ==== ((model.copy(data = DataState.Failed(reason)), Nil))
+    } yield {
+      val data = DataState.Failed(reason)
+      Update.next(model, Msg.DataLoaded(reason.asLeft[Catalog])) ==== (
+        (model.copy(data = data), List(Effect.TrackPageView(Update.title(model.page, data))))
+      )
+    }
+
+  /** The page view that a move to `page` sends: none while the data loads, because the title is not known yet. */
+  private def pageView(page: Page, data: DataState): List[Effect] = data match {
+    case DataState.Loading => Nil
+    case DataState.Ready(_) | DataState.Failed(_) => List(Effect.TrackPageView(Update.title(page, data)))
+  }
+
+  def pageViews: Result = {
+    val page    = Page.Known(Route.CompanyOf(Company.Slug("zalando")))
+    val ready   = WebGens.sampleModel(Route.All)
+    val loading = ready.copy(data = DataState.Loading)
+    val failed  = ready.copy(data = DataState.Failed(LoadError.RequestFailed("offline")))
+    Result.all(
+      List(
+        Update.next(ready, Msg.RouteChanged(page))._2.collect { case view: Effect.TrackPageView => view } ====
+          List(Effect.TrackPageView(Update.title(page, ready.data))),
+        Update.next(loading, Msg.RouteChanged(page))._2.collect { case view: Effect.TrackPageView => view } ==== Nil,
+        Update.next(failed, Msg.RouteChanged(page))._2.collect { case view: Effect.TrackPageView => view } ====
+          List(Effect.TrackPageView("zalando - Scala Users")),
+      )
+    )
+  }
 
   def queryChanges: Property =
     for {
