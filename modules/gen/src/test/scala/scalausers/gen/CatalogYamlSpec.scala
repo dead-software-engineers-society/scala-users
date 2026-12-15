@@ -1,9 +1,10 @@
 package scalausers.gen
 
-import refined4s.types.all.*
 import hedgehog.*
+import hedgehog.core.SourcePos
 import hedgehog.runner.*
 import io.circe.syntax.*
+import refined4s.types.all.*
 import scalausers.Gens
 import scalausers.model.*
 
@@ -54,7 +55,7 @@ object CatalogYamlSpec extends Properties {
 
   private val url = "https://github.com/cognitedata/cognite-sdk-scala"
 
-  private def failsWith(raw: String, part: String): Result =
+  private def failsWith(raw: String, part: String)(using SourcePos): Result =
     CatalogYaml.decode(raw) match {
       case Left(error) =>
         val message = GenError.message(error)

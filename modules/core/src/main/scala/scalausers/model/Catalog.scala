@@ -5,6 +5,7 @@ import cats.data.{EitherNel, NonEmptyList}
 import cats.derived.*
 import cats.syntax.all.*
 import extras.render.syntax.*
+import io.circe.generic.semiauto.*
 import io.circe.{Codec, Decoder, Encoder}
 
 /** All countries and companies of the site. [[Catalog.from]] is the only way to make one, so each catalog
@@ -74,11 +75,10 @@ object Catalog {
         .forProduct2("countries", "companies")((countries: List[Country], companies: List[Company]) =>
           (countries, companies)
         )
-        .emap {
-          case (countries, companies) =>
-            Catalog.from(countries, companies).leftMap(_.map(CatalogError.message).toList.mkString(" "))
+        .emap { (countries, companies) =>
+          Catalog.from(countries, companies).leftMap(_.map(CatalogError.message).toList.mkString(" "))
         },
-      Encoder.forProduct2("countries", "companies")(catalog => (catalog.countries, catalog.companies)),
+      deriveEncoder[Catalog],
     )
 
   extension (catalog: Catalog) {
