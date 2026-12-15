@@ -31,6 +31,15 @@ object DirectorySpec extends Properties {
     property("with no search and no filter, matchCounts has the count of each country", matchCountsOfEmptyQuery),
     example("the text of the query finds a company by its name in each view", textExample),
     example("a company is in the views of its headquarters and of each of its offices", officeExample),
+    property(
+      "a company page has the headquarters first, then the offices with Scala work, and the other offices are in otherOffices",
+      companyPage
+    ),
+    property("a slug that no company has gives an empty company page", unknownCompany),
+    example(
+      "the offices of a company page are in the order of the country names, and the other offices are in groups by continent",
+      companyPageExample
+    ),
   )
 
   private def companiesOf(listing: Listing): List[CompanyLocation] = listing match {
@@ -339,10 +348,89 @@ object DirectorySpec extends Properties {
   private def company(name: String, code: String, offices: List[Location.Office]): Company =
     Company(
       Company.Name.unsafeFrom(NonBlankString.unsafeFrom(name)),
+      Gens.slugOf(name),
       Location.Headquarters(Country.Code.unsafeFrom(code), Company.City(NonBlankString("City")), talk2024.some),
       offices,
       none[EvidenceDate],
     )
+
+  def companyPage: Property =
+    for {
+      catalog <- Gens.genCatalog.log("catalog")
+    } yield Result.all(catalog.companies.map { company =>
+      val cards  = Directory.inScope(catalog, Route.CompanyOf(company.slug))
+      val others = Directory.otherOffices(catalog, company).flatMap(_.offices.map(_.country.code))
+      Result
+        .all(
+          List(
+            cards.map(_.company) ==== cards.as(company),
+            cards.headOption.map(_.location) ==== Some(company.headquarters),
+            Result.assert(cards.drop(1).forall(card => !card.location.isHeadquarters && card.location.work.nonEmpty)),
+            (cards.map(_.location.country) ++ others)
+              .sortBy(_.value) ==== company.locations.map(_.country).sortBy(_.value),
+            Directory.countriesOf(company) ==== company.locations.map(_.country).toSet,
+            Directory.listing(catalog, Route.CompanyOf(company.slug), Query.empty) ==== Listing.Flat(cards),
+          )
+        )
+        .log(company.name.value.value)
+    })
+
+  def unknownCompany: Property =
+    for {
+      catalog <- Gens.genCatalog.log("catalog")
+      slug    <- Gens.genSlug.filter(slug => !catalog.companies.exists(_.slug === slug)).log("slug")
+    } yield Result.all(
+      List(
+        Directory.inScope(catalog, Route.CompanyOf(slug)) ==== Nil,
+        Directory.listing(catalog, Route.CompanyOf(slug), Query.empty) ==== Listing.Flat(Nil),
+      )
+    )
+
+  def companyPageExample: Result = {
+    def office(code: String, city: Option[String], work: Option[ScalaWork]): Location.Office =
+      Location.Office(
+        Country.Code.unsafeFrom(code),
+        city.map(name => Company.City.unsafeFrom(NonBlankString.unsafeFrom(name))),
+        work,
+      )
+    val alpha                                                                                = company(
+      "Alpha",
+      "au",
+      List(
+        office("de", none[String], none[ScalaWork]),
+        office("fr", none[String], none[ScalaWork]),
+        office("gb", "London".some, talk2024.some),
+        office("jp", "Tokyo".some, none[ScalaWork]),
+        office("nz", "Auckland".some, talk2024.some),
+      ),
+    )
+    val countries                                                                            = List(
+      country("au", "Australia", Continent.Oceania),
+      country("de", "Germany", Continent.Europe),
+      country("fr", "France", Continent.Europe),
+      country("gb", "United Kingdom", Continent.Europe),
+      country("jp", "Japan", Continent.Asia),
+      country("nz", "New Zealand", Continent.Oceania),
+    )
+    Catalog.from(countries, List(alpha)) match {
+      case Right(catalog) =>
+        Result.all(
+          List(
+            Directory.workCards(catalog, alpha).map(_.location.country.value) ==== List("au", "nz", "gb"),
+            Directory.inScope(catalog, Route.CompanyOf(alpha.slug)) ==== Directory.workCards(catalog, alpha),
+            Directory
+              .otherOffices(catalog, alpha)
+              .map(group =>
+                group.continent -> group.offices.map(place => (place.country.code.value, place.city.map(_.value.value)))
+              ) ==== List(
+              Continent.Europe -> List("fr" -> none[String], "de" -> none[String]),
+              Continent.Asia   -> List("jp" -> "Tokyo".some),
+            ),
+          )
+        )
+      case Left(errors) => Result.failure.log(errors.toList.mkString(", "))
+    }
+  }
 
   private def country(code: String, name: String, continent: Continent): Country =
     Country(

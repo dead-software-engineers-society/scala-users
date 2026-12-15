@@ -122,11 +122,13 @@ object Location {
     )
 }
 
-/** A company with its headquarters and its other offices. The data file has each company one time. `closed` is the
-  * year or the month when the company stopped to exist, if it did.
+/** A company with its headquarters and its other offices. The data file has each company one time. `slug` is the last
+  * part of the address of the company page, for example `#/company/x-twitter`. `closed` is the year or the month when
+  * the company stopped to exist, if it did.
   */
 final case class Company(
   name: Company.Name,
+  slug: Company.Slug,
   headquarters: Location.Headquarters,
   offices: List[Location.Office],
   closed: Option[EvidenceDate],
@@ -183,6 +185,24 @@ object Company {
       ${ CompanyMacros.isValidCityLiteral('a) }
   }
 
+  /** The last part of the address of a company page: groups of lower-case letters and digits, with one `-` between 2
+    * groups, for example `x-twitter`. It is in the data file, so that the address stays the same when the name changes.
+    */
+  type Slug = Slug.Type
+  object Slug extends InlinedRefined[String], CirceRefinedCodec[String], CatsEqShow[String], ExtrasRender[String] {
+
+    override def invalidReason(a: String): String =
+      expectedMessage("lower-case letters and digits, with one `-` between 2 groups, for example `x-twitter`")
+
+    override def predicate(a: String): Boolean = CompanyMacros.isValidSlug(a)
+
+    override inline def inlinedExpectedValue =
+      "lower-case letters and digits, with one `-` between 2 groups, for example `x-twitter`"
+
+    override inline def inlinedPredicate(inline a: String): Boolean =
+      ${ CompanyMacros.isValidSlugLiteral('a) }
+  }
+
   /** What the company uses Scala for, as one short text. */
   type ScalaUse = ScalaUse.Type
   object ScalaUse
@@ -219,6 +239,7 @@ object Company {
       Decoder.instance(cursor =>
         (
           cursor.get[Company.Name]("name"),
+          cursor.get[Company.Slug]("slug"),
           cursor.get[Location.Headquarters]("headquarters"),
           cursor.getOrElse[List[Location.Office]]("offices")(Nil),
           cursor.get[Option[EvidenceDate]]("closed"),
@@ -228,6 +249,7 @@ object Company {
         Json.fromFields(
           List(
             "name"         -> company.name.asJson,
+            "slug"         -> company.slug.asJson,
             "headquarters" -> company.headquarters.asJson,
             "offices"      -> company.offices.asJson,
           ) ++ company.closed.toList.map(date => "closed" -> date.asJson)

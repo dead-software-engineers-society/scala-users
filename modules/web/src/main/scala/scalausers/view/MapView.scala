@@ -4,7 +4,7 @@ import cats.syntax.all.*
 import extras.render.syntax.*
 import scalausers.app.Msg
 import scalausers.directory.{ContinentCount, CountryCount}
-import scalausers.model.{Continent, Country}
+import scalausers.model.{Company, Continent, Country}
 import scalausers.router.Route
 import scalausers.worldmap.WorldMap
 import tyrian.*
@@ -39,9 +39,8 @@ object MapView {
     }
   }
 
-  private def marker(tone: Tone, matches: Option[Int])(marker: WorldMap.Marker): Html[Msg] = {
+  private def marker(tone: Tone, name: String)(marker: WorldMap.Marker): Html[Msg] = {
     val country = marker.place.country
-    val name    = spoken(marker.place, matches)
     val classes = tone match {
       case Tone.Strong => "mark"
       case Tone.Dim => "mark dim"
@@ -57,24 +56,16 @@ object MapView {
     )
   }
 
-  /** `highlight` is the continent of the page. `matches` has the number of matching companies of each country
-    * that has a match, and it is `None` when there is no search and no filter.
-    *
-    * A marker is red when its country is on the continent of the page and has a match. The other markers are
-    * grey and under the red markers. The size of a marker is always the number of all companies of the country.
+  /** The map with the markers of `strong` red and over the grey markers of the other countries. `spokenOf` is the name
+    * of a marker for a screen reader. The size of a marker is always the number of all companies of the country.
     */
-  def plate(
+  private def draw(
     places: List[ContinentCount],
     highlight: Option[Continent],
-    matches: Option[Map[Country.Code, Int]],
+    isStrong: WorldMap.Marker => Boolean,
+    spokenOf: WorldMap.Marker => String,
   ): Html[Msg] = {
-    def matchesOf(marker: WorldMap.Marker): Option[Int] =
-      matches.map(_.getOrElse(marker.place.country.code, 0))
-
-    def isStrong(marker: WorldMap.Marker): Boolean =
-      highlight.forall(_ === marker.place.country.continent) && matchesOf(marker).forall(_ > 0)
-
-    def drawn(tone: Tone)(found: WorldMap.Marker): Html[Msg] = marker(tone, matchesOf(found))(found)
+    def drawn(tone: Tone)(found: WorldMap.Marker): Html[Msg] = marker(tone, spokenOf(found))(found)
 
     val markers                     = WorldMap.markers(places.flatMap(_.countries))
     val (strong, dim)               = markers.partition(isStrong)
@@ -92,5 +83,40 @@ object MapView {
       ),
       figcaption(continents),
     )
+  }
+
+  /** `highlight` is the continent of the page. `matches` has the number of matching companies of each country
+    * that has a match, and it is `None` when there is no search and no filter.
+    *
+    * A marker is red when its country is on the continent of the page and has a match. The other markers are
+    * grey and under the red markers.
+    */
+  def plate(
+    places: List[ContinentCount],
+    highlight: Option[Continent],
+    matches: Option[Map[Country.Code, Int]],
+  ): Html[Msg] = {
+    def matchesOf(marker: WorldMap.Marker): Option[Int] =
+      matches.map(_.getOrElse(marker.place.country.code, 0))
+
+    def isStrong(marker: WorldMap.Marker): Boolean =
+      highlight.forall(_ === marker.place.country.continent) && matchesOf(marker).forall(_ > 0)
+
+    draw(places, highlight, isStrong, found => spoken(found.place, matchesOf(found)))
+  }
+
+  /** The map of a company page: the markers of the countries of the company are red, and the others are grey. */
+  def companyPlate(places: List[ContinentCount], company: Company, countries: Set[Country.Code]): Html[Msg] = {
+    def isStrong(marker: WorldMap.Marker): Boolean = countries.contains(marker.place.country.code)
+
+    def spokenOf(marker: WorldMap.Marker): String = {
+      val code = marker.place.country.code
+      val name = marker.place.country.name.render
+      if (code === company.headquarters.country) s"$name, the headquarters of ${company.name.render}"
+      else if (countries.contains(code)) s"$name, an office of ${company.name.render}"
+      else s"$name, ${Ui.companies(marker.place.count)}"
+    }
+
+    draw(places, none[Continent], isStrong, spokenOf)
   }
 }

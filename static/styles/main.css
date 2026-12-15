@@ -815,6 +815,65 @@ select {
   color: var(--text2);
 }
 
+/* In the headquarters of a company with offices: "Offices in N countries" and up to 8 flags, as one link to the
+   company page. */
+.card .offices {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: -4px 0 16px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--text2);
+}
+
+.card .offices:hover .offices-text {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.offices-flags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.offices-flags .more {
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+/* The company page: the offices with no Scala work of their own, in groups by continent. */
+.offices-of h3 {
+  margin: 16px 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.office-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.office-list a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.office-list a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .card .ev {
   margin-top: auto;
   padding-top: 12px;

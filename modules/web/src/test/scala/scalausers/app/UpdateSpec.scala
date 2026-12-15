@@ -6,7 +6,7 @@ import hedgehog.*
 import hedgehog.runner.*
 import scalausers.{Gens, WebGens}
 import scalausers.directory.Query
-import scalausers.model.{Catalog, Continent, Country, EvidenceType, Status}
+import scalausers.model.{Catalog, Company, Continent, Country, EvidenceType, Status}
 import scalausers.router.Route
 import scalausers.site.Theme
 
@@ -147,6 +147,10 @@ object UpdateSpec extends Properties {
           Page.Known(Route.CountryOf(Country.Code("aq"))),
           ready
         ) ==== "AQ - Scala Users",
+        Update.title(Page.Known(Route.CompanyOf(Company.Slug("alpha"))), ready) ==== "Alpha - Scala Users",
+        // The name of the company is not known before the data loads, and for a slug that no company has.
+        Update.title(Page.Known(Route.CompanyOf(Company.Slug("alpha"))), DataState.Loading) ==== "alpha - Scala Users",
+        Update.title(Page.Known(Route.CompanyOf(Company.Slug("nobody"))), ready) ==== "nobody - Scala Users",
         Update.title(Page.NotFound("#/x"), ready) ==== "Page not found - Scala Users",
         Update.title(Page.Known(Route.BuiltWithScala), ready) ==== "This site is built with Scala - Scala Users",
         Update.title(

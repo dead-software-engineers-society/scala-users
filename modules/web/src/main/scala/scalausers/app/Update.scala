@@ -44,6 +44,12 @@ object Update {
           case DataState.Loading | DataState.Failed(_) => none[String]
         }
         country.getOrElse(code.render.toUpperCase).some
+      case Page.Known(Route.CompanyOf(slug)) =>
+        val company = data match {
+          case DataState.Ready(catalog) => catalog.company(slug).map(_.name.render)
+          case DataState.Loading | DataState.Failed(_) => none[String]
+        }
+        company.getOrElse(slug.render).some
       case Page.NotFound(_) => "Page not found".some
       case Page.Known(Route.BuiltWithScala) => TechStack.Heading.some
     }

@@ -30,10 +30,15 @@ object TypesSpec extends Properties {
       "a text with white space at the start or at the end is a NonBlankString, but the trim check rejects it",
       textNotTrimmed,
     ),
+    property("groups of lower-case letters and digits with one - between 2 groups are a valid slug", slugValid),
+    example(
+      "a slug that is empty, or has upper case, a space, another character, or a - at the start, at the end or 2 times, is not valid",
+      slugInvalid
+    ),
     property("a latitude is from -90 to 90, and a longitude is from -180 to 180", coordinates),
     property("an evidence year is from 2003 to 2100, and an evidence month is from 1 to 12", evidenceYearAndMonth),
     example(
-      "a literal year, latitude, longitude, country code, country name or company text is checked at compile time",
+      "a literal year, latitude, longitude, country code, country name, company text or slug is checked at compile time",
       literalsAtCompileTime
     ),
   )
@@ -62,6 +67,19 @@ object TypesSpec extends Properties {
   def countryCodeInvalid: Result =
     Result.all(
       List("AU", "Au", "a1", "a ", "é1", "a-").map(code => Result.assert(Country.Code.from(code).isLeft).log(code))
+    )
+
+  def slugValid: Property =
+    for {
+      groups <- Gen.string(Gen.choice1(Gen.lower, Gen.digit), Range.linear(1, 8)).list(Range.linear(1, 5)).log("groups")
+      slug = groups.mkString("-")
+    } yield Company.Slug.from(slug).map(_.value) ==== Right(slug)
+
+  def slugInvalid: Result =
+    Result.all(
+      List("", "-", "X-twitter", "x twitter", "x_twitter", "x--twitter", "-x", "x-", "dé", "x/y", "x.com").map(slug =>
+        Result.assert(Company.Slug.from(slug).isLeft).log(slug)
+      )
     )
 
   def httpsUrlValid: Property =
@@ -227,6 +245,12 @@ object TypesSpec extends Properties {
         Result
           .assert(!typeChecks("""{ val text = NonBlankString("Backend services"); Company.ScalaUse(text) }"""))
           .log("a Company.ScalaUse of a value that is not a literal"),
+        Result.assert(typeChecks("""Company.Slug("x-twitter")""")).log("""Company.Slug("x-twitter")"""),
+        Result.assert(!typeChecks("""Company.Slug("X-twitter")""")).log("""Company.Slug("X-twitter")"""),
+        Result.assert(!typeChecks("""Company.Slug("x--twitter")""")).log("""Company.Slug("x--twitter")"""),
+        Result
+          .assert(!typeChecks("""{ val slug = "x-twitter"; Company.Slug(slug) }"""))
+          .log("a Company.Slug of a value that is not a literal"),
       )
     )
 }

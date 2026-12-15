@@ -24,7 +24,8 @@ object Layout {
     case Page.Known(Route.All) => View.AllCompanies.some
     case Page.Known(Route.Continents | Route.ContinentOf(_)) => View.Continents.some
     case Page.Known(Route.Countries | Route.CountryOf(_)) => View.Countries.some
-    case Page.Known(Route.BuiltWithScala) | Page.NotFound(_) => none[View]
+    // A company page belongs to no view: the company has a country in more than one of them.
+    case Page.Known(Route.CompanyOf(_) | Route.BuiltWithScala) | Page.NotFound(_) => none[View]
   }
 
   private def viewLink(page: Page)(view: View): Html[Msg] = {

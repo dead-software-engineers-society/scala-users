@@ -25,6 +25,10 @@ object IssueFormSpec extends Properties {
     example("the lists of evidence types of the forms have the same kinds as the data", evidenceTypes),
     example("the forms add the label add scala user to the new issue", labels),
     example("each form links the other form", links),
+    example(
+      "the company form asks for the address of the company page, and the office form accepts it for the company",
+      companyPageAddress
+    ),
   )
 
   /** The root folder of the repository: the first folder, from the working folder up, that has `.github`. */
@@ -105,6 +109,7 @@ object IssueFormSpec extends Properties {
         List(
           inputs(company) ==== List(
             "name"                 -> true,
+            "slug"                 -> false,
             "headquarters-country" -> true,
             "headquarters-city"    -> true,
             "country"              -> true,
@@ -174,6 +179,23 @@ object IssueFormSpec extends Properties {
           Result
             .assert(rules(office).contains(s"(${Site.AddCompanyUrl.value})"))
             .log("The office form links the company form"),
+        )
+      )
+    }
+
+  private def description(json: Json, id: String): String =
+    body(json).find(item => text(item, "id").contains(id)).flatMap(text(_, "attributes", "description")).getOrElse("")
+
+  def companyPageAddress: Result =
+    withForms { (company, office) =>
+      Result.all(
+        List(
+          Result
+            .assert(description(company, "slug").contains("#/company/"))
+            .log(s"The slug field of the company form: ${description(company, "slug")}"),
+          Result
+            .assert(description(office, "name").contains("#/company/"))
+            .log(s"The name field of the office form: ${description(office, "name")}"),
         )
       )
     }

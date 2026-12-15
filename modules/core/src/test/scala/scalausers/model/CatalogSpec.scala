@@ -16,6 +16,7 @@ object CatalogSpec extends Properties {
     property("an office in a country that is not in the list is an error", unknownOfficeCountry),
     property("the same company two times is an error", duplicateCompany),
     example("the same company name with other letter case or more spaces is the same company", duplicateCompanyByCase),
+    example("2 companies with other names and the same slug are an error", duplicateSlug),
     example("a company with 2 locations in one country is an error", duplicateLocation),
     example("a company with no Scala work in any location is an error", noScalaWork),
     example("a company with Scala work only in an office is valid", workOnlyInOffice),
@@ -25,6 +26,7 @@ object CatalogSpec extends Properties {
     example("a country with only an office of a company is used", countryOfOffice),
     property("all errors are reported, not only the first one", allErrors),
     property("country finds a country by its code", countryLookup),
+    property("company finds a company by its slug", companyLookup),
     example("each error has a message with the company and the country", messages),
   )
 
@@ -59,6 +61,7 @@ object CatalogSpec extends Properties {
   ): Company =
     Company(
       Company.Name.unsafeFrom(NonBlankString.unsafeFrom(name)),
+      Gens.slugOf(name),
       Location.Headquarters(code, Company.City(NonBlankString("Sydney")), work(date, status).some),
       offices,
       none[EvidenceDate],
@@ -141,6 +144,15 @@ object CatalogSpec extends Properties {
     )
   }
 
+  def duplicateSlug: Result = {
+    val first  = company("Scala Shop", au, recent, Status.Active)
+    val second = company("Scala-Shop Ltd", nz, recent, Status.Active).copy(slug = first.slug)
+    val third  = company("Other Shop", nz, recent, Status.Active)
+    Catalog
+      .from(List(country(au, "Australia"), country(nz, "New Zealand")), List(first, second, third))
+      .leftMap(_.toList) ==== Left(List(CatalogError.DuplicateSlug(second.name, first.slug)))
+  }
+
   def duplicateLocation: Result = {
     val inHeadquarters = companyWith("Scala Shop", au, recent, Status.Active, List(office(au)))
     val twoOffices     = companyWith("Other Shop", au, recent, Status.Active, List(office(nz), office(nz)))
@@ -157,6 +169,7 @@ object CatalogSpec extends Properties {
   def noScalaWork: Result = {
     val bare = Company(
       Company.Name(NonBlankString("Scala Shop")),
+      Company.Slug("scala-shop"),
       Location.Headquarters(au, Company.City(NonBlankString("Sydney")), none[ScalaWork]),
       List(office(nz)),
       none[EvidenceDate],
@@ -169,6 +182,7 @@ object CatalogSpec extends Properties {
   def workOnlyInOffice: Result = {
     val inOffice  = Company(
       Company.Name(NonBlankString("Scala Shop")),
+      Company.Slug("scala-shop"),
       Location.Headquarters(au, Company.City(NonBlankString("Sydney")), none[ScalaWork]),
       List(officeWith(nz, work(old, Status.OldEvidence).some)),
       none[EvidenceDate],
@@ -239,12 +253,21 @@ object CatalogSpec extends Properties {
           .filter(_ => !catalog.countries.exists(_.code.value === "aq")) ==== None)
     )
 
+  def companyLookup: Property =
+    for {
+      catalog <- Gens.genCatalog.log("catalog")
+      other   <- Gens.genSlug.filter(slug => !catalog.companies.exists(_.slug === slug)).log("other")
+    } yield Result.all(
+      catalog.companies.map(c => catalog.company(c.slug) ==== Some(c)) :+ (catalog.company(other) ==== None)
+    )
+
   def messages: Result = {
     val name   = Company.Name(NonBlankString("Scala Shop"))
     val errors = NonEmptyList.of(
       CatalogError.DuplicateCountry(au),
       CatalogError.UnknownCountry(name, nz),
       CatalogError.DuplicateCompany(name),
+      CatalogError.DuplicateSlug(name, Company.Slug("scala-shop")),
       CatalogError.DuplicateLocation(name, nz),
       CatalogError.NoScalaWork(name),
       CatalogError.StatusMismatch(name, au, Status.Active, old),
@@ -254,6 +277,7 @@ object CatalogSpec extends Properties {
       "The country `au` is in `countries` more than one time.",
       "The company `Scala Shop` has the country `nz`, which is not in `countries`.",
       "The company `Scala Shop` is in `companies` more than one time.",
+      "The company `Scala Shop` has the slug `scala-shop`, which an earlier company has.",
       "The company `Scala Shop` has more than one location in the country `nz`.",
       "The company `Scala Shop` has no location with `use`, `evidence` and `status`.",
       "The company `Scala Shop` (`au`) has the status `active`, but its evidence date 2019-03 needs the status `old-evidence`.",

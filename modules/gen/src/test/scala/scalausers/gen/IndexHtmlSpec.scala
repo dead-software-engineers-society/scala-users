@@ -165,6 +165,7 @@ object IndexHtmlSpec extends Properties {
     )
     val company                                      = Company(
       Company.Name(NonBlankString("Scala Shop")),
+      Company.Slug("scala-shop"),
       Location.Headquarters(Country.Code("au"), Company.City(NonBlankString("Sydney")), work.some),
       List(Location.Office(Country.Code("nz"), none[Company.City], none[ScalaWork])),
       none[EvidenceDate],
@@ -239,6 +240,7 @@ object IndexHtmlSpec extends Properties {
     )
     val company = Company(
       Company.Name(NonBlankString("""Fish & <Chips> "Ltd"""")),
+      Company.Slug("fish-chips-ltd"),
       Location.Headquarters(
         au,
         Company.City(NonBlankString("Syd'ney")),

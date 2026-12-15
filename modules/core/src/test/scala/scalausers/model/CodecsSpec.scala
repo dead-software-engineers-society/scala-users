@@ -14,6 +14,7 @@ object CodecsSpec extends Properties {
     property("decode(encode(catalog)) gives the catalog back", roundTrip),
     example("a catalog decodes from JSON with the field names of the data file", decodeExample),
     example("the encoder writes the field names of the data file", encodeExample),
+    example("a company with no slug, or with a slug that is not valid, does not decode", invalidSlug),
     example("a status that is not allowed does not decode", invalidStatus),
     example("a URL that does not use https does not decode", invalidUrl),
     example("a country code that is not 2 lower-case letters does not decode", invalidCountryCode),
@@ -47,6 +48,7 @@ object CodecsSpec extends Properties {
        |  "companies": [
        |    {
        |      "name": "Scala Shop",
+       |      "slug": "scala-shop",
        |      "headquarters": {
        |        "country": "$companyCountry",
        |        "city": "Sydney",
@@ -74,6 +76,7 @@ object CodecsSpec extends Properties {
     List(
       Company(
         Company.Name(NonBlankString("Scala Shop")),
+        Company.Slug("scala-shop"),
         Location.Headquarters(
           Country.Code("au"),
           Company.City(NonBlankString("Sydney")),
@@ -112,6 +115,18 @@ object CodecsSpec extends Properties {
   def encodeExample: Result = {
     val (countries, companies) = expected
     Catalog.from(countries, companies).map(_.asJson) ==== io.circe.parser.parse(validJson)
+  }
+
+  def invalidSlug: Result = {
+    val slugLine = "\"slug\": \"scala-shop\","
+    Result.all(
+      List(
+        Result.assert(validJson.contains(slugLine)).log("the valid JSON has the slug"),
+        failsWith(validJson.replace(slugLine, ""), "slug"),
+        failsWith(validJson.replace(slugLine, "\"slug\": \"Scala Shop\","), "slug"),
+        failsWith(validJson.replace(slugLine, "\"slug\": \"scala--shop\","), "slug"),
+      )
+    )
   }
 
   def invalidStatus: Result =
@@ -213,7 +228,7 @@ object CodecsSpec extends Properties {
        |    { "code": "nz", "name": "New Zealand", "continent": "oceania", "latitude": -41.0, "longitude": 174.0 }
        |  ],
        |  "companies": [
-       |    { "name": "Scala Shop", "headquarters": $headquarters, "offices": [$office] }
+       |    { "name": "Scala Shop", "slug": "scala-shop", "headquarters": $headquarters, "offices": [$office] }
        |  ]
        |}""".stripMargin
 
@@ -248,7 +263,7 @@ object CodecsSpec extends Properties {
        |  "countries": [
        |    { "code": "au", "name": "Australia", "continent": "oceania", "latitude": -25.0, "longitude": 134.0 }
        |  ],
-       |  "companies": [ { "name": "Scala Shop", "headquarters": { "country": "au", "city": "Sydney", $work } } ]
+       |  "companies": [ { "name": "Scala Shop", "slug": "scala-shop", "headquarters": { "country": "au", "city": "Sydney", $work } } ]
        |}""".stripMargin
     Result.all(
       List(
@@ -265,7 +280,7 @@ object CodecsSpec extends Properties {
     decode[Catalog](twoLocations(s"""{ "country": "au", "city": "Sydney", $work }""", """{ "country": "nz" }"""))
       .map(_.companies.map(_.asJson.noSpaces)) ==== Right(
       List(
-        """{"name":"Scala Shop","headquarters":{"country":"au","city":"Sydney","use":"Payments backend",""" +
+        """{"name":"Scala Shop","slug":"scala-shop","headquarters":{"country":"au","city":"Sydney","use":"Payments backend",""" +
           """"evidence":{"url":"https://example.com/a","type":"talk","date":"2024-05"},"status":"active"},""" +
           """"offices":[{"country":"nz"}]}"""
       )
@@ -279,6 +294,7 @@ object CodecsSpec extends Properties {
        |  "companies": [
        |    {
        |      "name": "Scala Shop",
+       |      "slug": "scala-shop",
        |      "headquarters": { "country": "au", "city": "Sydney", $work, "team-city": "Melbourne" },
        |      "closed": "2023-09"
        |    }

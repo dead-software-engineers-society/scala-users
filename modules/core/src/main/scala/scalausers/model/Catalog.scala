@@ -36,6 +36,11 @@ object Catalog {
       duplicates(companies)(company => nameKey(company.name)).map(company =>
         CatalogError.DuplicateCompany(company.name)
       )
+    // A company with the name of an earlier company is a `DuplicateCompany` error already, so it is not in this check.
+    val duplicateSlugs     =
+      duplicates(companies.distinctBy(company => nameKey(company.name)))(_.slug).map(company =>
+        CatalogError.DuplicateSlug(company.name, company.slug)
+      )
     val companyErrors      = companies.flatMap { company =>
       val locations = company.locations
       val unknown   = locations
@@ -58,7 +63,7 @@ object Catalog {
     val unusedCountries = countries.map(_.code).distinct.filterNot(used.contains).map(CatalogError.UnusedCountry.apply)
 
     NonEmptyList
-      .fromList(duplicateCountries ++ duplicateCompanies ++ companyErrors ++ unusedCountries)
+      .fromList(duplicateCountries ++ duplicateCompanies ++ duplicateSlugs ++ companyErrors ++ unusedCountries)
       .toLeft(Catalog(countries, companies))
   }
 
@@ -79,6 +84,8 @@ object Catalog {
   extension (catalog: Catalog) {
 
     def country(code: Country.Code): Option[Country] = catalog.countries.find(_.code === code)
+
+    def company(slug: Company.Slug): Option[Company] = catalog.companies.find(_.slug === slug)
   }
 }
 
@@ -93,6 +100,9 @@ enum CatalogError derives Eq {
 
   /** The same company is in the list of companies more than one time. */
   case DuplicateCompany(company: Company.Name)
+
+  /** A company has the slug of an earlier company with another name. */
+  case DuplicateSlug(company: Company.Name, slug: Company.Slug)
 
   /** A company has 2 locations in the same country. */
   case DuplicateLocation(company: Company.Name, country: Country.Code)
@@ -116,6 +126,8 @@ object CatalogError {
       render"The company `$company` has the country `$country`, which is not in `countries`."
     case CatalogError.DuplicateCompany(company) =>
       render"The company `$company` is in `companies` more than one time."
+    case CatalogError.DuplicateSlug(company, slug) =>
+      render"The company `$company` has the slug `$slug`, which an earlier company has."
     case CatalogError.DuplicateLocation(company, country) =>
       render"The company `$company` has more than one location in the country `$country`."
     case CatalogError.NoScalaWork(company) =>
